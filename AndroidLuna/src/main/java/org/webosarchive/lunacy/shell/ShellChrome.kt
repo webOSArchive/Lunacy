@@ -1,5 +1,6 @@
 package org.webosarchive.lunacy.shell
 
+import org.webosarchive.lunacy.card.AndroidTaskWindow
 import org.webosarchive.lunacy.card.androidComponent
 import android.app.Activity
 import android.graphics.Color
@@ -473,6 +474,8 @@ class ShellChrome(
         if (h == keyboardHeight) return@OnGlobalLayoutListener
         keyboardHeight = h
         val w = cards.maximized?.window
+        // An Android app's card keeps the focus, which its keyboard needs, until the keyboard goes.
+        (w as? AndroidTaskWindow)?.keyboardShown(h > 0)
         val lp = cards.layoutParams as FrameLayout.LayoutParams
         // A phone's notification area steps aside for the keyboard and comes back after it.
         notificationHost.area?.suspended = h > 0
@@ -697,7 +700,9 @@ class ShellChrome(
         }
         // An emulated card has its title on its own status bar; the main one shows the carrier
         // string (SystemUiController::updateStatusBarTitle passes no title for it).
-        statusBar.title = if (card.window.emulated) StatusBar.CARRIER_TEXT else host.registry.get(card.window.appId)?.title ?: card.window.appId
+        // An Android app's card (Android cards) isn't in the registry: its window has the name.
+        statusBar.title = if (card.window.emulated) StatusBar.CARRIER_TEXT
+            else (card.window as? AndroidTaskWindow)?.app?.title ?: host.registry.get(card.window.appId)?.title ?: card.window.appId
         // The app's own colour, if it set one: LunaSysMgr read it as the card was maximized
         // and not again until the next time (measured on the reference TouchPad).
         statusBar.setMode(StatusBar.Mode.APP, card.window.statusBarColor)
@@ -881,7 +886,7 @@ class ShellChrome(
      */
     private fun launchFromLauncher(app: AppInfo) {
         lifecycle.launch(app.id)
-        if (app.androidComponent == null) closeLauncher()
+        if (app.androidComponent == null || lifecycle.isRunning(app.id)) closeLauncher()
     }
 
     fun closeLauncher() {

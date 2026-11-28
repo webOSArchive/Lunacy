@@ -47,6 +47,11 @@ Other open licences
 - The Mozilla CA certificates (MPL 2.0).
 - OpenMoji's emoji, in LunaKeyboard (CC BY-SA 4.0).
 - Lunacy's icon, made from the Android robot (Google, CC BY 3.0).
+- The Shizuku API (github.com/RikkaApps/Shizuku-API, MIT, Copyright (c) 2021 RikkaW) and AndroidX
+  Annotation, which it brings (Apache 2.0), for Android cards.
+- The way Android cards' CardShell.kt names itself com.android.shell to Android's display
+  service, and injects input into a display, follows scrcpy's (github.com/Genymobile/scrcpy,
+  Apache 2.0, Copyright Genymobile).
 
 Palm and HP's webOS, distributed as abandonware
 - Mojo and Palm's other frameworks, Palm's bundled apps (Email, Calendar, Clock, Memos, Web,

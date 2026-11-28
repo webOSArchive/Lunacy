@@ -323,6 +323,37 @@ libSDL_cinema, and a hybrid's plug-in. No app in the corpus uses SDL 2: the PDK 
 - [ ] The startup sound (webOS's boot.mp3) plays once as a fresh Lunacy appears, and not
       again on Home, on returning to Lunacy, on a fold, or when Exhibition starts it; with
       Sounds & Alerts' System Sounds off, it doesn't play at all.
+- [ ] Android apps in cards, on an Android 14 or later device ([luna-deltas.md](luna-deltas.md)
+      A31), from no Shizuku: follow First Use's Android Apps in Cards page through
+      Shizuku-Next's install, start and question, and turn on Start on boot in Shizuku-Next's
+      settings. Then an Android app from the launcher opens live in a card and takes taps, the
+      back gesture and Home. Restart the device: the app opens in a card again without touching
+      anything. With Shizuku-Next running, the page is only its checkbox; Screen & Lock's
+      switch off, and Android opens the app as before.
+- [ ] Android cards' colours, on the same device, with Night Light on: an app in a card is
+      the same colour as Lunacy around it and as the app opened outside Lunacy, maximized
+      and in the card view; a screenshot (which leaves Night Light out) shows a white in the
+      card as 255, 255, 255. The card view around an Android card keeps its wallpaper, Just
+      Type and dock, and the card's corners are round. Two Android cards made a group (tablet
+      layout): the turned cards' apps turn with them, filling their cards to the edge, and
+      the front card's round corners show the card behind. An Android card held to reorder is
+      see-through (80 %) over the wallpaper; over another Android card, see A31 in
+      luna-deltas.md. A group fanning out, captured frame by frame (Perfetto's frame
+      timeline), keeps each turned app in its card. Run the Android cards checks on an
+      Android 14 device too. Switching the layout (Screen & Lock) with Android cards on screen
+      doesn't leave a card black, and a closed card leaves no black frame behind; what an app
+      leaves see-through (a dialog-style app) is black, as before 2026-11-28.
+- [ ] Android cards' keyboard, on the same device: in Settings' card, tap the search field:
+      Android's keyboard comes up and the card shrinks above it; type, and the letters go into
+      Settings. Back closes the keyboard and the card grows back; Back again is the home button
+      (the card view). After a tap that opens no field, Back is the home button a second later.
+      With the keyboard up, Home goes to the card view and the keyboard goes.
+- [ ] Apps opened over the shell, on the same device: an app open in a card posts a
+      notification; tap it in Lunacy's dashboards, then another in Android's shade: each time
+      the app's card comes forward on the notification's screen. Close the card and tap
+      another: the app opens in a new card on that screen. Settings started over the shell from
+      adb (`am start -n com.android.settings/.Settings`) opens in a card; Android's settings
+      opened by Lunacy itself (the System menu's) stay on Android's display.
 
 ## 15. The shared core — *automated, debug build* (since 1.1.0)
 

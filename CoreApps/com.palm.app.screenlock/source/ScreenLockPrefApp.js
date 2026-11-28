@@ -72,6 +72,16 @@ enyo.kind({
 	        	]},
 	        	{name:"notificationIconsText", showing:false, content: $L("Apps' icons in notifications show in color, as on webOS phones, or gray, as on the TouchPad."), className:"accounts-gestures-text"},
 	        	{name:"androidNotificationsText", showing:false, content: $L("Android apps' notifications show here once you allow Lunacy on Android's Notification access screen. Lunacy only shows them: it keeps none and sends none anywhere."), className:"accounts-gestures-text"},
+	        	// [Lunacy] Android apps in cards (Docs/luna-deltas.md A31), from Android 14: the
+	        	// switch is the owner's choice, and turning them on while they aren't working yet
+	        	// opens First Use's page for them.
+	        	{kind: "RowGroup", name:"androidCardsGroup", showing:false, caption:$L("Android Apps"), components: [
+	        		{kind: "Item", tapHighlight: false, layoutKind: "HFlexLayout", components: [
+	        			{flex:1, content: $L("Open in Cards")},
+	        			{kind: "ToggleButton", name:"androidCards", state:false, onChange:"toggleAndroidCards"}
+	        		]}
+	        	]},
+	        	{name:"androidCardsText", showing:false, content: $L("Android apps open in cards, like webOS apps, through Shizuku-Next. The first time, Lunacy walks you through setting it up."), className:"accounts-gestures-text"},
 	        	{kind: "RowGroup", caption:$L("Wallpaper"),
 	        		components: [
 	        		             {kind: "Item", tapHighlight: true, layoutKind: "HFlexLayout", onclick:"launchFilePicker", components: [{content: $L("Change Wallpaper")}]},
@@ -157,8 +167,11 @@ enyo.kind({
 						{name:"setLayout", method:"system/setLayout", onResponse:"handleSetLayout"},
 						{name:"setHostWallpaper", method:"system/setHostWallpaper", onResponse:"handleSetHostWallpaper"},
 						{name:"setNotificationIcons", method:"system/setNotificationIcons", onResponse:"handleSetNotificationIcons"},
-						{name:"openAndroidSettings", method:"android/openSettings", onResponse:"handleOpenAndroidSettings"}
+						{name:"openAndroidSettings", method:"android/openSettings", onResponse:"handleOpenAndroidSettings"},
+						{name:"setAndroidCards", method:"system/setAndroidCards", onResponse:"handleSetAndroidCards"}
 					]},
+					// [Lunacy] First Use's Android cards page, on its own.
+					{kind:"PalmService", name:"launchFirstUse", service:"palm://com.palm.applicationManager/", method:"launch"},
 					// [Lunacy] Back from Android's Notification access screen: the switch shows what was chosen there.
 					{kind:"ApplicationEvents", onWindowActivated:"refreshEnvironment"},
 						{name:'imagePicker', kind: "FilePicker", fileType:["image"], onPickFile: "selectedImageFile"},                  
@@ -246,6 +259,16 @@ enyo.kind({
 		this.$.edgeSwipeText.setShowing(has("navigationMode"));
 		this.$.swipeUpText.setShowing(has("navigationMode"));
 		this.$.layoutGroup.setShowing(has("layout"));
+		// [Lunacy] Android apps in cards: the switch says whether the owner has them on.
+		this.$.androidCardsGroup.setShowing(has("androidCards"));
+		this.$.androidCardsText.setShowing(has("androidCards"));
+		var cards = inResponse && inResponse.androidCards;
+		if (cards) {
+			this.$.androidCards.setState(!!cards.on);
+			// Just turned on, and not working: straight to the page that says what is left.
+			if (this.androidCardsSetUp && cards.on && !cards.granted && cards.stage != "start") { this.setUpAndroidCards(); }
+			this.androidCardsSetUp = false;
+		}
 		// [Lunacy] Palm's own rows go only where the environment says it has no screen to set or lock.
 		this.$.screenGroup.setShowing(!inResponse || inResponse.screenSettings !== false);
 		this.$.secureUnlockGroup.setShowing(!inResponse || inResponse.secureUnlock !== false);
@@ -312,6 +335,22 @@ enyo.kind({
 			this.showDialog((inResponse && inResponse.errorText) || $L("Unable to open Android's Notification access settings"));
 		}
 		this.$.getEnvironment.call({});
+	},
+	// [Lunacy] Android apps in cards on or off; turned on and not working yet, First Use's page
+	// for them says what is left. The switch shows what came of it when this app is back.
+	toggleAndroidCards: function(inSender, inEvent) {
+		this.androidCardsSetUp = inSender.getState();
+		this.$.setAndroidCards.call({on: inSender.getState()});
+	},
+	handleSetAndroidCards: function(inSender, inResponse) {
+		if (!inResponse || !inResponse.returnValue) {
+			this.androidCardsSetUp = false;
+			this.showDialog((inResponse && inResponse.errorText) || $L("Unable to change Android apps in cards"));
+		}
+		this.$.getEnvironment.call({});
+	},
+	setUpAndroidCards: function() {
+		this.$.launchFirstUse.call({id: "org.webosarchive.lunacy.firstuse", params: {only: "androidCards"}});
 	},
 	refreshEnvironment: function() {
 		this.$.getEnvironment.call({});

@@ -16,7 +16,9 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
+import org.webosarchive.lunacy.card.AndroidTaskWindow
 import org.webosarchive.lunacy.card.AppWindow
+import org.webosarchive.lunacy.card.CardFrames
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -575,7 +577,17 @@ class CardLayer(context: Context, private val luna: Luna, private val listener: 
 
     private fun cx(c: Card) = width / 2f + c.gx + c.rx
 
+    /**
+     * Android cards' shapes go to Android with the frame the cards are drawn in (CardFrames),
+     * which has to know which frames those are: the ones the cards move in, for [ms] more.
+     */
+    private fun cardsMoving(ms: Long = 0) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE && cards.any { it.window is AndroidTaskWindow })
+            CardFrames.moving(ms)
+    }
+
     private fun applyTransforms() {
+        cardsMoving()
         for (c in cards) {
             c.pivotX = c.width / 2f; c.pivotY = c.height / 2f
             c.scaleX = c.scale; c.scaleY = c.scale
@@ -678,6 +690,7 @@ class CardLayer(context: Context, private val luna: Luna, private val listener: 
         val total = moves.maxOfOrNull { max(it.groupMs, it.cardMs) } ?: 0L
         if (total <= 0L) { moves.forEach { m -> place(mapOf(m.card to m.to)) }; done(); return }
         val from = moves.map { m -> m.card.let { floatArrayOf(it.gx, it.rx, it.cy, it.scale, it.rot, it.lift) } }
+        cardsMoving(total)
         settled = done
         var moving: ValueAnimator? = null
         moving = animateValue(0f, total.toFloat(), total, Easing.Linear,

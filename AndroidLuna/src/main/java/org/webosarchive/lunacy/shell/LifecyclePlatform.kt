@@ -4,6 +4,8 @@ import android.app.Activity
 import android.os.Handler
 import android.os.Looper
 import org.json.JSONObject
+import org.webosarchive.lunacy.card.AndroidCards
+import org.webosarchive.lunacy.card.AndroidTaskWindow
 import org.webosarchive.lunacy.card.AppInfo
 import org.webosarchive.lunacy.card.AppRegistry
 import org.webosarchive.lunacy.card.AppWindow
@@ -109,6 +111,9 @@ class LifecyclePlatform(
         return true
     }
 
+    /** An Android app's tile opens in a card instead, where Android cards are on (AndroidCards.opensInCard). */
+    override fun cardApp(id: String): AppInfo? = shell.androidTile(id)?.takeIf(AndroidCards::opensInCard)
+
     /**
      * A shortcut to one of Android's settings screens: no window, no pretending that Lunacy
      * owns the setting. Only apps Lunacy ships declare this.
@@ -127,8 +132,9 @@ class LifecyclePlatform(
 
     override fun newWindow(app: AppInfo, emulated: Boolean): AppWindow = AppWindow(activity, app.id, windowHost, emulated)
 
-    /** A PDK app: its own process, in a card of its own kind (Docs/pdk.md). */
+    /** A PDK app: its own process, in a card of its own kind (Docs/pdk.md). Or an Android app's card ([cardApp]). */
     override fun newNativeWindow(app: AppInfo): AppWindow? {
+        if (app.type == "android") return if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) AndroidTaskWindow(activity, app.id, windowHost, app) else null
         val pdkRuntime = shell.pdkRuntime
         if (!pdkRuntime.available) {
             shell.systemBanner(app.id, "${app.title} is a native app; it needs Lunacy's 32-bit build on a 32-bit ARM device")
@@ -137,7 +143,10 @@ class LifecyclePlatform(
         return PdkWindow(activity, app.id, windowHost, app, pdkRuntime)
     }
 
-    override fun startNative(window: AppWindow) = (window as PdkWindow).start()
+    override fun startNative(window: AppWindow) = when (window) {
+        is AndroidTaskWindow -> window.start()
+        else -> (window as PdkWindow).start()
+    }
     override fun systemBanner(appId: String, message: String) = shell.systemBanner(appId, message)
     override fun shellIsHome() = shell.lunacyIsHome()
     override fun onCardView() = shell.onCardView()

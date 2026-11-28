@@ -152,6 +152,11 @@ dependencies {
     // Android's own classes off the device, for the tests that need SQLite (Db8Test): test-only,
     // nothing of it ships in the APK.
     testImplementation("org.robolectric:robolectric:4.14.1")
+    // Shizuku's API, which Android cards reach Shizuku-Next through (card/ShizukuCards.kt), MIT
+    // (NOTICE). Its minSdk is 24; the manifest overrides that, and it is only called on Android
+    // 14 and later.
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
 }
 
 // LunaCore's API 21 gate runs with every Android build, not only `gradle check`: a class that

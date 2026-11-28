@@ -1,5 +1,6 @@
 package org.webosarchive.lunacy.shell
 
+import org.webosarchive.lunacy.card.AndroidCards
 import org.webosarchive.lunacy.card.forScreen
 import org.webosarchive.lunacy.card.nduid
 import org.webosarchive.lunacy.card.serial
@@ -494,6 +495,7 @@ class ShellActivity : Activity(), WindowHost {
         PinnedShortcuts.onChanged = ::shortcutsChanged
         NotificationIcons.onChanged = ::notificationIconsChanged
         AndroidNotifications.onChanged = ::androidNotificationsChanged
+        AndroidCards.shell = androidCardsShell
         if (android.os.Build.VERSION.SDK_INT >= 26) watchShortcuts()
         chrome.buildShell()
         // The splash was the window's background (Theme.Lunacy.Splash), which is what Android
@@ -525,6 +527,9 @@ class ShellActivity : Activity(), WindowHost {
             askForStorage()
         }
 
+        // Android cards as the owner left them, and Shizuku asked for their card shell if they're on.
+        AndroidCards.restore(this)
+
         handleIntent(intent)
     }
 
@@ -539,6 +544,7 @@ class ShellActivity : Activity(), WindowHost {
         if (PinnedShortcuts.onChanged == ::shortcutsChanged) PinnedShortcuts.onChanged = null
         if (NotificationIcons.onChanged == ::notificationIconsChanged) NotificationIcons.onChanged = null
         if (AndroidNotifications.onChanged == ::androidNotificationsChanged) AndroidNotifications.onChanged = null
+        if (AndroidCards.shell === androidCardsShell) AndroidCards.shell = null
         shortcutWatch?.let { if (android.os.Build.VERSION.SDK_INT >= 26) (getSystemService(LAUNCHER_APPS_SERVICE) as android.content.pm.LauncherApps).unregisterCallback(it as android.content.pm.LauncherApps.Callback) }
         if (watchingSystem) { unregisterReceiver(systemReceiver); watchingSystem = false }
         // Everything that would outlive the activity: the apps' pages (each a renderer in this
@@ -725,6 +731,32 @@ class ShellActivity : Activity(), WindowHost {
 
     // ---- apps ----
 
+    /**
+     * Android cards' answers to what Android's tasks do (AndroidCards.Shell). An app that came up
+     * over the shell on Android's own display goes into its card, as webOS brought an app's card
+     * forward from its dashboard: the shell comes forward over it, so the card has a screen to be
+     * drawn on, and the card, opened or brought forward, takes the app's task. The app's own
+     * launcher tile says which card; an app without one, or that doesn't open in a card, stays
+     * where it is. A card whose display took the focus without a touch comes forward.
+     */
+    private val androidCardsShell = object : AndroidCards.Shell {
+        override fun outside(pkg: String, task: Int) {
+            val main = packageManager.getLaunchIntentForPackage(pkg)?.component
+            val tile = main?.let { androidById[AndroidApps.PREFIX + it.flattenToShortString()] }
+                ?: androidById.values.firstOrNull { it.androidComponent?.packageName == pkg && it.androidShortcut == null }
+            // Over the lock screen (an alarm, a call) a card couldn't be seen.
+            if (tile == null || !AndroidCards.opensInCard(tile) || (getSystemService(KEYGUARD_SERVICE) as android.app.KeyguardManager).isKeyguardLocked) return
+            (getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager).moveTaskToFront(taskId, 0)
+            lifecycle.launch(tile.id)
+            (lifecycle.apps[tile.id]?.firstOrNull() as? org.webosarchive.lunacy.card.AndroidTaskWindow)?.adopt(task)
+        }
+
+        override fun focused(display: Int) {
+            val card = lifecycle.windows.filterIsInstance<org.webosarchive.lunacy.card.AndroidTaskWindow>().firstOrNull { it.displayId == display } ?: return
+            card.tookFocus { lifecycle.launch(card.appId) }
+        }
+    }
+
     /** An Android app or a pinned shortcut, which Android opens. */
     private fun launchAndroid(a: AppInfo) {
         val opened = if (a.androidShortcut != null) pinned.launch(a) else androidApps.launch(a)
@@ -815,6 +847,10 @@ class ShellActivity : Activity(), WindowHost {
             // System menu would put it up unexplained (codepoet, 2026-11-07). The page asks, and
             // that marks it asked; one page per start, so after the background page if both.
             launch(LunacyService.FIRST_USE_APP, JSONObject().put("only", "location"))
+        } else if (AndroidCards.supported && !AndroidCards.asked(this) && !AndroidCards.on) {
+            // Likewise the Android cards page, for an install whose First Use came before it.
+            AndroidCards.setAsked(this)
+            launch(LunacyService.FIRST_USE_APP, JSONObject().put("only", "androidCards"))
         }
         val prefs = java.io.File(webos.root, "var/luna/preferences")
         val ranFirstUse = java.io.File(prefs, "ran-first-use")

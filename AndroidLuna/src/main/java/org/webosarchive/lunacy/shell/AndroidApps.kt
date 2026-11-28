@@ -1,6 +1,7 @@
 package org.webosarchive.lunacy.shell
 
 import org.webosarchive.lunacy.card.androidComponent
+import org.webosarchive.lunacy.card.androidLaunch
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -144,10 +145,7 @@ class AndroidApps(private val context: Context, private val files: AppFiles, pri
     /** Starts the app. False if Android wouldn't. */
     fun launch(app: AppInfo): Boolean {
         val cn = app.androidComponent ?: return false
-        return runCatching {
-            context.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                .setComponent(cn).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))
-        }.isSuccess
+        return runCatching { context.startActivity(androidLaunch(cn)) }.isSuccess
     }
 
     /** Hands the app to Android's own uninstaller, which asks the user. */

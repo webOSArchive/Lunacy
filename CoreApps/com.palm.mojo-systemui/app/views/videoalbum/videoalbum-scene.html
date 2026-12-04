@@ -1,0 +1,59 @@
+<div id="main" class="fp-video-album-list">
+	<div class="palm-button secondary" id="video_button" x-mojo-tap-highlight="momentary">
+		<div class="take-video-icon"></div><span x-mojo-loc="">New Video</span>
+	</div>
+	<div class="palm-list">
+		<div class="palm-row first" id="videoroll" style="display:none;" x-mojo-tap-highlight="momentary">
+			<div class="palm-row-wrapper">
+    			<div class="album-count-container count" id="videoroll-countcontainer" style="display:none">
+      				<div class="album-count-wrapper" id="capturedvideocount"></div>
+    			</div>
+				<div class="thumbnail-previews">
+						<div id="videoroll-thumb-right" class="thumb-right">
+							<img width="85" height="65" />
+						</div>
+						<div id="videoroll-thumb-center"  class="thumb-center">
+							<img width="85" height="65" />
+						</div>
+						<div id="videoroll-thumb-left" class="thumb-left">
+							<img width="85" height="65"/>
+						</div>
+						<div class="thumbnail-overlay"></div>
+				</div>            
+				<div class="title album-name-title truncating-text"><span x-mojo-loc="">Video Roll</span></div>
+			</div>
+		</div>
+		<div class="palm-row last" id="loaded" style="display:none;" x-mojo-tap-highlight="momentary">
+			<div class="palm-row-wrapper">
+    			<div class="album-count-container count" id="loaded-countcontainer" style="display:none">
+      				<div class="album-count-wrapper" id="loadedvideocount"></div>
+    			</div>
+				<div class="thumbnail-previews">
+						<div id="loaded-thumb-right" class="thumb-right">
+							<img width="85" height="65" />
+						</div>
+						<div id="loaded-thumb-center"  class="thumb-center">
+							<img width="85" height="65" />
+						</div>
+						<div id="loaded-thumb-left" class="thumb-left">
+							<img width="85" height="65"/>
+						</div>
+						<div class="thumbnail-overlay"></div>
+				</div>         
+				<div class="title album-name-title truncating-text"><span x-mojo-loc="">Loaded Videos</span></div>
+			</div>
+		</div>
+    </div>
+    
+	<div class="top-page-fade" x-mojo-scroll-fade="top"></div>
+	<div class="bottom-page-fade" x-mojo-scroll-fade="bottom"></div>
+	
+    <div id="video-empty-div" style="display:none;" class="empty-folder-main">
+		<div class="palm-fullscreen">
+			<div class="palm-fullscreen-cont">
+				<div class="large-icon videos"></div>
+				<div class="fullscreen-message" x-mojo-loc="">Your video library is empty.</div>
+			</div>
+		</div>
+    </div>
+</div>

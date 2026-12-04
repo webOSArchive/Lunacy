@@ -69,13 +69,46 @@ class Card(
 
     /**
      * Takes the page out of the card, for a card of the rebuilt shell's to hold
-     * (ShellActivity.reshell): the page runs on, and only its frame is drawn again.
+     * (ShellActivity.reshell): the page runs on, and only its frame is drawn again. A child
+     * card goes with it ([releaseChild]).
      */
     fun release(): AppWindow {
         removeView(window)
         window.scaleX = 1f; window.scaleY = 1f
         return window
     }
+
+    /**
+     * A Mojo cross-app scene's window over the page (LunaCE's child card, which drew into its
+     * parent's card and took its input), or null. It is laid out as the page is, so the scene
+     * fills the card the app was in: measured on the reference TouchPad, Simple Chat's photo
+     * picker filled Simple Chat's card, its title still on the status bar.
+     */
+    var child: AppWindow? = null
+        private set
+    /** The window that takes the card's input: its child card while one is up, else its page. */
+    val input: AppWindow get() = child ?: window
+    /** Both of the card's windows, page first. */
+    val windows: List<AppWindow> get() = listOfNotNull(window, child)
+
+    fun attachChild(w: AppWindow) {
+        child?.let { removeView(it) }
+        child = w
+        val lp = window.layoutParams as LayoutParams
+        addView(w, indexOfChild(window) + 1, LayoutParams(lp.width, lp.height, lp.gravity))
+        w.scaleX = window.scaleX; w.scaleY = window.scaleY
+    }
+
+    /** The child card [w] goes; false if it isn't this card's. */
+    fun detachChild(w: AppWindow): Boolean {
+        if (child != w) return false
+        removeView(w)
+        child = null
+        return true
+    }
+
+    /** The child card out of the card, for the rebuilt shell's card to take with the page ([release]). */
+    fun releaseChild(): AppWindow? = child?.also { removeView(it); it.scaleX = 1f; it.scaleY = 1f; child = null }
 
     /** What a tap on an emulated card's chrome asks for. */
     enum class ChromeAction { APP_MENU, BACK, KEYBOARD }
@@ -104,6 +137,7 @@ class Card(
     fun setPageScale(k: Float) {
         if (window.scaleX == k) return
         window.scaleX = k; window.scaleY = k
+        child?.let { it.scaleX = k; it.scaleY = k }
         splash?.let { it.scaleX = k; it.scaleY = k }
         invalidate()
     }

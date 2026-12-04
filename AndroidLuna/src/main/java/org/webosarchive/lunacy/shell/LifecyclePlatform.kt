@@ -66,6 +66,7 @@ class LifecyclePlatform(
     override fun bringForward(appId: String) = cardHost.bringForward(appId)
     override fun showAsCard(w: AppWindow, parent: AppWindow?, placeholder: Boolean, splash: Boolean) = cardHost.showAsCard(w, parent, placeholder, splash)
     override fun cardOpened(parent: AppWindow, child: AppWindow) = cardHost.cardOpened(parent, child)
+    override fun showChildCard(w: AppWindow) = cardHost.showChildCard(w)
     override fun hide(w: AppWindow) = cardHost.hide(w)
     override fun isHidden(w: AppWindow) = cardHost.isHidden(w)
 

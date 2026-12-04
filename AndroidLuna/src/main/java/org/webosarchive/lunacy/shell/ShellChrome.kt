@@ -707,12 +707,12 @@ class ShellChrome(
         fade(justType, false); showDock(false)
         // Not a headless app's root behind its launching card: a TouchPad never activates that
         // page, and Enyo's app menu goes to the first active window it finds, which would be it.
-        if (!card.awaitingWindow) card.window.setStageActive(true)
-        cards.cards.filter { it != card }.forEach { it.window.setStageActive(false) }
+        if (!card.awaitingWindow) card.windows.forEach { it.setStageActive(true) }
+        cards.cards.filter { it != card }.forEach { c -> c.windows.forEach { it.setStageActive(false) } }
         // The active card's page holds the focus, as webOS's did. Without it document.hasFocus()
         // is false, and Chromium then sets activeElement without dispatching focus or focusin -
         // so an app that focuses a field itself is invisible to the bridge and gets no keyboard.
-        card.window.requestFocus()
+        card.input.requestFocus()
     }
 
     /**
@@ -734,7 +734,7 @@ class ShellChrome(
         applyOrientation(null)
         if (!launcherOpen) fade(justType, true)
         showDock(true)
-        cards.cards.forEach { it.window.setStageActive(false) }
+        cards.cards.forEach { c -> c.windows.forEach { it.setStageActive(false) } }
     }
 
     /** SystemUiController::enterOrExitCardReorder: the dock fades while a card is being reordered. */

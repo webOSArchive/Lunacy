@@ -38,6 +38,8 @@ class CardHost(private val activity: Activity, private val host: Host, private v
         fun toggleAppMenu()
         /** The emulated card's keyboard button. */
         fun showKeyboard(window: AppWindow)
+        /** Closes [window] as the app lifecycle closes one: a child card whose card has gone. */
+        fun closeWindow(window: AppWindow)
     }
 
     lateinit var cards: CardLayer
@@ -137,10 +139,39 @@ class CardHost(private val activity: Activity, private val host: Host, private v
 
     /** [window] has closed: its card goes, and with no card up the bar and the orientation are let go. */
     fun windowClosed(window: AppWindow) {
-        cards.cards.firstOrNull { it.window == window }?.let { cards.remove(it) }
+        // A child card's scene is over: the page under it has the card's input again.
+        cards.cards.firstOrNull { it.child == window }?.let { card ->
+            card.detachChild(window)
+            if (cards.maximized == card) card.window.requestFocus()
+            return
+        }
+        // The card goes, and its child card with it (LunaCE's ~CardWebApp closed its child).
+        cards.cards.firstOrNull { it.window == window }?.let { card ->
+            card.child?.let { host.closeWindow(it) }
+            cards.remove(card)
+        }
         // A full-screen card that closes itself while maximized takes the bar's absence with it,
         // and one that had fixed the screen's orientation lets it go.
         if (cards.maximized == null) host.noCardUp()
+    }
+
+    /** The card whose page is the window [identifier] names: PalmSystem.identifier, its app id and process id. */
+    private fun cardNamed(identifier: String): Card? =
+        cards.cards.firstOrNull { !it.awaitingWindow && "${it.window.appId} ${it.window.pid}" == identifier }
+
+    /** Whether the window [identifier] names is in an emulated card; null if no card holds it. */
+    fun childCardEmulated(identifier: String): Boolean? = cardNamed(identifier)?.window?.emulated
+
+    /**
+     * A Mojo cross-app scene's stage, over the page of the card its "parentidentifier" names
+     * (LunaCE's CardWebApp::attach), taking the card's input and its focus. With no such card
+     * it is shown as a card of its own.
+     */
+    fun showChildCard(w: AppWindow) {
+        val card = cardNamed(w.attributes.optString("parentidentifier")) ?: run { showAsCard(w); return }
+        card.attachChild(w)
+        // LunaCE's crossAppSceneActive: the child takes the parent's focus state.
+        if (cards.maximized == card) { w.setStageActive(true); w.requestFocus() }
     }
 
     /** The card waiting for a headless app's first card window, if it is [window]'s. */
@@ -260,9 +291,11 @@ class CardHost(private val activity: Activity, private val host: Host, private v
     fun takeOver(h: Handover) {
         cards.takeOver(h.cards) { c ->
             val splashing = c.splashing
+            val child = c.releaseChild()
             newCard(c.release(), splashing).also { n ->
                 n.fullScreen = c.fullScreen; n.awaitingWindow = c.awaitingWindow
                 n.drawn = c.drawn; n.ready = c.ready
+                child?.let { n.attachChild(it) }
             }
         }
         // Out of the old holder, which goes with the old shell.

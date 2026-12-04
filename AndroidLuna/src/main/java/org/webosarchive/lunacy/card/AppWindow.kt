@@ -56,6 +56,18 @@ interface WindowLifecycle {
     fun stageFocused(window: AppWindow, focused: Boolean) {}
     /** A hybrid app's plugins for this window (Docs/pdk.md, "Hybrid apps"); null where there is no PDK runtime. */
     fun hybridPlugins(window: AppWindow): HybridPlugins? = null
+    /**
+     * Whether the window [identifier] names (PalmSystem.identifier: its app id and process
+     * id) is in an emulated card; null if no card holds it. A Mojo child card is laid out at
+     * its parent's size (LunaCE's CardWebApp::attach), whatever its own app is.
+     */
+    fun childCardEmulated(identifier: String): Boolean? = null
+    /**
+     * PalmSystem.cancelCrossAppScene: [window]'s cross-app scene ended before its target
+     * answered (Mojo's CrossAppSourceAssistant.cleanup), so the child card over it closes, as
+     * LunaCE's CardWebApp closed its child.
+     */
+    fun cancelCrossAppScene(window: AppWindow) {}
 }
 
 /** What a page shows through the shell rather than in its card: banners, their sounds, the clipboard. */
@@ -258,8 +270,11 @@ open class AppWindow(
                 return true
             }
             override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
-                val child = AppWindow(context, appId, host, emulated)
-                child.attributes = pendingAttributes.poll() ?: JSONObject()
+                val attrs = pendingAttributes.poll() ?: JSONObject()
+                val parentEmulated = if (WindowType.named(attrs.optString("window")) != WindowType.CHILD_CARD) null
+                    else host.childCardEmulated(attrs.optString("parentidentifier"))
+                val child = AppWindow(context, appId, host, parentEmulated ?: emulated)
+                child.attributes = attrs
                 // Dashboards and popup alerts draw over Luna's dark frames: transparent pages.
                 if (child.type == WindowType.DASHBOARD || child.type == WindowType.POPUP_ALERT) child.setBackgroundColor(android.graphics.Color.TRANSPARENT)
                 (resultMsg.obj as WebViewTransport).webView = child
@@ -715,6 +730,7 @@ open class AppWindow(
         @JavascriptInterface fun keyboardResizes(resize: Boolean) { keyboardResizes = resize }
         @JavascriptInterface
         fun blockScreenTimeout(block: Boolean) { main.post { host.blockScreenTimeout(this@AppWindow, block) } }
+        @JavascriptInterface fun cancelCrossAppScene() { main.post { host.cancelCrossAppScene(this@AppWindow) } }
         @JavascriptInterface
         fun fullScreen(on: Boolean) { main.post { if (fullScreen != on) { fullScreen = on; host.fullScreen(this@AppWindow) } } }
         @JavascriptInterface fun statusBarColor(rgb: Int) { statusBarColor = rgb and 0xFFFFFF }

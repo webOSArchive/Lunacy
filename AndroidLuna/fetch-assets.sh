@@ -145,7 +145,9 @@ mkdir -p $L/fw/frameworks
 for f in mojo2 prototype mojo.core underscore foundations globalization mojoloader.js \
          metascene.base metascene.videos metascene.videos.share \
          mediastream mediaextension mediacapture imagethumbnail mojodbshim media contacts \
-         foundations.crypto foundations.io caja calendar; do
+         foundations.crypto foundations.io caja calendar \
+         photos metascene.photos.base metascene.photos.thumbs metascene.photos.full \
+         metascene.photos.crop metascene.slideshow; do
     cp -r $V/touchpad/$f $L/fw/frameworks/ 2>/dev/null || cp -r $V/touchpad/services-fw/$f $L/fw/frameworks/
 done
 chmod -R u+w $L/fw/frameworks
@@ -176,7 +178,10 @@ mojoloader.js, the metascene frameworks the Video Player's scenes come from, the
 frameworks they and other apps ask MojoLoader for, and contacts (submission 114), which Email
 imports for its address fields (webOS CE's copy, with its AppPrefs fix), with the foundations.crypto and foundations.io it loads,
 caja, Google Caja's HTML sanitizer (Apache 2.0), which Email's compose window loads, and
-calendar (submission 42), the events, repeats and time zones library Calendar loads (webOS CE's copy, with Lunacy's patches in LunaRuntimes/calendar). `media` is /usr/lib/luna/luna-media-shim,
+calendar (submission 42), the events, repeats and time zones library Calendar loads (webOS CE's copy, with Lunacy's patches in LunaRuntimes/calendar), and
+photos with the metascene.photos and metascene.slideshow frameworks, which Mojo's file picker
+(com.palm.mojo-systemui) loads for its photo lists, from HP webOS 3.0.5 (the 3.0.5 copies of
+the frameworks the TouchPad was copied for are byte-identical to its). `media` is /usr/lib/luna/luna-media-shim,
 which the frameworks folder symlinks to.
 Copyright Palm, Inc. / Hewlett-Packard, except underscore, which is MIT (Jeremy Ashkenas),
 and prototype, which is MIT (Sam Stephenson). Palm's own is never released under an open

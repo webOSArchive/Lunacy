@@ -61,6 +61,12 @@ class AppLifecycle<W : LifecycleWindow>(
         fun showAlert(w: W)
         /** An app's own Exhibition view: the dock's, never a card. */
         fun showInDock(w: W)
+        /**
+         * A Mojo cross-app scene's stage ([WindowType.CHILD_CARD]): in the card of the window
+         * its "parentidentifier" names, over that window's page. A screen with no such
+         * placement shows it as a card of its own.
+         */
+        fun showChildCard(w: W) = showAsCard(w)
         /** [w] has closed, or is being closed: out of wherever it was shown. */
         fun windowClosed(w: W)
         /** [w] off the screen altogether, as it is closed or destroyed. */
@@ -206,7 +212,13 @@ class AppLifecycle<W : LifecycleWindow>(
                 if (app.noWindow) screen.hide(rootWindow) else screen.showAsCard(rootWindow, splash = false)
                 rootWindow.load(url)
             }
-            Placement.CARD -> {
+            // A Mojo cross-app push (Mojo.Controller.CrossAppSourceAssistant) starts a headless
+            // app whose only window is a child card in the caller's card: on a TouchPad no card
+            // of its own comes up for it, so it gets no launching card either.
+            Placement.CARD -> if (app.noWindow && params?.optBoolean("mojoCross") == true) {
+                screen.hide(rootWindow)
+                rootWindow.load(url)
+            } else {
                 screen.showAsCard(rootWindow, placeholder = app.noWindow)
                 Log.i(AppServer.TAG, "launch $appId: window and card in ${now() - t0} ms")
                 loadWhenShown(rootWindow, url, t0)
@@ -267,6 +279,8 @@ class AppLifecycle<W : LifecycleWindow>(
             WindowType.CARD -> screen.cardOpened(parent, child)
             // An app's own Exhibition view: the dock's, never a card.
             WindowType.DOCK_MODE -> screen.showInDock(child)
+            // A Mojo cross-app scene: in the card of the window it names, over that window's page.
+            WindowType.CHILD_CARD -> screen.showChildCard(child)
             // A name the shell doesn't know.
             null -> screen.showAsCard(child, parent)
         }

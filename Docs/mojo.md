@@ -281,6 +281,14 @@ Honest list, for whoever picks this up:
 - **`palmcontactsVersion1_0`** is patched with the other builtins but has never been loaded.
 - **Scene transitions.** `PalmSystem.prepareSceneTransition` and `runSceneTransition` are
   logged no-ops, so a scene change cuts rather than slides.
+- **Cross-app scenes** (`Mojo.FilePicker.pickFile`, `Mojo.Controller.CrossAppSourceAssistant`)
+  work since 2026-12-04. On platform version 3 the picker launches `com.palm.mojo-systemui`
+  (HP webOS 3.0.5's, in `CoreApps/`, on Mojo 2 with the 3.0.5 photos frameworks). That app's
+  stage is a child card over the caller's page
+  ([luna-deltas](luna-deltas.md), "Child cards"), and the choice comes back through
+  `mojoCrossCallback`. The thumbnails of an album whose pictures have no embedded thumbnail
+  (PNG screenshots, LuneDrop) are still broken images: they need
+  `com.palm.service.mediacache/generate`, which Lunacy doesn't have.
 - **Full-screen cards.** `PalmSystem.enableFullScreenMode` is a logged no-op, so the Video
   Player's card keeps the status bar where a device hides it.
 - **Multi-stage windows** map onto cards the way Enyo's `window.open` does; only the Video

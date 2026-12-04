@@ -1,0 +1,75 @@
+[
+	{
+    	"source": "app\/models\/local-thumbs-model.js"
+  	}, 
+	{
+	    "source": "\/usr\/palm\/frameworks\/media\/media.js",
+	    "scenes": ["audio", "video", "ringtone"]
+	},
+	{
+		"source": "app/utils/utils.js"
+	},
+	{
+		"source": "app/controllers/audio-assistant.js",
+		"scenes": "audio"
+	},
+	{
+		"source": "app/controllers/files-assistant.js",
+		"scenes": "files"
+	},
+	{
+		"source": "app/controllers/imagealbum-assistant.js",
+		"scenes": "imagealbum"
+	},
+	{
+		"source": "app/controllers/imagefull-assistant.js",
+		"scenes": "imagefull"
+	},
+	{
+		"source": "app/controllers/imagefullcrop-assistant.js",
+		"scenes": "imagefullcrop"
+	},
+	{
+		"source": "app/controllers/picker-assistant.js"
+	},
+	{
+		"source": "app/controllers/ringtone-assistant.js",
+		"scenes": "ringtone"
+	},
+	{
+		"source": "app/controllers/video-assistant.js",
+		"scenes": "video"
+	},
+	{
+		"source": "app/controllers/videoalbum-assistant.js",
+		"scenes": "videoalbum"
+	},
+	{
+		"source": "app/models/single-flipview-model.js",
+		"scenes": "imagefull"
+	},
+	{
+		"source": "app/models/syspref-service.js",
+		"scenes": "ringtone"
+	},
+	{
+		"source": "app/utils/files-formatter.js",
+		"scenes": ["files", "video"]
+	},
+	{
+		"source": "app/utils/photos-common.js",
+		"scenes": ["imagealbum"]
+	},
+	{
+		"source": "app/utils/audio-common.js",
+		"scenes": ["ringtone", "audio"]
+	},
+	{
+		"source": "app/utils/audio-renderqueue.js",
+		"scenes": ["ringtone", "audio"]
+	},
+	{
+		"source": "app/utils/image-loader.js",
+		"scenes": ["imagealbum"]
+	}
+]

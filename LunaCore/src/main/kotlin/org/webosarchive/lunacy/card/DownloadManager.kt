@@ -67,6 +67,11 @@ class DownloadManager(private val webosRoot: File) {
         const val TEMP_PREFIX = "."
         /** What the device reported for a cancelled download. */
         const val CANCELLED_CODE = 12
+        /** curl's codes, which the device's upload reported as completionCode. */
+        const val CURL_COULDNT_RESOLVE_HOST = 6
+        const val CURL_COULDNT_CONNECT = 7
+        const val CURL_READ_ERROR = 26
+        const val CURL_OPERATION_TIMEDOUT = 28
     }
 
     /** One download, live or finished. Reached by ticket. */
@@ -95,6 +100,7 @@ class DownloadManager(private val webosRoot: File) {
 
     fun register(bus: Bus) {
         bus.register(SERVICE, "download", Bus.CallHandler { download(it) })
+        bus.register(SERVICE, "upload", Bus.CallHandler { upload(it) })
         bus.register(SERVICE, "listPending") { _, _, reply ->
             reply(JSONObject(mapOf("returnValue" to true, "count" to pending())).toString())
         }
@@ -139,6 +145,87 @@ class DownloadManager(private val webosRoot: File) {
             "target" to rec.target, "subscribed" to call.subscribe)).toString())
         if (call.subscribe && !call.cancelled) watch(rec, call)
         Thread({ fetch(rec) }, "lunacy-download-$ticket").apply { isDaemon = true }.start()
+    }
+
+    /**
+     * upload: a file posted to a URL as multipart/form-data, as the device's libcurl sent it.
+     * Simple Chat shares a photo this way. Measured on the reference TouchPad (2026-12-04,
+     * `luna-send -i -a com.palm.app.codepoet.simplechat` against a recording server):
+     * ```
+     * upload        -> { "returnValue": true, "ticket": 3, "subscribed": true }
+     * then (200)    -> { "ticket": 3, "sourceFile": "<fileName>", "url": "<url>", "completed": true,
+     *                    "completionCode": 0, "httpCode": 200, "responseString": "<body>", "location": "" }
+     * HTTP 404      -> completed true, completionCode 0, httpCode 404, the body in responseString
+     * refused       -> completed false, completionCode 7, httpCode 0, responseString ""
+     * no such file  -> completed false, completionCode 26
+     * no url        -> { "returnValue": false, "errorCode": "url parameter missing" }
+     * no fileName   -> {"returnValue":false,"errorCode":"fileName parameter missing"}
+     * ```
+     * Unsubscribed, the first reply says `"subscribed": false` and nothing follows; the upload
+     * still goes. completionCode is curl's code (7 couldn't connect, 26 read error). The body:
+     * each postParameter as a text/plain part named by its key, then the file, in a part named
+     * by fileLabel (empty if none), its filename the path's last part and its type contentType,
+     * or the one its extension implies. customHttpHeaders are "Name: value" strings.
+     */
+    private fun upload(call: Bus.Call) {
+        val p = call.params
+        val url = p.optString("url")
+        if (url.isEmpty()) return call.reply(JSONObject(mapOf("returnValue" to false, "errorCode" to "url parameter missing")).toString())
+        val fileName = p.optString("fileName")
+        if (fileName.isEmpty()) return call.reply(JSONObject(mapOf("returnValue" to false, "errorCode" to "fileName parameter missing")).toString())
+        val ticket = synchronized(this) { nextTicket++ }
+        call.reply(JSONObject(mapOf("returnValue" to true, "ticket" to ticket, "subscribed" to call.subscribe)).toString())
+        Thread({
+            val done = send(ticket, url, fileName, p)
+            if (call.subscribe && !call.cancelled) call.reply(done.toString())
+        }, "lunacy-upload-$ticket").apply { isDaemon = true }.start()
+    }
+
+    private fun send(ticket: Int, url: String, fileName: String, p: JSONObject): JSONObject {
+        val result = JSONObject(mapOf("ticket" to ticket, "sourceFile" to fileName, "url" to url,
+            "completed" to false, "completionCode" to 0, "httpCode" to 0, "responseString" to "", "location" to ""))
+        val file = resolve(fileName)?.takeIf { it.isFile && it.canRead() }
+            ?: return result.put("completionCode", CURL_READ_ERROR)
+        try {
+            val boundary = "------------------------" + (1..16).map { "0123456789abcdef"[(Math.random() * 16).toInt()] }.joinToString("")
+            val body = java.io.ByteArrayOutputStream()
+            fun text(s: String) = body.write(s.toByteArray(Charsets.UTF_8))
+            val params = p.optJSONArray("postParameters")
+            for (i in 0 until (params?.length() ?: 0)) {
+                val part = params!!.optJSONObject(i) ?: continue
+                text("--$boundary\r\nContent-Disposition: form-data; name=\"${part.optString("key")}\"\r\n" +
+                    "Content-Type: ${part.optString("contentType").ifEmpty { "text/plain" }}\r\n\r\n${part.optString("data")}\r\n")
+            }
+            val type = p.optString("contentType").ifEmpty {
+                java.net.URLConnection.guessContentTypeFromName(file.name) ?: "application/octet-stream"
+            }
+            text("--$boundary\r\nContent-Disposition: form-data; name=\"${p.optString("fileLabel")}\"; filename=\"${file.name}\"\r\n" +
+                "Content-Type: $type\r\n\r\n")
+            file.inputStream().use { it.copyTo(body) }
+            text("\r\n--$boundary--\r\n")
+            val headers = ArrayList<Pair<String, String>>()
+            headers += "Accept" to "*/*"
+            val custom = p.optJSONArray("customHttpHeaders")
+            for (i in 0 until (custom?.length() ?: 0)) {
+                val h = custom!!.optString(i)
+                val colon = h.indexOf(':')
+                if (colon > 0) headers += h.substring(0, colon).trim() to h.substring(colon + 1).trim()
+            }
+            headers += "Content-Type" to "multipart/form-data; boundary=$boundary"
+            val c = Http.connect(Http.Request("POST", url, headers, body.toByteArray()))
+            val code = c.responseCode
+            val stream = if (code >= 400) c.errorStream else c.inputStream
+            val response = stream?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
+            return result.put("completed", true).put("httpCode", code).put("responseString", response)
+                .put("location", c.getHeaderField("Location") ?: "")
+        } catch (e: java.net.UnknownHostException) {
+            return result.put("completionCode", CURL_COULDNT_RESOLVE_HOST)
+        } catch (e: java.net.SocketTimeoutException) {
+            return result.put("completionCode", CURL_OPERATION_TIMEDOUT)
+        } catch (e: IOException) {
+            Log.w(AppServer.TAG, "upload $ticket $url: $e")
+            return result.put("completionCode", CURL_COULDNT_CONNECT)
+        }
     }
 
     /** Resolves a webOS path under /media/internal; anything else is refused, as the tree is. */

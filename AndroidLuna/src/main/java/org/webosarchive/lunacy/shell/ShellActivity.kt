@@ -180,7 +180,7 @@ class ShellActivity : Activity(), WindowHost {
     override fun onStart() {
         super.onStart(); started = true; sleepWake.check("shell")
         backgroundWork?.check()
-        coveredCard?.let { w -> if (cards.maximized?.window == w) w.setStageActive(true) }
+        coveredCard?.let { w -> cards.maximized?.takeIf { it.window == w }?.windows?.forEach { it.setStageActive(true) } }
         coveredCard = null
     }
     override fun onStop() {
@@ -194,7 +194,7 @@ class ShellActivity : Activity(), WindowHost {
         // a card arriving ended dock mode (SystemUiController::cardWindowAdded). The shell is
         // already out of sight, so the screen saver's end doesn't send it there again.
         if (interactive) exhibitions.cardArrivedInExhibition()
-        if (interactive && cardHost.built) cards.maximized?.window?.let { it.setStageActive(false); coveredCard = it }
+        if (interactive && cardHost.built) cards.maximized?.let { c -> c.windows.forEach { it.setStageActive(false) }; coveredCard = c.window }
         if (::chrome.isInitialized) chrome.covered()
         started = false; covered = true; super.onStop()
     }
@@ -346,6 +346,7 @@ class ShellActivity : Activity(), WindowHost {
         override fun noCardUp() = chrome.noCardUp()
         override fun toggleAppMenu() = chrome.toggleAppMenu()
         override fun showKeyboard(window: AppWindow) = chrome.showKeyboardForced(window)
+        override fun closeWindow(window: AppWindow) = lifecycle.windowClosed(window)
     }
     /** The cards and the headless windows (CardHost). After [shellHandler], which it posts to. */
     private val cardHost: CardHost by lazy { CardHost(this, cardShell, shellHandler) }
@@ -746,7 +747,7 @@ class ShellActivity : Activity(), WindowHost {
     }
 
     override fun paste(window: AppWindow) {
-        val target = cards.maximized?.window ?: return
+        val target = cards.maximized?.input ?: return
         val clip = (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager).primaryClip
         val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString() ?: return
         target.evaluateJavascript(PageHooks.call(PageHooks.PASTE, jsString(text)), null)
@@ -945,6 +946,10 @@ class ShellActivity : Activity(), WindowHost {
     }
 
     override fun stageFocused(window: AppWindow, focused: Boolean) = lifecycle.stageFocused(window, focused)
+    override fun childCardEmulated(identifier: String): Boolean? = cardHost.childCardEmulated(identifier)
+    override fun cancelCrossAppScene(window: AppWindow) {
+        cards.cards.firstOrNull { it.window == window }?.child?.let { lifecycle.windowClosed(it) }
+    }
 
     /**
      * /media/internal maps Android's shared folders (UserFiles), which Android 5 granted at
@@ -1509,7 +1514,7 @@ class ShellActivity : Activity(), WindowHost {
     /** A hardware keyboard's Escape is webOS's back gesture, delivered to the maximized card. */
     override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
         if (keyCode == android.view.KeyEvent.KEYCODE_ESCAPE) {
-            cards.maximized?.window?.sendBack()
+            cards.maximized?.input?.sendBack()
             return true
         }
         return super.onKeyDown(keyCode, event)

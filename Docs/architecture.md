@@ -640,7 +640,11 @@ Following LunaCE's tablet mode (Docs/luna-shell-reference.md §4 and §5):
     banner's parameters.
 - **Window types.**
   - Enyo and Mojo open windows with `window.open(url, name, "attributes={…}")`, and
-    `attributes.window` is `card`, `dashboard` or `popupalert`.
+    `attributes.window` is `card`, `dashboard`, `popupalert`, `dockMode` or `childcard`.
+  - A `childcard` is a Mojo cross-app scene's stage. It shows over the page of the card
+    whose window its `parentidentifier` names (`appId pid`, PalmSystem.identifier), at that
+    page's size, and takes the card's input until it closes. The card stays the parent's
+    ([luna-deltas](luna-deltas.md), "Child cards").
   - Android's `onCreateWindow` never sees the features string, so the bridge wraps
     `window.open`: it hands the attributes to native just before the real open.
 - **Dashboards.**

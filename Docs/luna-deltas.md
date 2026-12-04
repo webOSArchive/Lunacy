@@ -745,9 +745,20 @@ checked on the Pixel Tablet.
 - **`editorFocused`, `hasAlphaHole`, `printFrame`, `runAnimationLoop`,
   `hideSpellingWidget`, `getDeviceKeys`.** Plugins, PDK, printing, the phone's keyboard.
 - **Scene and cross-app transitions** (`prepareSceneTransition`, `runSceneTransition`,
-  `runCrossAppTransition`, child cards). The TouchPad's Mojo (submission 506) doesn't call
-  them - `grep -c prepareSceneTransition Workbench/vendor/touchpad/mojo/mojo.js` is 0 - and
-  Enyo's cross-app UI is an iframe, which works. Leave logged.
+  `runCrossAppTransition`). Lunacy cuts a Mojo scene change rather than animating it, and a
+  cross-app scene cuts the same way. (An earlier note here said the TouchPad's Mojo never
+  calls these. It does: Simple Chat 1.9.2 on the reference TouchPad reaches them through
+  submission 506's builtins, which `mojo/mojo.js` doesn't contain.) Enyo's cross-app UI is
+  an iframe, which works.
+- **Child cards** (`StageType.stackedCard`, `window: "childcard"`): done 2026-12-04. A Mojo
+  cross-app scene's target (`Mojo.FilePicker`, through `com.palm.mojo-systemui`) opens its
+  stage as a child card. LunaCE's `CardWebApp` drew it into the parent's card at the
+  parent's size and gave it the parent's input. Lunacy lays it over the parent's page in
+  the same card (`Card.attachChild`), at the page's size, emulated or not as the parent is.
+  The status bar keeps the parent's title; measured on the reference TouchPad, Simple Chat's
+  picker filled its card under "SimpleChat". `cancelCrossAppScene` closes the child, and
+  `crossAppSceneActive` is a no-op because the child takes the card's focus when it is
+  placed.
 - **Modal child cards** (`launchModalApp`). Only Palm's Accounts app; when the settings apps
   reach it, the spec is `CardWebApp.cpp#L136` (320×480, no status bar) and
   [CardWindow.cpp#L1626](https://github.com/webOSArchive/LunaCE/blob/master/Src/lunaui/cards/CardWindow.cpp#L1626)

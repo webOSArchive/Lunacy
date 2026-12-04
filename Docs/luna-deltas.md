@@ -900,3 +900,19 @@ whole webOS system until it is opened again. What a person sees instead:
   foreground service (`shell/BackgroundWork.kt`), which is what Android keeps running. None as
   the home app, none without mail. Android hides it if Lunacy may not post notifications, and
   the service runs the same. Swiping Lunacy out of the recent apps ends it all, as before.
+
+### B25. A password field's Show/Hide control
+
+**A deliberate delta, codepoet's decision, 2026-12-04: Lunacy leads, and a future webOS release
+takes the change.** LuneOS added an opt-in Show/Hide control to Enyo's `PasswordInput`
+([webOS-ports/enyo-1.0@4efd9b9](https://github.com/webOS-ports/enyo-1.0/commit/4efd9b9332a7cd00319b23ddf5adbc427d07c417));
+Lunacy takes it whole as Enyo patch 0018 ([CHANGES.md](../LunaRuntimes/enyo-1.0/CHANGES.md)),
+with the sign-in fields that LuneOS turned it on in: the accounts library's credentials view
+(also enyo-accounts 0002, for CE's copy), Wi-Fi's join password, authlib's set-password dialog
+and the captive portal. Where a TouchPad shows a plain masked field, those show a "SHOW" label
+at the field's right end in the theme's label style, which reads "HIDE" while the password is
+shown. An app's own `PasswordInput` is unchanged unless it asks for `revealable`, which no
+TouchPad app does. The fields also hold autocorrect, spell checking and word completion off
+whatever the app asks; that changes nothing a person sees. Measured on the Pixel Tablet:
+the keyboard stays up through Show and Hide, and Gboard neither suggests nor learns while the
+password is shown.

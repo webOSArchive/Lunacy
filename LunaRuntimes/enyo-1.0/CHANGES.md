@@ -472,6 +472,56 @@ The box is empty, so it draws nothing either way; outside a Lunacy card (the ifr
 
 Files: `framework/source/palm/controls/BasicWebView.js`, `framework/build/enyo-build.js`.
 
+### 0018-password-input-reveal.patch
+
+`enyo.PasswordInput` can show what was typed: LuneOS's opt-in Show/Hide control,
+[webOS-ports/enyo-1.0@4efd9b9](https://github.com/webOS-ports/enyo-1.0/commit/4efd9b9332a7cd00319b23ddf5adbc427d07c417)
+(2026-12-03), made into a patch in this series on the SDK side
+([webos-sdk-redux](https://github.com/webOSArchive/webos-sdk-redux)'s `lunacy-pending`).
+
+`{kind: "PasswordInput", revealable: true}` puts a "Show" label at the right end of the field
+(the theme's `.enyo-label`). A tap switches the `<input>` between `password` and `text` on the
+node, without re-rendering, so the focus, text and caret stay. The field re-masks when its
+value is set to `""`, when it is hidden and when `revealable` is switched off; a disabled field
+can be masked but not revealed. A PasswordInput now holds autocorrect, spell checking and word
+completion off, and capitals lowercase, whatever the app asks for, and sets
+`autocomplete="off"` while revealed. Off by default; an older Enyo ignores the property.
+
+The libraries' sign-in fields turn it on, as LuneOS did: `lib/wifi/wifi.js`,
+`lib/accounts/source/credentials.js`, `lib/authlib/source/SetPasswordDialog.js` and
+`lib/captiveportal/CaptivePortalControl.js`. That is a visible difference from the TouchPad,
+taken on codepoet's decision (2026-12-04): Lunacy leads here, and a future webOS release takes
+the change ([luna-deltas.md](../../Docs/luna-deltas.md) B25). Lunacy serves webOS CE's accounts
+library, copied over this tree after the series, so the `credentials.js` hunk reaches only the
+SDK; Lunacy's own copy gets the same line from
+[enyo-accounts 0002](../enyo-accounts/CHANGES.md). No account template Lunacy bundles reaches
+that view (each brings its own UI through `validator.customUI`); a catalog connector without one
+does.
+
+"Show" and "Hide" are added to the framework's string tables (de, es, fr, it), which LuneOS's
+commit lacked. Only in `source/resources`: on the device `build/resources` is a symlink to it.
+The SDK's first form of the patch also patched `build/resources`, which applied in the SDK's
+dereferenced copy and failed here (the second hunk found the file already patched). The built
+file's half replaces the old kind in place rather than appending an override, as the SDK made it.
+
+Checked: [checks/0018-check.html](checks/0018-check.html) (29 checks, from the build and from
+`source/` with `?debug=1`) passes in headless Chromium against this tree. On the Pixel Tablet
+(Android 17, WebView 157, Gboard), 2026-12-04, with a revealable field rendered in the Accounts
+card: Show and Hide with the keyboard up keep the keyboard, focus, text and caret. Masked,
+Gboard is given `inputType` `0xe1` (`TYPE_TEXT_VARIATION_WEB_PASSWORD`); revealed, `0x91`
+(`TYPE_TEXT_VARIATION_VISIBLE_PASSWORD`, Chromium remembering the field was a password), so
+Gboard shows no suggestions there. A made-up word typed revealed was not offered when its first
+letters were typed in a plain field, which did get ordinary suggestions (`0x20c0a1`).
+LunaKeyboard assists neither variation (`KeyboardService.assisted`). Not yet measured: what
+Chromium 37 (Android 5) reports for the revealed field. The label's hit area is its text plus
+8 px on the left, 52 x 18 CSS px.
+
+Files: `framework/source/palm/controls/input/PasswordInput.js`,
+`framework/source/palm/themes/Onyx/css/PasswordInput.css` (new),
+`framework/source/palm/themes/Onyx/depends.js`, `framework/source/resources/{de,es,fr,it}.json`,
+`framework/build/enyo-build.js`, `framework/build/enyo-build.css`, and the four library files
+above.
+
 ## Added
 
 Nothing, since the rebase. `lib/networkproxy` (HP's network-proxy settings library, which the

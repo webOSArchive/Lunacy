@@ -8,7 +8,16 @@ apart from [the Enyo patches](../enyo-1.0/CHANGES.md) because the SDK
 TouchPad's tree, where CE's Add Account list doesn't exist. The library is the webOS CE
 project's, so a change here is one to offer back to it.
 
-No patches are open; the next change goes in `patches/`, which fetch-assets.sh reads.
+The patches are in `patches/`, which fetch-assets.sh reads.
+
+### 0002-password-reveal.patch
+
+The sign-in password field has the Show/Hide control: `revealable: true` on the
+`PasswordInput` in `source/credentials.js`, the same line Enyo patch 0018
+([its entry](../enyo-1.0/CHANGES.md)) gives the TouchPad's copy of this library, which this one
+replaces. From LuneOS ([webOS-ports/enyo-1.0@4efd9b9](https://github.com/webOS-ports/enyo-1.0/commit/4efd9b9332a7cd00319b23ddf5adbc427d07c417));
+a rule 0 exception by codepoet's decision, 2026-12-04 ([luna-deltas.md](../../Docs/luna-deltas.md) B25).
+A change to offer back to webOS CE with the framework's.
 
 ### 0001-template-subtitle.patch (retired 2026-11-26: in webOS CE 3.2.0)
 

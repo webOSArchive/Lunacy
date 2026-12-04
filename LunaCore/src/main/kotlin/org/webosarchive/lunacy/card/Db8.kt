@@ -316,6 +316,27 @@ class Db8(private val service: String, file: File?,
         }
     }
 
+    /**
+     * Brings [kind]'s mirror into line with its source now, however recently it last was, and
+     * gives [done] the record [id] as it then is (null if there is none), on db8's thread. For a
+     * source whose records changed because a service was asked to change them (the media
+     * cache's thumbnails, MediaIndex): the change is in db8, and watches hear of it, before the
+     * service answers, as a merge's would have been on webOS.
+     */
+    fun mirrorNow(kind: String, id: String, done: (JSONObject?) -> Unit) = work {
+        val m = mirrors[kind] ?: return@work done(null)
+        try {
+            mirrorWorker.execute {
+                val files = try { m.source() } catch (e: Exception) { Log.w(AppServer.TAG, "$service: mirror $kind: $e"); null }
+                work {
+                    m.synced = uptimeMillis()
+                    if (files != null) applyMirror(kind, m, files)
+                    done(objects(kind)[id]?.takeIf { !it.optBoolean("_del") })
+                }
+            }
+        } catch (e: java.util.concurrent.RejectedExecutionException) { done(null) }
+    }
+
     /** [f] on db8's thread, waited for; [closed] once db8 has closed. */
     private fun <T> onDbThread(closed: T, f: () -> T): T {
         if (Thread.currentThread() === dbThread) return f()

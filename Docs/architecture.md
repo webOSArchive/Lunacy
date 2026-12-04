@@ -889,6 +889,15 @@ what webOS's media index holds and shows the thumbnails the service makes.
   a delta in luna-deltas A16), an album's `modifiedTime` off by the
   timezone as filenotifyd's was. A file's record is kept while the file is unchanged, since
   EXIF and movie headers are slow to read.
+- **The media cache's `generate`** (`com.palm.service.mediacache`, in `MediaIndex.kt`) gives a
+  picture with no thumbnail of its own one at the size asked. Palm's photos library asks for
+  it (Mojo's file picker's album list). On webOS the service made a JPEG in
+  `/var/file-cache/mediathumbnail` and set the record's thumbnails' `cacheEntry`. Lunacy
+  makes nothing ahead and keeps no file cache or index (codepoet, 2026-12-04). The
+  `cacheEntry`'s `pathName` is the `extractfs` path for that picture at that size, so the
+  picture is made from the file when the page loads it. The entries are held in memory and
+  put on the records as db8 makes them from the files. The reply is db8's merge result, as
+  the TouchPad's was.
 - **`Db8.mirror`** grew what these need: properties the source sets only on a new record
   (`appCacheComplete`, which the service then owns; `showAlbum`; a video's
   `playbackPosition`), records the source doesn't speak for (an account's synced albums),

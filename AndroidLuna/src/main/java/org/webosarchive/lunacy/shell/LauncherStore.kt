@@ -17,8 +17,12 @@ import org.webosarchive.lunacy.card.androidComponent
 class LauncherStore(private val context: Context) {
     private val bundled = org.webosarchive.lunacy.card.LauncherPages(org.webosarchive.lunacy.card.AndroidAssets(context.assets))
 
+    private val saved = org.webosarchive.lunacy.card.AndroidKeyedStore(context, "launcher")
+
+    init { migrateFavoritesName() }
+
     val layout = LauncherLayout(
-        bundled, org.webosarchive.lunacy.card.AndroidKeyedStore(context, "launcher"),
+        bundled, saved,
         alias = { id, apps ->
             when (id) {
                 // "android:phone" in the default layout is the device's own phone, whatever its package (AndroidApps.dialers).
@@ -36,9 +40,33 @@ class LauncherStore(private val context: Context) {
         },
         // Proof of concept: Android's apps start on the favorites page, named "android".
         platformPage = { app -> if (app.androidComponent != null) "favorites" else null },
-        // The old default name for favorites gives way to "android".
-        rename = { d, name -> if (d == "favorites" && name == "games") "android" else name },
     )
+
+    /**
+     * The favorites page was once called "games" by default (launcher-pages.json before
+     * 5072cc6); a launcher saved then shows "android", the name it has now. Once: the owner
+     * may call the tab "games" themselves afterwards, and a rule run at every load put
+     * "android" back each time (codepoet's report, 2026-12-06).
+     */
+    private fun migrateFavoritesName() {
+        if (saved.all()[MIGRATED] != null) return
+        saved.all()["tabs"]?.let { raw ->
+            runCatching {
+                val tabs = JSONArray(raw)
+                for (i in 0 until tabs.length()) {
+                    val t = tabs.optJSONObject(i) ?: continue
+                    if (t.optString("designator") == "favorites" && t.optString("name") == "games") t.put("name", "android")
+                }
+                saved.put("tabs", tabs.toString())
+            }
+        }
+        saved.put(MIGRATED, "1")
+    }
+
+    private companion object {
+        /** [migrateFavoritesName] has run. */
+        const val MIGRATED = "migrated-favorites-name"
+    }
 
     /** The pages a launcher starts with, before the user's own tabs. */
     fun initialPages(): MutableList<Launcher.Page> =

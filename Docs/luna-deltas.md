@@ -647,6 +647,22 @@ error from `Bus`; these are the ones apps and frameworks call.
 
 - **The gesture.** Over a maximized card, a touch that starts in the dead zone's left or right band and moves inward 15 px, more across than up or down (LunaCE's BezelGestureRecognizer side edges), does what Back does (`ShellActivity.homePressed`): closes what Lunacy has open on top, else cards the app. At once, not following the finger. In the card view and the launcher the side edges keep their swipes. The bottom swipe is unchanged.
 - **The setting.** Palm's Advanced Gestures toggle in Screen & Lock, relabelled "Edge swipe for home" with a line saying what it does (marked `[Lunacy]`, recorded in its NOTICE). It keeps its key, `sysUiEnableNextPrevGestures`, on by default as on the reference TouchPad. With Android's gesture navigation on (`navigation_mode` 2, Android 10 and later) the toggle is greyed out and the line says Android's back gesture already does it (`system/getEnvironment` reports `navigationMode`).
+### B26. Spun-out cards (spike)
+
+**An opt-in mode, codepoet's decision, 2026-12-06; on the `spike/spun-out-cards` branch only.**
+webOS had one card view; with Screen & Lock's "Spun-out Cards" on (a Multitasking group,
+marked `[Lunacy]`, off by default) each app's card opens as an Android task of its own
+(`CardActivity`), shown in Android's recent apps instead of the card view, from the launcher,
+the dock, Just Type and pins on Android's home screen alike. The shell stays as the launcher.
+Windows already open keep where they are; only what opens next follows the setting.
+
+- **Gestures.** The shell leaves the swipe up from the bottom edge, and the bottom band of its
+  dead zone, to Android, whose own gestures would otherwise compete with it. The edge swipe for
+  home (B15) stays, in the shell and in each spun-out card, where it does what Back does there:
+  the card's task goes behind, to Android.
+- **Not yet decided:** banners, dashboards and alerts with no shell up; the status bar and the
+  launching card over a spun-out card; whether the card view shows spun-out cards.
+
 ### C1. `com.palm.applicationManager`
 
 | Method | What it does | Pointer | Who calls it | Lunacy step |

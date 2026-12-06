@@ -154,6 +154,9 @@ open class AppWindow(
     @Volatile private var page = 0
     var stageReady = false
         private set
+    /** The page has put a frame on the screen at least once (pageDrawn). */
+    var drawnOnce = false
+        private set
     /** webOS window attributes from window.open: "window" is card, dashboard, popupalert or dockMode. */
     var attributes = JSONObject()
     /** The window's type ([WindowType.named]), or null for a name the shell doesn't know. */
@@ -273,7 +276,10 @@ open class AppWindow(
                 val attrs = pendingAttributes.poll() ?: JSONObject()
                 val parentEmulated = if (WindowType.named(attrs.optString("window")) != WindowType.CHILD_CARD) null
                     else host.childCardEmulated(attrs.optString("parentidentifier"))
-                val child = AppWindow(context, appId, host, parentEmulated ?: emulated)
+                // A window made on a MutableContextWrapper (a spun-out card's, shell/SpunOut.kt)
+                // gets a wrapper of its own, so its own activity can become its base.
+                val ctx = (context as? android.content.MutableContextWrapper)?.let { android.content.MutableContextWrapper(it.baseContext) } ?: context
+                val child = AppWindow(ctx, appId, host, parentEmulated ?: emulated)
                 child.attributes = attrs
                 // Dashboards and popup alerts draw over Luna's dark frames: transparent pages.
                 if (child.type == WindowType.DASHBOARD || child.type == WindowType.POPUP_ALERT) child.setBackgroundColor(android.graphics.Color.TRANSPARENT)
@@ -662,7 +668,7 @@ open class AppWindow(
         fun stageReady() { main.post { stageReady = true; host.onStageReady(this@AppWindow); onPageReady() } }
 
         /** The compat layer, once the page has actually produced a frame. */
-        @JavascriptInterface fun pageDrawn() { main.post { host.onPageDrawn(this@AppWindow); onPageReady() } }
+        @JavascriptInterface fun pageDrawn() { main.post { drawnOnce = true; host.onPageDrawn(this@AppWindow); onPageReady() } }
 
         /** The network shim (assets/lunacy/net.js): cross-origin XHRs, sent natively. */
         @JavascriptInterface fun netSend(id: Int, request: String) = net.send(id, request)

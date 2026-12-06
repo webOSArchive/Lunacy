@@ -1,0 +1,19 @@
+[INFO] sample of 4 from 7 other PDK apps: com.apkenv.pvzhd com.apkenv.robocop com.kuuasema.supersonichd com.apkenv.tinydeathstar 
+[PASS] org.scummvm.scummvm: started (.lunacy.start through libbusybox.so and libenosys.so and libld-linux.s), still running after 20 s
+[SKIP] com.ea.app.worms.pre.na.efigs: not installed on this device
+[PASS] com.cmdrkeen.game: started (clonekeen through libenosys.so and libld-linux.so), still running after 20 s
+[PASS] com.subatomicstudios.fieldrunners: started (fieldrunners through libenosys.so and libld-linux.so), still running after 20 s
+[PASS] com.bigfishgames.app.atlantisskypatrolhd: started (atlantisskypatrolhd through libenosys.so and libld-linux.so), still running after 20 s
+[SKIP] com.hyperdevbox.exzeus: not installed on this device
+[SKIP] com.explusalpha.snes9x: not installed on this device
+[SKIP] com.apkenv.wheresmywater: not installed on this device
+[SKIP] com.apkenv.fruitninja: not installed on this device
+[SKIP] com.glu.app.ghero5: not installed on this device
+[SKIP] com.gameloft.app.hawx: not installed on this device
+[PASS] com.gameloft.app.asphalt6: started (Asphalt6 through libenosys.so and libld-linux.so), still running after 20 s
+[SKIP] com.quickoffice.webos: not installed on this device
+[PASS] com.apkenv.pvzhd: started (apkenv through libenosys.so and libld-linux.so), still running after 20 s
+[FAIL] com.apkenv.robocop: started, then within 20 s: pdk [com.apkenv.robocop]: exited 1
+[PASS] com.kuuasema.supersonichd: started (Supersonic_HD through libenosys.so and libld-linux.so), still running after 20 s
+[PASS] com.apkenv.tinydeathstar: started (apkenv through libenosys.so and libld-linux.so), still running after 20 s
+===== 8 started, 1 failed, 8 not installed; judge the screenshots in Docs/test-results/844/pdk-duo against pdk-scenarios.txt =====

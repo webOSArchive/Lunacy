@@ -89,6 +89,33 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
 - **`com.palm.wifi`** has no network scan (`findnetworks`), by choice: nothing needs it since
   webOS Account 1.2.1, and a made-up list would break rule 2.
 
+### The 1.2.5 candidate's round (2026-12-06)
+
+1.2.5 is a preview, released to GitHub only (codepoet): spun-out cards (opt-in, Screen &
+Lock's Spun-out Cards, luna-deltas B26), the launcher's "games" tab name kept, and the fixes
+on main since 1.2.0 (Enyo 0018, Mojo's file picker, mediacache/generate). If the developer
+community finds no issues, a later release goes to F-Droid. codepoet called the round good
+enough for a preview before the PDK sweeps finished.
+
+```
+Build under test:  1.2.5, build 844, commit 7494aa0; release and debug, both ABIs and the keyboard
+Tier 2:            fresh-install.sh      A7 Lite: 49 passed / 0 failed                  test-results/844/fresh-a7lite.txt
+                   device-test.sh        in place, data kept: HP 10 G2 47/0, Nexus 5 48/0, Pixel Tablet 54/0,
+                                         Surface Duo 37/0 (the signed release: the in-page checks skip)
+                   pdk-sweep.sh          scenarios and a sample, stopped early: Pixel Tablet 17/17, HP 10 G2 12/12,
+                                         Nexus 5 11/11, Duo 8 started / 1 exited (RoboCop, below); the A7 Lite's
+                                         ran after the fresh install had erased its games (none installed)
+Spun-out cards:    HP 10 G2 by hand: launched from the shell and from a pin, each its own task with its
+                   splash; the edge swipe puts a card's task behind
+Every device:      Lunacy and LunaKeyboard 844 (the Duo Lunacy only; the Pixel Tablet's keyboard the signed one)
+```
+
+- **Surface Duo:** RoboCop (sampled) crashed in its own libc (signal 11) after setting up its
+  audio. Not investigated, not holding the preview (codepoet).
+- **Open with spun-out cards:** the shell's edge swipe failed once on the A7 Lite (unexplained);
+  with no shell up, banners, dashboards and alerts run headless; on Android 5 a second window's
+  task shows Lunacy's icon.
+
 ### The 1.2.0 candidate's round (2026-11-26)
 
 Three candidates: 817 (stopped for the Nexus 7's ANR as the shell starts, fixed in 4aa3da5),

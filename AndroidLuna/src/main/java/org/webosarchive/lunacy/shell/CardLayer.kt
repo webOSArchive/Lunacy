@@ -1166,7 +1166,7 @@ class CardLayer(context: Context, private val luna: Luna, private val listener: 
         // Maximized: only a swipe up from the bottom edge is ours; everything else goes to the app.
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                // With Spun-out Cards on, the swipe up from the bottom is Android's, and so is
+                // With Use Android Cards on, the swipe up from the bottom is Android's, and so is
                 // the bottom band: only the side bands stay ours, for the edge swipe (SpunOutCards).
                 val bottom = !SpunOutCards.isOn(context)
                 drag = if (bottom && e.y > height - luna.px(Params.EDGE)) Drag.UNDECIDED else Drag.NONE

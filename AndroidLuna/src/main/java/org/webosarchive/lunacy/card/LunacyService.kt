@@ -22,7 +22,7 @@ import java.io.File
  * - `system/getEnvironment` reports what Lunacy actually runs on, for Lunacy's Device Info.
  * - `system/setHostWallpaper` is the opt-in to Android's wallpaper following webOS's.
  * - `system/setNotificationIcons` chooses colour or grey app icons in the notifications.
- * - `system/setSpunOutCards` turns Screen & Lock's Spun-out Cards on or off ([SpunOutCards]).
+ * - `system/setSpunOutCards` turns Screen & Lock's Use Android Cards on or off ([SpunOutCards]).
  * - `system/saveLog` writes a log a tester can send into Android's Download folder, and
  *   `system/shareLog` hands it to Android's share sheet: Device Info's Save a Log ([LogExport]).
  * - `android/notifications`, `android/openNotification` and `android/dismissNotifications`

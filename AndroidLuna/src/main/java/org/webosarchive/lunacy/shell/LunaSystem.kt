@@ -228,7 +228,7 @@ class LunaSystem private constructor(private val app: Application) {
     private val owner = java.util.WeakHashMap<AppWindow, Front>()
     /**
      * The front the next window goes to ([launchIn]); otherwise the spun-out cards' while
-     * Screen & Lock's Spun-out Cards is on ([SpunOutCards]), else the shell's if it is up,
+     * Screen & Lock's Use Android Cards is on ([SpunOutCards]), else the shell's if it is up,
      * the spun-out cards' if not.
      */
     private var target: Front? = null

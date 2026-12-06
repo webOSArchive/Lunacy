@@ -276,7 +276,7 @@ class ShellActivity : Activity(), WindowHost, LunaSystem.ForegroundUi {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // A pin on Android's home screen with Spun-out Cards on: the app's own task, and no shell.
+        // A pin on Android's home screen with Use Android Cards on: the app's own task, and no shell.
         if (savedInstanceState == null && spinOutPin(intent)) {
             handedOff = true
             finish()
@@ -394,7 +394,7 @@ class ShellActivity : Activity(), WindowHost, LunaSystem.ForegroundUi {
      */
     /**
      * A webOS app's pin on Android's home screen ([HomeScreenPins.ACTION_OPEN_APP]) while
-     * Screen & Lock's Spun-out Cards is on ([SpunOutCards]): handed to the app's own task
+     * Screen & Lock's Use Android Cards is on ([SpunOutCards]): handed to the app's own task
      * ([CardActivity]) instead of opened in the shell. Taken once. Whether it was.
      */
     private fun spinOutPin(intent: android.content.Intent): Boolean {

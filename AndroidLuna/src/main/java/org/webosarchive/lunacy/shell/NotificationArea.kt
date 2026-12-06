@@ -352,7 +352,7 @@ class NotificationArea(context: Context, private val luna: Luna, private val onD
             val screen = parent as? View
             val at = IntArray(2).also { screen?.getLocationOnScreen(it) }
             val band = if (bar.visibility == View.VISIBLE) barPx.toFloat() else luna.px(CardLayer.Params.EDGE)
-            // With Spun-out Cards on the swipe up is Android's (SpunOutCards): nothing is handed over.
+            // With Use Android Cards on the swipe up is Android's (SpunOutCards): nothing is handed over.
             edgeState = if (edgeTarget != null && screen != null && !SpunOutCards.isOn(context) && e.rawY >= at[1] + screen.height - band) 1 else 0
         }
         if (edgeState == 1 && e.actionMasked == MotionEvent.ACTION_MOVE) {

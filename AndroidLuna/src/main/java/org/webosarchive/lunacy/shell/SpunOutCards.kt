@@ -3,7 +3,7 @@ package org.webosarchive.lunacy.shell
 import android.content.Context
 
 /**
- * Screen & Lock's "Spun-out Cards", off by default: every app's card opens as an Android task
+ * Screen & Lock's "Use Android Cards", off by default: every app's card opens as an Android task
  * of its own ([SpunOut], [CardActivity]) instead of in the shell's card view, from the launcher,
  * the dock, Just Type and Android's home screen alike. The shell stays as the launcher.
  *

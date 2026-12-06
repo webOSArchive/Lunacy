@@ -82,10 +82,10 @@ enyo.kind({
 	        		             ]}
 	        	]},
 	        	{name:"hostWallpaperText", showing:false, content: $L("Android's home and lock screens show this wallpaper too."), className:"accounts-gestures-text"},
-	        	// [Lunacy] Spun-out Cards: each app's card an Android task of its own, opt-in (codepoet, 2026-12-06).
+	        	// [Lunacy] Use Android Cards: each app's card an Android task of its own, opt-in (codepoet, 2026-12-06).
 	        	{kind: "RowGroup", name:"spunOutGroup", showing:false, caption:$L("Multitasking"), components: [
 	        		{kind: "Item", tapHighlight: false, layoutKind: "HFlexLayout", components: [
-	        			{flex:1, content: $L("Spun-out Cards")},
+	        			{flex:1, content: $L("Use Android Cards")},
 	        			{kind: "ToggleButton", name:"spunOutCards", state:false, onChange:"toggleSpunOutCards"}
 	        		]}
 	        	]},
@@ -255,7 +255,7 @@ enyo.kind({
 		this.$.edgeSwipeText.setShowing(has("navigationMode"));
 		this.$.spunOutGroup.setShowing(has("spunOutCards"));
 		this.$.spunOutText.setShowing(has("spunOutCards"));
-		// [Lunacy] With Spun-out Cards on the swipe up is Android's, so Lunacy's isn't described.
+		// [Lunacy] With Use Android Cards on the swipe up is Android's, so Lunacy's isn't described.
 		this.$.swipeUpText.setShowing(has("navigationMode") && !(inResponse && inResponse.spunOutCards === true));
 		this.$.layoutGroup.setShowing(has("layout"));
 		// [Lunacy] Palm's own rows go only where the environment says it has no screen to set or lock.
@@ -308,13 +308,13 @@ enyo.kind({
 			this.$.getEnvironment.call({});
 		}
 	},
-	// [Lunacy] Spun-out Cards on or off; the footnotes follow what Lunacy says back.
+	// [Lunacy] Use Android Cards on or off; the footnotes follow what Lunacy says back.
 	toggleSpunOutCards: function(inSender, inEvent) {
 		this.$.setSpunOutCards.call({on: inSender.getState()});
 	},
 	handleSetSpunOutCards: function(inSender, inResponse) {
 		if (!inResponse || !inResponse.returnValue) {
-			this.showDialog((inResponse && inResponse.errorText) || $L("Unable to change Spun-out Cards"));
+			this.showDialog((inResponse && inResponse.errorText) || $L("Unable to turn Android cards on or off"));
 		}
 		this.$.getEnvironment.call({});
 	},

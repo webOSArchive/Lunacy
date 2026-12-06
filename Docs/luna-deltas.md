@@ -647,11 +647,11 @@ error from `Bus`; these are the ones apps and frameworks call.
 
 - **The gesture.** Over a maximized card, a touch that starts in the dead zone's left or right band and moves inward 15 px, more across than up or down (LunaCE's BezelGestureRecognizer side edges), does what Back does (`ShellActivity.homePressed`): closes what Lunacy has open on top, else cards the app. At once, not following the finger. In the card view and the launcher the side edges keep their swipes. The bottom swipe is unchanged.
 - **The setting.** Palm's Advanced Gestures toggle in Screen & Lock, relabelled "Edge swipe for home" with a line saying what it does (marked `[Lunacy]`, recorded in its NOTICE). It keeps its key, `sysUiEnableNextPrevGestures`, on by default as on the reference TouchPad. With Android's gesture navigation on (`navigation_mode` 2, Android 10 and later) the toggle is greyed out and the line says Android's back gesture already does it (`system/getEnvironment` reports `navigationMode`).
-### B26. Spun-out cards (spike)
+### B26. Spun-out cards (Use Android Cards)
 
-**An opt-in mode, codepoet's decision, 2026-12-06; on the `spike/spun-out-cards` branch only.**
-webOS had one card view; with Screen & Lock's "Spun-out Cards" on (a Multitasking group,
-marked `[Lunacy]`, off by default) each app's card opens as an Android task of its own
+**An opt-in mode, codepoet's decision, 2026-12-06; in Lunacy since 1.2.5.**
+webOS had one card view; with Screen & Lock's "Use Android Cards" on (a Multitasking group,
+marked `[Lunacy]`, off by default; "Spun-out Cards" in 1.2.5, renamed by codepoet as plainer) each app's card opens as an Android task of its own
 (`CardActivity`), shown in Android's recent apps instead of the card view, from the launcher,
 the dock, Just Type and pins on Android's home screen alike. The shell stays as the launcher.
 Windows already open keep where they are; only what opens next follows the setting.

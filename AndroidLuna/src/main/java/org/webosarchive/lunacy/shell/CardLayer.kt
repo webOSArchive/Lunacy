@@ -1166,7 +1166,10 @@ class CardLayer(context: Context, private val luna: Luna, private val listener: 
         // Maximized: only a swipe up from the bottom edge is ours; everything else goes to the app.
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                drag = if (e.y > height - luna.px(Params.EDGE)) Drag.UNDECIDED else Drag.NONE
+                // With Spun-out Cards on, the swipe up from the bottom is Android's, and so is
+                // the bottom band: only the side bands stay ours, for the edge swipe (SpunOutCards).
+                val bottom = !SpunOutCards.isOn(context)
+                drag = if (bottom && e.y > height - luna.px(Params.EDGE)) Drag.UNDECIDED else Drag.NONE
                 downX = e.x; downY = e.y; lastX = e.x; lastY = e.y
                 ignoring = false
                 side = 0
@@ -1176,7 +1179,7 @@ class CardLayer(context: Context, private val luna: Luna, private val listener: 
                 // below the status bar, never reaches the app, so a swipe up can't press a
                 // toolbar button on its way.
                 val edge = luna.px(Params.EDGE)
-                if (e.y >= height - 1 - edge || (e.y > inset && (e.x <= edge || e.x >= width - 1 - edge))) {
+                if ((bottom && e.y >= height - 1 - edge) || (e.y > inset && (e.x <= edge || e.x >= width - 1 - edge))) {
                     dragCard = max
                     // A side band's touch, not the bottom's: the way in from that edge.
                     if (drag == Drag.NONE) side = if (e.x <= edge) 1 else -1

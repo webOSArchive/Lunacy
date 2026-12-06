@@ -226,9 +226,13 @@ class LunaSystem private constructor(private val app: Application) {
 
     /** Which front each window is in, from its making: a child window is in its parent's. */
     private val owner = java.util.WeakHashMap<AppWindow, Front>()
-    /** The front the next window goes to ([launchIn]); otherwise the shell's if it is up, the spun-out cards' if not. */
+    /**
+     * The front the next window goes to ([launchIn]); otherwise the spun-out cards' while
+     * Screen & Lock's Spun-out Cards is on ([SpunOutCards]), else the shell's if it is up,
+     * the spun-out cards' if not.
+     */
     private var target: Front? = null
-    private fun front(): Front = target ?: shell?.front ?: spunOut
+    private fun front(): Front = target ?: (if (SpunOutCards.isOn(app)) spunOut else null) ?: shell?.front ?: spunOut
     private fun frontOf(w: AppWindow): Front = owner[w] ?: front()
     /** The front holding [appId]'s first window, if it is running. */
     private fun frontOfApp(appId: String): Front = lifecycle.apps[appId]?.firstOrNull()?.let { frontOf(it) } ?: front()

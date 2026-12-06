@@ -154,6 +154,9 @@ open class AppWindow(
     @Volatile private var page = 0
     var stageReady = false
         private set
+    /** The page has put a frame on the screen at least once (pageDrawn). */
+    var drawnOnce = false
+        private set
     /** webOS window attributes from window.open: "window" is card, dashboard, popupalert or dockMode. */
     var attributes = JSONObject()
     /** The window's type ([WindowType.named]), or null for a name the shell doesn't know. */
@@ -665,7 +668,7 @@ open class AppWindow(
         fun stageReady() { main.post { stageReady = true; host.onStageReady(this@AppWindow); onPageReady() } }
 
         /** The compat layer, once the page has actually produced a frame. */
-        @JavascriptInterface fun pageDrawn() { main.post { host.onPageDrawn(this@AppWindow); onPageReady() } }
+        @JavascriptInterface fun pageDrawn() { main.post { drawnOnce = true; host.onPageDrawn(this@AppWindow); onPageReady() } }
 
         /** The network shim (assets/lunacy/net.js): cross-origin XHRs, sent natively. */
         @JavascriptInterface fun netSend(id: Int, request: String) = net.send(id, request)

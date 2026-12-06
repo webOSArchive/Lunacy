@@ -276,6 +276,12 @@ class ShellActivity : Activity(), WindowHost, LunaSystem.ForegroundUi {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // A pin on Android's home screen with Spun-out Cards on: the app's own task, and no shell.
+        if (savedInstanceState == null && spinOutPin(intent)) {
+            handedOff = true
+            finish()
+            return
+        }
         // One shell per process, as one LunaSysMgr per device. Android makes a second one
         // beside the first when the shell is started outside its task: from another launcher's
         // icon while Lunacy is the home app, or a home intent from adb (a home task and a
@@ -386,7 +392,22 @@ class ShellActivity : Activity(), WindowHost, LunaSystem.ForegroundUi {
      * The shell is exported to every app on the device, so the ones that install a package
      * or run a command - install, sh, rawsh - are a debug build's only ([devBuild]).
      */
+    /**
+     * A webOS app's pin on Android's home screen ([HomeScreenPins.ACTION_OPEN_APP]) while
+     * Screen & Lock's Spun-out Cards is on ([SpunOutCards]): handed to the app's own task
+     * ([CardActivity]) instead of opened in the shell. Taken once. Whether it was.
+     */
+    private fun spinOutPin(intent: android.content.Intent): Boolean {
+        if (intent.action != HomeScreenPins.ACTION_OPEN_APP || !SpunOutCards.isOn(this)) return false
+        val id = intent.getStringExtra(HomeScreenPins.EXTRA_APP) ?: return false
+        startActivity(CardActivity.intent(this, id).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        intent.action = null
+        return true
+    }
+
     private fun handleIntent(intent: android.content.Intent) {
+        // The shell was up, so Android brought it forward first; the app's task goes over it.
+        if (spinOutPin(intent)) return
         if (devBuild) intent.takeString("install")?.let { sys.install(it) }
         intent.getStringExtra("layout")?.let { v ->
             if (FormFactor.setSetting(this, v)) { intent.removeExtra("layout"); if (cardHost.built) chrome.reshell() }

@@ -82,6 +82,14 @@ enyo.kind({
 	        		             ]}
 	        	]},
 	        	{name:"hostWallpaperText", showing:false, content: $L("Android's home and lock screens show this wallpaper too."), className:"accounts-gestures-text"},
+	        	// [Lunacy] Spun-out Cards: each app's card an Android task of its own, opt-in (codepoet, 2026-12-06).
+	        	{kind: "RowGroup", name:"spunOutGroup", showing:false, caption:$L("Multitasking"), components: [
+	        		{kind: "Item", tapHighlight: false, layoutKind: "HFlexLayout", components: [
+	        			{flex:1, content: $L("Spun-out Cards")},
+	        			{kind: "ToggleButton", name:"spunOutCards", state:false, onChange:"toggleSpunOutCards"}
+	        		]}
+	        	]},
+	        	{name:"spunOutText", showing:false, content: $L("Each app opens as its own card in Android's recent apps instead of in the card view. The swipe up from the bottom of the screen is left to Android; the edge swipe for home still works."), className:"accounts-gestures-text"},
 	        	{kind: "RowGroup", name:"gesturesGroup", showing:false, caption:$L("Advanced Gestures"), components: [
 	        	                                        					{kind: "Item", tapHighlight: false, layoutKind: "HFlexLayout", components: [
 	        	                                        						// [Lunacy] Palm's "Enable Gestures", the same setting, now a swipe in from a side edge as Home (Docs/luna-deltas.md B15).
@@ -157,6 +165,7 @@ enyo.kind({
 						{name:"setLayout", method:"system/setLayout", onResponse:"handleSetLayout"},
 						{name:"setHostWallpaper", method:"system/setHostWallpaper", onResponse:"handleSetHostWallpaper"},
 						{name:"setNotificationIcons", method:"system/setNotificationIcons", onResponse:"handleSetNotificationIcons"},
+						{name:"setSpunOutCards", method:"system/setSpunOutCards", onResponse:"handleSetSpunOutCards"},
 						{name:"openAndroidSettings", method:"android/openSettings", onResponse:"handleOpenAndroidSettings"}
 					]},
 					// [Lunacy] Back from Android's Notification access screen: the switch shows what was chosen there.
@@ -244,7 +253,10 @@ enyo.kind({
 		this.$.androidNotificationsText.setShowing(has("androidNotifications"));
 		this.$.gesturesGroup.setShowing(has("navigationMode"));
 		this.$.edgeSwipeText.setShowing(has("navigationMode"));
-		this.$.swipeUpText.setShowing(has("navigationMode"));
+		this.$.spunOutGroup.setShowing(has("spunOutCards"));
+		this.$.spunOutText.setShowing(has("spunOutCards"));
+		// [Lunacy] With Spun-out Cards on the swipe up is Android's, so Lunacy's isn't described.
+		this.$.swipeUpText.setShowing(has("navigationMode") && !(inResponse && inResponse.spunOutCards === true));
 		this.$.layoutGroup.setShowing(has("layout"));
 		// [Lunacy] Palm's own rows go only where the environment says it has no screen to set or lock.
 		this.$.screenGroup.setShowing(!inResponse || inResponse.screenSettings !== false);
@@ -252,6 +264,9 @@ enyo.kind({
 		this.$.layoutText.setShowing(has("layout"));
 		if (inResponse && inResponse.hostWallpaper !== undefined) {
 			this.$.hostWallpaper.setState(inResponse.hostWallpaper);
+		}
+		if (inResponse && inResponse.spunOutCards !== undefined) {
+			this.$.spunOutCards.setState(inResponse.spunOutCards);
 		}
 		if (inResponse && inResponse.colourNotificationIcons !== undefined) {
 			this.$.colourNotificationIcons.setState(inResponse.colourNotificationIcons);
@@ -292,6 +307,16 @@ enyo.kind({
 			this.showDialog((inResponse && inResponse.errorText) || $L("Unable to set Android's wallpaper"));
 			this.$.getEnvironment.call({});
 		}
+	},
+	// [Lunacy] Spun-out Cards on or off; the footnotes follow what Lunacy says back.
+	toggleSpunOutCards: function(inSender, inEvent) {
+		this.$.setSpunOutCards.call({on: inSender.getState()});
+	},
+	handleSetSpunOutCards: function(inSender, inResponse) {
+		if (!inResponse || !inResponse.returnValue) {
+			this.showDialog((inResponse && inResponse.errorText) || $L("Unable to change Spun-out Cards"));
+		}
+		this.$.getEnvironment.call({});
 	},
 	// [Lunacy] Notification icons in colour or grey.
 	toggleNotificationIcons: function(inSender, inEvent) {

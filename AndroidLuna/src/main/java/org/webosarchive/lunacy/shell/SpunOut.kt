@@ -55,8 +55,10 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
     private val lent = HashSet<AppWindow>()
     /** A headless app's root shown as its card until the app opens a card of its own. */
     private val placeholders = HashSet<AppWindow>()
+    /** Windows shown without the launching placeholder (a card remade, not launched). */
+    private val noSplash = java.util.Collections.newSetFromMap(java.util.WeakHashMap<AppWindow, Boolean>())
 
-    private val luna by lazy { Luna(app, FormFactor.isPhone(app)) }
+    val luna by lazy { Luna(app, FormFactor.isPhone(app)) }
     private val facts by lazy { WindowFacts(app) { luna.density } }
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
 
@@ -81,6 +83,7 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
 
     override fun showAsCard(w: AppWindow, parent: AppWindow?, placeholder: Boolean, splash: Boolean) {
         if (placeholder) placeholders += w
+        if (!splash) noSplash += w
         val waiter = waiting.remove(w.appId)
         if (waiter != null && !waiter.isFinishing) { show(waiter, w); return }
         val key = nextKey++
@@ -131,6 +134,7 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
         if (lent.remove(w)) { system.shell?.front?.windowClosed(w); return }
         hidden -= w
         placeholders -= w
+        noSplash -= w
         pending.entries.removeAll { it.value == w }
         cardOf.remove(w)?.let { a -> if (!a.isFinishing) { a.closedBySystem = true; a.finishAndRemoveTask() } }
     }
@@ -159,6 +163,8 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
         val w = pending.remove(key)
         if (w != null) { show(a, w); return }
         if (appId == null || system.registry.get(appId) == null) { Log.w(AppServer.TAG, "spun out: nothing to show for $appId"); a.closedBySystem = true; a.finishAndRemoveTask(); return }
+        // The app's splash while it starts (and the system, if it is booting): no black task.
+        splashOn(a, appId)
         launchInto(a, appId, params)
     }
 
@@ -184,9 +190,11 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
         rebase(w, a)
         (w.parent as? ViewGroup)?.removeView(w)
         a.card?.let { old -> if (old !== w) { cardOf.remove(old); (old.parent as? ViewGroup)?.removeView(old) } }
+        if (a.card !== w) { a.cardReady = w.stageReady; a.cardDrawn = w.drawnOnce }
         a.card = w
         cardOf[w] = a
         a.root.addView(w, 0, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        if (w !in noSplash) splashOn(a, w.appId) else a.liftSplash(now = true)
         val info = system.registry.get(w.appId)
         // On Android 5 a further window's task keeps this name but shows Lunacy's icon, set in
         // onCreate or again on resume alike (the HP 10 G2, 2026-12-06): not yet understood.
@@ -236,11 +244,39 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
     override fun onWindowOpened(parent: AppWindow, child: AppWindow) = system.windowOpened(parent, child)
     override fun onWindowClosed(window: AppWindow) = system.lifecycle.windowClosed(window)
 
-    override fun onStageReady(window: AppWindow) { if (window in placeholders) withdrawPlaceholder(window) }
-    override fun onPageLoaded(window: AppWindow) {
-        main.postDelayed({ if (!window.stageReady && window in placeholders) withdrawPlaceholder(window) }, CardHost.SHOW_WINDOW_TIMEOUT_MS)
+    override fun onStageReady(window: AppWindow) {
+        if (window in placeholders) withdrawPlaceholder(window) else cardReady(window)
     }
-    override fun onPageDrawn(window: AppWindow) {}
+    override fun onPageLoaded(window: AppWindow) {
+        main.postDelayed({
+            if (window.stageReady) return@postDelayed
+            if (window in placeholders) withdrawPlaceholder(window) else cardReady(window)
+        }, CardHost.SHOW_WINDOW_TIMEOUT_MS)
+    }
+    override fun onPageDrawn(window: AppWindow) {
+        val a = cardOf[window]?.takeIf { it.card === window && window !in placeholders } ?: return
+        a.cardDrawn = true; a.liftSplash()
+    }
+
+    /**
+     * The launching card's placeholder (CardSplash, as the shell's card has it): the app's
+     * icon pulsing on the loading background over the task, from the moment the task is up
+     * until the app counts as ready (stageReady, or 3 s after loading) *and* has drawn, when it
+     * cross-fades away (CardHost.stageReady, CardLayer.lift). A headless app's placeholder root
+     * keeps it until its first card window takes the root's place.
+     */
+    private fun splashOn(a: CardActivity, appId: String) {
+        if (a.splash != null) { a.liftSplash(); return }
+        val info = system.registry.get(appId) ?: return
+        val splash = CardSplash(a, luna, luna.splashIcon(info))
+        a.splash = splash
+        a.root.addView(splash, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+    }
+
+    private fun cardReady(window: AppWindow) {
+        val a = cardOf[window]?.takeIf { it.card === window } ?: return
+        a.cardReady = true; a.liftSplash()
+    }
 
     /** A headless app is up with no card of its own: its task goes, and its root goes on headless. */
     private fun withdrawPlaceholder(window: AppWindow) {
@@ -334,6 +370,20 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
         private set
     /** The window this card shows. */
     var card: AppWindow? = null
+    /** The launching placeholder over [card] ([SpunOut.splashOn]), until the app is ready and has drawn. */
+    var splash: CardSplash? = null
+    var cardReady = false
+    var cardDrawn = false
+
+    /** The placeholder goes once [card] is ready and has drawn ([now]: at once, without its fade). */
+    fun liftSplash(now: Boolean = false) {
+        val s = splash ?: return
+        if (now) { splash = null; root.removeView(s); return }
+        if (card == null || !cardReady || !cardDrawn) return
+        splash = null
+        s.dismiss()
+    }
+
     /** Whether Lunacy itself is ending this task (the card closed), rather than the person throwing it away. */
     var closedBySystem = false
     var isResumedNow = false
@@ -405,6 +455,42 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
      */
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() { moveTaskToBack(true) }
+
+    /**
+     * Screen & Lock's "Edge swipe for home" (sysUiEnableNextPrevGestures), as in the shell's
+     * maximized card (CardLayer's dead zone, luna-deltas.md B15): a touch that starts in the
+     * 15 px band at the left or right edge never reaches the app, and one that goes in past the
+     * trigger, more across than up or down, does what Back does here. Once per touch. With the
+     * setting off the bands are the app's. With Android's gesture navigation Android takes
+     * those edges before they get here.
+     */
+    /** The touch began in a side band: +1 the left, -1 the right, 0 not; [inBand] holds for the whole touch. */
+    private var side = 0
+    private var inBand = false
+    private var sideDownX = 0f
+    private var sideDownY = 0f
+
+    override fun dispatchTouchEvent(e: android.view.MotionEvent): Boolean {
+        val luna = system.spunOut.luna
+        if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+            val edge = luna.px(CardLayer.Params.EDGE)
+            val w = root.width
+            val on = runCatching { system.systemService.get("sysUiEnableNextPrevGestures") }.getOrNull() != false
+            side = if (!on) 0 else if (e.x <= edge) 1 else if (w > 0 && e.x >= w - 1 - edge) -1 else 0
+            inBand = side != 0
+            sideDownX = e.x; sideDownY = e.y
+        }
+        if (!inBand) return super.dispatchTouchEvent(e)
+        if (e.actionMasked == android.view.MotionEvent.ACTION_MOVE && side != 0) {
+            val dx = (e.x - sideDownX) * side
+            if (dx >= luna.px(CardLayer.Params.TRIGGER) && dx > Math.abs(e.y - sideDownY)) {
+                side = 0
+                @Suppress("DEPRECATION") onBackPressed()
+            }
+        }
+        if (e.actionMasked == android.view.MotionEvent.ACTION_UP || e.actionMasked == android.view.MotionEvent.ACTION_CANCEL) { side = 0; inBand = false }
+        return true
+    }
 
     override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
         if (keyCode == android.view.KeyEvent.KEYCODE_ESCAPE) { card?.sendBack(); return true }

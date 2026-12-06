@@ -193,7 +193,10 @@
         <!-- A spun-out card (spike, branch spike/spun-out-cards): one webOS card as an Android
              task of its own, in Recents beside Android's apps, with no shell (shell/SpunOut.kt).
              intoExisting: the app's icon brings back its card's task; Lunacy's further windows
-             ask for tasks of their own (FLAG_ACTIVITY_MULTIPLE_TASK). -->
+             ask for tasks of their own (FLAG_ACTIVITY_MULTIPLE_TASK). Not singleTop: on Android 5
+             that handed a further window's start to the card on top instead of making its task;
+             an app's launch asks for single top itself (CardActivity.intent), so its params come
+             to onNewIntent on 5 as on 14. -->
         <activity android:name=".shell.CardActivity" android:exported="true"
             android:theme="@android:style/Theme.Material.NoActionBar"
             android:documentLaunchMode="intoExisting"

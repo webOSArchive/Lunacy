@@ -87,11 +87,12 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
         pending[key] = w
         val title = system.registry.get(w.appId)?.title ?: w.appId
         Log.i(AppServer.TAG, "spun out: ${w.appId} gets a task of its own ($title)")
-        val intent = CardActivity.intent(app, w.appId, key)
+        // A new task always: started from a card's activity without it, Android 5 handed the
+        // intent to that (singleTop) activity instead of making a document of its own.
+        val intent = CardActivity.intent(app, w.appId, key).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         // From the card in front, if there is one: Android 10 and later refuse an activity
         // started from the background, and a card on screen is the foreground.
         val from: Context = system.foreground?.activity ?: app
-        if (from === app) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         from.startActivity(intent)
     }
 
@@ -151,14 +152,14 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
      * app (its icon on Android's home screen, or Android bringing a task back from Recents
      * after Lunacy's process had gone), which is launched into it.
      */
-    fun arrived(a: CardActivity, key: Int, appId: String?) {
+    fun arrived(a: CardActivity, key: Int, appId: String?, params: org.json.JSONObject? = null) {
         activities += a
         // Headless pages left unattached by the last activity to go come to this one.
         for (w in hidden) if (w.parent == null) { rebase(w, a); a.holder.addView(w, FrameLayout.LayoutParams(1, 1)) }
         val w = pending.remove(key)
         if (w != null) { show(a, w); return }
         if (appId == null || system.registry.get(appId) == null) { Log.w(AppServer.TAG, "spun out: nothing to show for $appId"); a.closedBySystem = true; a.finishAndRemoveTask(); return }
-        launchInto(a, appId, null)
+        launchInto(a, appId, params)
     }
 
     /** [appId] launched for [a], whose card it takes; already running, its card comes forward instead. */
@@ -187,6 +188,8 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
         cardOf[w] = a
         a.root.addView(w, 0, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         val info = system.registry.get(w.appId)
+        // On Android 5 a further window's task keeps this name but shows Lunacy's icon, set in
+        // onCreate or again on resume alike (the HP 10 G2, 2026-12-06): not yet understood.
         a.setTaskDescription(android.app.ActivityManager.TaskDescription(info?.title ?: w.appId, info?.let { luna.appIcon(it) }))
         w.requestFocus()
         w.setScreenOrientation(facts.screenOrientation())
@@ -344,14 +347,22 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
         holder = FrameLayout(this)
         root.addView(holder, FrameLayout.LayoutParams(1, 1))
         setContentView(root)
-        system.spunOut.arrived(this, intent.getIntExtra(EXTRA_WINDOW, -1), intent.getStringExtra(HomeScreenPins.EXTRA_APP))
+        system.spunOut.arrived(this, intent.getIntExtra(EXTRA_WINDOW, -1), intent.getStringExtra(HomeScreenPins.EXTRA_APP), params(intent))
     }
 
     /** The app's icon again (documentLaunchMode intoExisting): a relaunch, which the app may answer itself. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         val appId = intent.getStringExtra(HomeScreenPins.EXTRA_APP) ?: return
-        if (intent.getIntExtra(EXTRA_WINDOW, -1) < 0) system.spunOut.launchInto(this, appId, null)
+        // Another window's task, handed here instead of made: never sent on again (that looped on
+        // Android 5, 2026-12-06), only said.
+        if (intent.getIntExtra(EXTRA_WINDOW, -1) >= 0) { Log.w(AppServer.TAG, "spun out: a window's task was handed to $appId's card; dropped"); return }
+        system.spunOut.launchInto(this, appId, params(intent))
+    }
+
+    /** The launch's params ([EXTRA_PARAMS], JSON), if it has any; a malformed one is logged and left out. */
+    private fun params(intent: Intent): org.json.JSONObject? = intent.getStringExtra(EXTRA_PARAMS)?.let { raw ->
+        runCatching { org.json.JSONObject(raw) }.onFailure { Log.w(AppServer.TAG, "spun out: params is not JSON (${raw.length} characters)") }.getOrNull()
     }
 
     override fun onResume() {
@@ -420,17 +431,21 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
     companion object {
         /** The key of the window this activity was started for (SpunOut.pending). */
         const val EXTRA_WINDOW = "window"
+        /** The app's launch params, as JSON, for a launch from outside. */
+        const val EXTRA_PARAMS = "params"
 
         /**
          * A card's task for [appId]: a document whose data names the app (and, for a window
          * Lunacy opened, the window), so the app's icon brings back its root card's task
          * (documentLaunchMode intoExisting) and each further window gets a task of its own.
+         * The app's own asks for single top: Android 5 brought an existing document forward
+         * and never handed it the intent, so a relaunch's params were lost.
          */
         fun intent(context: Context, appId: String, key: Int = -1): Intent =
             Intent(context, CardActivity::class.java)
                 .setData(android.net.Uri.parse("lunacy-card://$appId" + if (key >= 0) "/$key" else ""))
                 .putExtra(HomeScreenPins.EXTRA_APP, appId)
                 .putExtra(EXTRA_WINDOW, key)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT or (if (key >= 0) Intent.FLAG_ACTIVITY_MULTIPLE_TASK else 0))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT or (if (key >= 0) Intent.FLAG_ACTIVITY_MULTIPLE_TASK else Intent.FLAG_ACTIVITY_SINGLE_TOP))
     }
 }

@@ -273,7 +273,10 @@ open class AppWindow(
                 val attrs = pendingAttributes.poll() ?: JSONObject()
                 val parentEmulated = if (WindowType.named(attrs.optString("window")) != WindowType.CHILD_CARD) null
                     else host.childCardEmulated(attrs.optString("parentidentifier"))
-                val child = AppWindow(context, appId, host, parentEmulated ?: emulated)
+                // A window made on a MutableContextWrapper (a spun-out card's, shell/SpunOut.kt)
+                // gets a wrapper of its own, so its own activity can become its base.
+                val ctx = (context as? android.content.MutableContextWrapper)?.let { android.content.MutableContextWrapper(it.baseContext) } ?: context
+                val child = AppWindow(ctx, appId, host, parentEmulated ?: emulated)
                 child.attributes = attrs
                 // Dashboards and popup alerts draw over Luna's dark frames: transparent pages.
                 if (child.type == WindowType.DASHBOARD || child.type == WindowType.POPUP_ALERT) child.setBackgroundColor(android.graphics.Color.TRANSPARENT)

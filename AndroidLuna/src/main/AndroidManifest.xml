@@ -190,6 +190,16 @@
         <!-- Shortcuts pinned by other apps (a browser's "Add to Home screen") while Lunacy is
              the home screen: Android 8's pin request, and the broadcast before it, which only
              apps holding INSTALL_SHORTCUT can send (shell/PinnedShortcuts.kt). -->
+        <!-- A spun-out card (spike, branch spike/spun-out-cards): one webOS card as an Android
+             task of its own, in Recents beside Android's apps, with no shell (shell/SpunOut.kt).
+             intoExisting: the app's icon brings back its card's task; Lunacy's further windows
+             ask for tasks of their own (FLAG_ACTIVITY_MULTIPLE_TASK). -->
+        <activity android:name=".shell.CardActivity" android:exported="true"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:documentLaunchMode="intoExisting"
+            android:autoRemoveFromRecents="true"
+            android:persistableMode="persistNever"
+            android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|keyboard|screenLayout|fontScale|density|uiMode|layoutDirection" />
         <activity android:name=".shell.PinShortcutActivity" android:exported="true"
             android:excludeFromRecents="true" android:noHistory="true"
             android:theme="@android:style/Theme.NoDisplay">

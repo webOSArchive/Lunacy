@@ -667,6 +667,8 @@ Windows already open keep where they are; only what opens next follows the setti
   the screen's top edge, where Android also shows its own bars over the webOS one for a few
   seconds (measured on the Surface Duo, 2026-12-07). The bar has no notifications: those are the
   shell's.
+- **The launcher stays open** when it launches a webOS app into its own card, as it does for an
+  Android app: Android's back to Lunacy finds it as it was left (codepoet, 2026-12-07).
 - **Not yet decided:** banners, dashboards and alerts with no shell up; whether the card view
   shows spun-out cards.
 

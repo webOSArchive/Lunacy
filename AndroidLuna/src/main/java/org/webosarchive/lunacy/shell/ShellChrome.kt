@@ -877,11 +877,13 @@ class ShellChrome(
      * An app tapped in the launcher (or an open group). A webOS app's card comes up and the
      * launcher closes. An Android app opens over Lunacy and the launcher stays as it is, its
      * tab, scroll and open group kept: Home from the Android app comes back to it as it was
-     * left, as webOS's Home came back to the launcher (codepoet, 2026-11-08).
+     * left, as webOS's Home came back to the launcher (codepoet, 2026-11-08). So does a webOS
+     * app that opens in its own Android task (Use Android Cards): closing here would only play
+     * once Lunacy came back, the launcher there and then going (codepoet, 2026-12-07).
      */
     private fun launchFromLauncher(app: AppInfo) {
         lifecycle.launch(app.id)
-        if (app.androidComponent == null) closeLauncher()
+        if (app.androidComponent == null && !SpunOutCards.isOn(activity)) closeLauncher()
     }
 
     fun closeLauncher() {

@@ -104,6 +104,12 @@ class LunaSystem private constructor(private val app: Application) {
     /** What the activity in front can do for the system, whichever front it is. */
     interface ForegroundUi {
         val activity: Activity
+        /**
+         * A 1 px holder on this screen for the spun-out cards' headless pages ([SpunOut.follow]):
+         * a page whose window isn't on the screen runs nothing posted to it - no timer, no
+         * message - so it can't answer a relaunch (Calendar's, 2026-12-07).
+         */
+        val headlessHolder: android.view.ViewGroup
         fun askPermissions(permissions: List<String>, done: (granted: Boolean, askAgain: Boolean) -> Unit)
     }
 
@@ -254,7 +260,7 @@ class LunaSystem private constructor(private val app: Application) {
     fun attachShell(s: ShellActivity) { shell = s }
 
     /** An activity of Lunacy's is in front; it answers the system's questions for the screen. */
-    fun resumed(ui: ForegroundUi) { foreground = ui }
+    fun resumed(ui: ForegroundUi) { foreground = ui; spunOut.follow(ui) }
     fun paused(ui: ForegroundUi) { if (foreground === ui) foreground = null }
 
     /**
@@ -266,6 +272,7 @@ class LunaSystem private constructor(private val app: Application) {
         if (shell !== s) return
         val front = s.front
         shell = null
+        spunOut.released(s)
         if (spunOut.holdsNothing) { stop(); return }
         for (w in lifecycle.windows.filter { owner[it] === front }) lifecycle.windowClosed(w)
     }

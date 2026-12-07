@@ -481,6 +481,11 @@ class ShellActivity : Activity(), WindowHost, LunaSystem.ForegroundUi {
      */
     private val shellHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
+    /** The spun-out cards' headless pages while the shell is in front, on the decor view: buildShell remakes the content. */
+    override val headlessHolder: android.widget.FrameLayout by lazy {
+        android.widget.FrameLayout(this).also { (window.decorView as android.view.ViewGroup).addView(it, android.widget.FrameLayout.LayoutParams(1, 1)) }
+    }
+
     override fun onResume() {
         super.onResume(); inFront = true; covered = false
         sys.resumed(this)

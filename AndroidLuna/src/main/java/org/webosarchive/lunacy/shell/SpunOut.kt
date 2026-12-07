@@ -32,8 +32,11 @@ import org.webosarchive.lunacy.card.jsString
  * app's. Throwing the task away in Recents closes the card; the app closing its window ends
  * the task.
  *
- * Headless pages live in a 1 px holder in whichever card's activity is newest; with none, they
- * are left unattached until one comes.
+ * Headless pages live in a 1 px holder on whichever of Lunacy's screens is in front (a card's
+ * activity or the shell: [follow]), else in the newest card's activity; with none, they are left
+ * unattached until one comes. A page in a window off the screen runs nothing posted to it, so
+ * one left in a card's activity in the background never heard a relaunch (Calendar's root,
+ * after its card was thrown away in Recents: 2026-12-07, the Surface Duo and the Pixel Tablet).
  *
  * Not in the spike's first step: dashboards, alerts and banners with no shell up (they are
  * logged and held headless), a Mojo cross-app scene over its card (it gets a card of its own),
@@ -112,8 +115,36 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
 
     override fun hide(w: AppWindow) {
         hidden += w
+        place(w, headlessHome())
+    }
+
+    /** Where a headless page goes now: the screen in front, else the newest card's activity, other than [except]. */
+    private fun headlessHome(except: Any? = null): Pair<ViewGroup, Context>? {
+        system.foreground?.takeIf { it !== except }?.let { return it.headlessHolder to it.activity }
+        activities.lastOrNull { it !== except }?.let { return it.holder to it }
+        return null
+    }
+
+    /** [w] into [home]'s holder, its context that screen's; with no home, unattached until one comes. */
+    private fun place(w: AppWindow, home: Pair<ViewGroup, Context>?) {
+        if (home != null && w.parent === home.first) return
         (w.parent as? ViewGroup)?.removeView(w)
-        activities.lastOrNull()?.let { a -> rebase(w, a); a.holder.addView(w, FrameLayout.LayoutParams(1, 1)) }
+        if (home == null) { rebase(w, app); return }
+        rebase(w, home.second)
+        home.first.addView(w, FrameLayout.LayoutParams(1, 1))
+    }
+
+    /** [ui] has come to the front: the headless pages go with it, so they go on running. */
+    fun follow(ui: LunaSystem.ForegroundUi) {
+        if (hidden.isEmpty()) return
+        val home = ui.headlessHolder to (ui.activity as Context)
+        for (w in hidden) place(w, home)
+    }
+
+    /** [ui] has gone (the shell): the headless pages it held go elsewhere. */
+    fun released(ui: LunaSystem.ForegroundUi) {
+        val home = headlessHome(except = ui)
+        for (w in hidden.toList()) if (w.parent === ui.headlessHolder) place(w, home)
     }
 
     override fun isHidden(w: AppWindow) = w in hidden
@@ -159,7 +190,7 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
     fun arrived(a: CardActivity, key: Int, appId: String?, params: org.json.JSONObject? = null) {
         activities += a
         // Headless pages left unattached by the last activity to go come to this one.
-        for (w in hidden) if (w.parent == null) { rebase(w, a); a.holder.addView(w, FrameLayout.LayoutParams(1, 1)) }
+        for (w in hidden) if (w.parent == null) place(w, a.holder to a)
         val w = pending.remove(key)
         if (w != null) { show(a, w); return }
         if (appId == null || system.registry.get(appId) == null) { Log.w(AppServer.TAG, "spun out: nothing to show for $appId"); a.closedBySystem = true; a.finishAndRemoveTask(); return }
@@ -215,15 +246,15 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
     /**
      * A card's activity has gone. Thrown away in Recents (or Back out of a card the app keeps
      * no way out of), its card closes as a card thrown away in the card view did; its
-     * headless pages move to another card's activity, or wait unattached for the next.
+     * headless pages move to the screen in front or another card's activity, or wait unattached for the next.
      */
     fun gone(a: CardActivity) {
         activities.remove(a)
         waiting.entries.removeAll { it.value === a }
         val orphans = (0 until a.holder.childCount).map { a.holder.getChildAt(it) as AppWindow }
         a.holder.removeAllViews()
-        val next = activities.lastOrNull()
-        for (w in orphans) { rebase(w, next ?: app); next?.holder?.addView(w, FrameLayout.LayoutParams(1, 1)) }
+        val home = headlessHome(except = a)
+        for (w in orphans) place(w, home)
         val w = a.card
         a.card = null
         if (w != null && cardOf[w] === a) {
@@ -406,6 +437,7 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
         private set
     lateinit var holder: FrameLayout
         private set
+    override val headlessHolder: ViewGroup get() = holder
     /** The card's page and its splash, below [bar]. */
     lateinit var content: FrameLayout
         private set

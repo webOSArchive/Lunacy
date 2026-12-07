@@ -669,6 +669,8 @@ Windows already open keep where they are; only what opens next follows the setti
   shell's.
 - **The launcher stays open** when it launches a webOS app into its own card, as it does for an
   Android app: Android's back to Lunacy finds it as it was left (codepoet, 2026-12-07).
+- **Exhibition** is the shell's: Start Exhibition in a spun-out Exhibition card brings the shell
+  forward, and Exhibition starts there (codepoet, 2026-12-07).
 - **Not yet decided:** banners, dashboards and alerts with no shell up; whether the card view
   shows spun-out cards.
 

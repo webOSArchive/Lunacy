@@ -190,6 +190,17 @@ https://github.com/user-attachments/assets/072e5bc7-b3dd-403b-9d75-74835698484d
 
 Building from source is [BUILDING.md](BUILDING.md).
 
+You need a `local.properties` file at the top of the repo, next to `build.sh`, with one line
+that points at your Android SDK:
+
+```
+sdk.dir=/path/to/Android/Sdk
+```
+
+It's specific to each machine, so git ignores it and you won't find it in the source. Android
+Studio writes it when it opens the project. Otherwise create it yourself before running
+`./build.sh`, which stops if the file is missing.
+
 ## Contributing
 
 Pull requests are welcome; the keyboard's tap sounds in 1.2.0 came from one. Before starting:

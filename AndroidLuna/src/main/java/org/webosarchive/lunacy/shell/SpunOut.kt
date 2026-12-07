@@ -318,14 +318,52 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
     override fun stageFocused(window: AppWindow, focused: Boolean) = system.lifecycle.stageFocused(window, focused)
     override fun hybridPlugins(window: AppWindow): HybridPlugins? = system.hybridPlugins(window)
 
+    /**
+     * A banner goes where it can be seen: the status bar of the spun-out card in front, as
+     * webOS's went to the one status bar whichever app was up; else the shell's. An app's
+     * own banners were webOS's toasts, so in a card they would otherwise just be missing
+     * (codepoet, 2026-12-07).
+     */
     override fun addBanner(window: AppWindow, message: String, params: String, icon: String, soundClass: String, soundFile: String, duration: Int): Int {
+        frontCard()?.let { a ->
+            val id = bannerIds.getAndIncrement()
+            a.banners.addBanner(Banner(id, window, window.appId, message, bannerIcon(icon, window.appId), params, soundClass, soundFile, duration))
+            return id
+        }
         system.shell?.let { return it.addBanner(window, message, params, icon, soundClass, soundFile, duration) }
         Log.i(AppServer.TAG, "spun out: no shell for ${window.appId}'s banner \"$message\"")
         return 0
     }
-    override fun removeBanner(window: AppWindow, id: Int) { system.shell?.removeBanner(window, id) }
-    override fun clearBanners(window: AppWindow) { system.shell?.clearBanners(window) }
-    override fun copiedToClipboard(window: AppWindow) { system.shell?.copiedToClipboard(window) }
+    override fun removeBanner(window: AppWindow, id: Int) {
+        cardOf.values.toSet().forEach { it.banners.removeBanner(window, id) }
+        system.shell?.removeBanner(window, id)
+    }
+    override fun clearBanners(window: AppWindow) {
+        cardOf.values.toSet().forEach { it.banners.clearBanners(window) }
+        system.shell?.clearBanners(window)
+    }
+    override fun copiedToClipboard(window: AppWindow) {
+        val a = frontCard() ?: return run { system.shell?.copiedToClipboard(window) }
+        a.copied?.let { (w, id) -> a.banners.removeBanner(w, id) }
+        val id = bannerIds.getAndIncrement()
+        a.banners.addBanner(Banner(id, window, window.appId, "Selection Copied", bannerIcon(null, window.appId), "{ }"))
+        a.copied = window to id
+    }
+
+    /** A banner from the system itself, in the card in front; false when no card is in front. */
+    fun systemBanner(appId: String, message: String, params: String): Boolean {
+        val a = frontCard() ?: return false
+        a.banners.addBanner(Banner(bannerIds.getAndIncrement(), null, appId, message, bannerIcon(null, appId), params))
+        return true
+    }
+
+    /** The spun-out card Android has in front, if it is one. */
+    private fun frontCard(): CardActivity? = (system.foreground as? CardActivity)?.takeIf { !it.isFinishing }
+
+    private fun bannerIcon(url: String?, appId: String) = NotificationHost.icon(app, luna, system.server, system.registry, url, appId)
+
+    /** Banner ids of the cards' own, apart from the shell's (NotificationHost counts from 1). */
+    private val bannerIds = java.util.concurrent.atomic.AtomicInteger(1_000_000)
 
     override fun paste(window: AppWindow) {
         val clip = (app.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).primaryClip
@@ -379,6 +417,15 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
      */
     lateinit var bar: StatusBar
         private set
+
+    /** Banners in [bar], the card's own queue (SpunOut.addBanner); dashboards and alerts stay the shell's. */
+    val banners: Notifications by lazy {
+        Notifications(system.spunOut.luna, bar, NoDashboards, NoAlerts, onBannerTap = { b ->
+            system.launch(b.appId, try { org.json.JSONObject(b.params) } catch (e: Exception) { null })
+        }, onBannerShown = { b -> system.sounds.play(b.appId, b.soundClass, b.soundFile, b.soundDuration) })
+    }
+    /** The last "Selection Copied" banner, which the next one replaces. */
+    var copied: Pair<AppWindow, Int>? = null
     /** The window this card shows. */
     var card: AppWindow? = null
     /** The launching placeholder over [card] ([SpunOut.splashOn]), until the app is ready and has drawn. */
@@ -414,6 +461,7 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
             .apply { topMargin = luna.px(StatusBar.HEIGHT) })
         bar = StatusBar(this, luna)
         bar.onTitleTap = { openAppMenu() }
+        bar.onNotificationTap = { banners.tapBanner() }
         root.addView(bar, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, luna.px(StatusBar.HEIGHT)))
         setContentView(root)
         goImmersive()
@@ -634,4 +682,22 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
                 .putExtra(EXTRA_WINDOW, key)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT or (if (key >= 0) Intent.FLAG_ACTIVITY_MULTIPLE_TASK else Intent.FLAG_ACTIVITY_SINGLE_TOP))
     }
+}
+
+/** A spun-out card has no dashboards of its own: they are the shell's. */
+private object NoDashboards : DashboardHost {
+    override val isOpen get() = false
+    override fun add(w: AppWindow) {}
+    override fun remove(w: AppWindow) {}
+    override fun open() {}
+    override fun close() {}
+}
+
+/** Nor popup alerts. */
+private object NoAlerts : AlertHost {
+    override val showing get() = false
+    override val windows: List<AppWindow> get() = emptyList()
+    override fun show(w: AppWindow, height: Int) {}
+    override fun remove(w: AppWindow) {}
+    override fun newest(): AppWindow? = null
 }

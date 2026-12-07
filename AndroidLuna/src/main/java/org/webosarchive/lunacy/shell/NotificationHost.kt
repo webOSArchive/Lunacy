@@ -81,8 +81,12 @@ class NotificationHost(private val activity: Activity, private val host: Host) {
      * An icon from an app's origin (a dashboard's `icon`, a banner's), else the app's mini
      * icon, as LunaSysMgr fell back for both (DashboardWindow::icon, BannerMessageHandler::generateIcon).
      */
-    fun icon(url: String?, appId: String): android.graphics.Bitmap? {
-        val colour = NotificationIcons.colour(activity)
+    fun icon(url: String?, appId: String): android.graphics.Bitmap? = icon(activity, host.luna, host.server, host.registry, url, appId)
+
+    companion object {
+        /** [icon] for a surface outside the shell: a spun-out card's status bar (SpunOut). */
+        fun icon(context: android.content.Context, luna: Luna, server: AppServer, registry: AppRegistry, url: String?, appId: String): android.graphics.Bitmap? {
+        val colour = NotificationIcons.colour(context)
         if (url != null && url.startsWith("data:")) {
             // How the Android Notifications app gives an Android app's icon: a launcher icon,
             // so sized, and grey or not, as the mini icon made from one (Luna.miniIcon). A
@@ -91,15 +95,16 @@ class NotificationHost(private val activity: Activity, private val host: Host) {
             runCatching {
                 android.util.Base64.decode(url.substringAfter(','), android.util.Base64.DEFAULT).let { android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size) }
             }.getOrNull()?.let {
-                val side = host.luna.px(28)
+                val side = luna.px(28)
                 val sized = android.graphics.Bitmap.createBitmap(side, side, android.graphics.Bitmap.Config.ARGB_8888)
-                val inset = side * (1f - ANDROID_ICON_ART) / 2f
+                val inset = side * (1f - Sizes.ANDROID_ICON_ART) / 2f
                 android.graphics.Canvas(sized).drawBitmap(it, null, android.graphics.RectF(inset, inset, side - inset, side - inset),
                     android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
                 return if (colour) sized else Luna.grey(sized)
             }
-        } else if (!url.isNullOrEmpty()) host.server.serve(android.net.Uri.parse(url))?.takeIf { it.statusCode == 200 }?.let { host.luna.decode(it.data)?.let { b -> return b } }
-        return host.registry.get(appId)?.let { host.luna.miniIcon(it, colour) }
+        } else if (!url.isNullOrEmpty()) server.serve(android.net.Uri.parse(url))?.takeIf { it.statusCode == 200 }?.let { luna.decode(it.data)?.let { b -> return b } }
+        return registry.get(appId)?.let { luna.miniIcon(it, colour) }
+        }
     }
 
     fun addBanner(window: AppWindow, message: String, params: String, icon: String, soundClass: String, soundFile: String, duration: Int): Int {
@@ -155,8 +160,8 @@ class NotificationHost(private val activity: Activity, private val host: Host) {
         notifications.dashboards.forEach { notifications.setIcon(it, icon(it.attributes.optString("icon"), it.appId)) }
     }
 
-    /** A popup alert's height, as its window asked, or [DEFAULT_ALERT_HEIGHT]. */
-    fun alertHeight(w: AppWindow) = w.attributes.optInt("height", DEFAULT_ALERT_HEIGHT)
+    /** A popup alert's height, as its window asked, or [Sizes.DEFAULT_ALERT_HEIGHT]. */
+    fun alertHeight(w: AppWindow) = w.attributes.optInt("height", Sizes.DEFAULT_ALERT_HEIGHT)
 
     /** Dashboards, alerts and banners taken from the notifications a reshell or a turn replaced, given to the new ones. */
     fun giveNotifications(dashboards: List<AppWindow>, alerts: List<AppWindow>, banners: List<Banner>) {
@@ -186,7 +191,7 @@ class NotificationHost(private val activity: Activity, private val host: Host) {
         dashboards.forEach { it.evaluateJavascript(AppServer.REFETCH_LAYOUT_IMAGES, null) }
     }
 
-    private companion object {
+    private object Sizes {
         /** A popup alert's height when its window gives none, in TouchPad px. */
         const val DEFAULT_ALERT_HEIGHT = 200
         /** How much of a webOS launcher icon's square its art fills (Lunacy's bundled apps' icons: 0.88 to 0.97): an Android icon in the bar is drawn this size. */

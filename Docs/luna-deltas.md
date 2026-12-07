@@ -675,7 +675,11 @@ Windows already open keep where they are; only what opens next follows the setti
   Android app: Android's back to Lunacy finds it as it was left (codepoet, 2026-12-07).
 - **Exhibition** is the shell's: Start Exhibition in a spun-out Exhibition card brings the shell
   forward, and Exhibition starts there (codepoet, 2026-12-07).
-- **Not yet decided:** banners, dashboards and alerts with no shell up; whether the card view
+- **Banners** show in the status bar of the spun-out card in front, any app's, as webOS's one
+  status bar showed them whichever app was up (an app's own banners were webOS's toasts); with
+  no card in front they go to the shell's bar. Dashboards and popup alerts stay the shell's
+  (codepoet, 2026-12-07).
+- **Not yet decided:** dashboards and alerts with no shell up; whether the card view
   shows spun-out cards.
 
 ### C1. `com.palm.applicationManager`

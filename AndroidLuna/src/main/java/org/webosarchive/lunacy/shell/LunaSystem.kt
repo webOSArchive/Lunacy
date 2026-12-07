@@ -358,6 +358,7 @@ class LunaSystem private constructor(private val app: Application) {
 
     /** A banner from the system itself, e.g. the package manager: the shell's, if it is up. Tapping it launches appId. */
     fun systemBanner(appId: String, message: String, params: String = "") {
+        if (spunOut.systemBanner(appId, message, params)) return
         val s = shell
         if (s != null) s.systemBanner(appId, message, params)
         else Log.i(AppServer.TAG, "spun out: no shell for the system banner \"$message\"")

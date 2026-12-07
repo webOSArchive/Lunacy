@@ -703,13 +703,27 @@ class LunaSystem private constructor(private val app: Application) {
         }
     }.start()
 
+    /**
+     * Exhibition on or off (display/control/setState "dock"/"undock"). It is the shell's: when
+     * the shell isn't what's on screen - Exhibition's own card is in its own Android task
+     * (Use Android Cards), or no shell is up - Exhibition brings the shell forward and starts
+     * there, rather than starting out of sight behind the card (codepoet, 2026-12-07).
+     */
+    private fun dockMode(on: Boolean) {
+        val s = shell
+        if (!on || s?.inFront == true) { s?.setExhibition(on); return }
+        app.startActivity(android.content.Intent(app, ShellActivity::class.java)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            .putExtra(ShellActivity.EXTRA_DOCK_MODE, true))
+    }
+
     private fun registerServices() {
         SystemProperties({ profile }, { DeviceProfile.nduid(app) },
             { p -> DeviceProfile.serial(app, p) }).register(bus)
         // webOS's preference and wallpaper store, and the two display settings Android lets
         // Lunacy really set. See Docs/architecture.md, "Settings".
         displayService = DisplayService(app)
-        displayService.onDockMode = { on -> runOnUiThread { shell?.setExhibition(on) } }
+        displayService.onDockMode = { on -> runOnUiThread { dockMode(on) } }
         displayService.inDockMode = { shell?.exhibitionOn ?: false }
         displayService.register(bus)
         dockMode = DockMode(app, registry).also { it.register(bus) }

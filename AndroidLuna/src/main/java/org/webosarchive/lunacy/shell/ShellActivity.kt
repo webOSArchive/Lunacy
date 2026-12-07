@@ -232,7 +232,8 @@ class ShellActivity : Activity(), WindowHost, LunaSystem.ForegroundUi {
     /** Exhibition and its dock (ExhibitionController). */
     private val exhibitions: ExhibitionController = ExhibitionController(this, exhibitionHost)
     /** Whether the shell is the activity in front, which decides where a screen saver's Exhibition goes back to. */
-    private var inFront = false
+    var inFront = false
+        private set
 
     /** A debuggable build (the debug build type), which keeps the adb development extras. */
     private val devBuild by lazy { applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0 }
@@ -457,6 +458,8 @@ class ShellActivity : Activity(), WindowHost, LunaSystem.ForegroundUi {
             lifecycle.launchFromOutside(sys.bootAppsToCome()) { launch(id, params) }
         }
         if (intent.getBooleanExtra(EXTRA_EXHIBITION, false)) { intent.removeExtra(EXTRA_EXHIBITION); exhibitions.startDreamExhibition() }
+        // Exhibition asked for from a card in its own Android task (LunaSystem's onDockMode).
+        if (intent.getBooleanExtra(EXTRA_DOCK_MODE, false)) { intent.removeExtra(EXTRA_DOCK_MODE); setExhibition(true) }
         // Android 5's am has no send-trim-memory; this stands in for it (Docs/dev-workflow.md).
         if (intent.hasExtra("trimMemory")) { val level = intent.getIntExtra("trimMemory", 0); intent.removeExtra("trimMemory"); onTrimMemory(level) }
     }
@@ -787,6 +790,7 @@ class ShellActivity : Activity(), WindowHost, LunaSystem.ForegroundUi {
         private const val FIRST_PERMISSION_REQUEST = 1000
         /** Android's screen saver asking for Exhibition; see ExhibitionDream. */
         const val EXTRA_EXHIBITION = "exhibition"
+        const val EXTRA_DOCK_MODE = "dockMode"
         /** Lunacy's app that shows Android's notifications as dashboards. */
         const val ANDROID_NOTIFICATIONS_APP = "org.webosarchive.lunacy.notifications"
         /** Lunacy's app that shows accounts syncing as dashboards, as SystemUI did (SyncUI.syncDashboard). */

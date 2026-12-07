@@ -168,6 +168,17 @@ If you prefer to use a different Launcher, webOS apps can be pinned to that Laun
 
 To pin a webOS app to an alternate Android Launcher, use **Software Manager**, find the webOS app, and tap the "Pin" button. 
 
+#### Android Cards
+
+If you'd rather multi-task the Android way, turn on **Use Android Cards** in **Screen & Lock**. Each webOS app then opens as its own card in Android's recent apps, instead of in webOS's card view, whether it's launched from Lunacy's launcher, Just Type or a pinned icon on another launcher.
+
+- Each card keeps the webOS status bar at the top: tap (or swipe down on) the app's title to open its App Menu.
+- Android's Back works like webOS's back gesture: it goes back within the app, and leaves the app from its first screen.
+- The swipe up from the bottom of the screen is left to Android; the side edge swipe for home still works if you use Android's button navigation.
+- Lunacy itself stays as the launcher, and Exhibition still starts in Lunacy.
+
+**Caveat:** the setting applies to apps as they open. An app that was already running when you turned it on (including apps that run in the background, like Email, Calendar and Contacts) keeps opening in webOS's card view until it's closed, or Lunacy restarts. If it seems like the setting didn't take, close those apps' cards, or restart Lunacy.
+
 #### Android Notifications (including Media Controls)
 
 Android Notifications can be connected both ways: webOS media apps show up in Android media controls; Android media apps show a webOS Dashboard for controls. This feature requires that you grant the permission in Android Settings (Apps > Special Access > Notifications)

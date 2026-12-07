@@ -660,8 +660,15 @@ Windows already open keep where they are; only what opens next follows the setti
   dead zone, to Android, whose own gestures would otherwise compete with it. The edge swipe for
   home (B15) stays, in the shell and in each spun-out card, where it does what Back does there:
   the card's task goes behind, to Android.
-- **Not yet decided:** banners, dashboards and alerts with no shell up; the status bar and the
-  launching card over a spun-out card; whether the card view shows spun-out cards.
+- **The status bar.** A spun-out card has webOS's status bar over its page, as a maximized
+  card has in the shell: the app's title and colour, whose ▾ opens the app menu, and the clock,
+  battery and radios; none for a full-screen card. Android's bars are hidden as the shell hides
+  them (sticky immersive). A swipe down over the title toggles the app menu, from the bar or from
+  the screen's top edge, where Android also shows its own bars over the webOS one for a few
+  seconds (measured on the Surface Duo, 2026-12-07). The bar has no notifications: those are the
+  shell's.
+- **Not yet decided:** banners, dashboards and alerts with no shell up; whether the card view
+  shows spun-out cards.
 
 ### C1. `com.palm.applicationManager`
 

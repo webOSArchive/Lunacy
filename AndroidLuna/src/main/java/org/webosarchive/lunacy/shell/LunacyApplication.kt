@@ -14,6 +14,8 @@ import org.webosarchive.lunacy.core.Scheduler
 class LunacyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        // An uncaught crash is written down before the process goes, for Save a Log (CrashLog).
+        org.webosarchive.lunacy.card.CrashLog.install(this)
         install()
         org.webosarchive.lunacy.card.RemoteKeys.init(this)
     }

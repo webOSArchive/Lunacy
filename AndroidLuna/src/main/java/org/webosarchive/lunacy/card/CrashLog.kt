@@ -106,6 +106,10 @@ object CrashLog {
         ApplicationExitInfo.REASON_DEPENDENCY_DIED -> "DEPENDENCY DIED"
         ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "INITIALIZATION FAILURE"
         ApplicationExitInfo.REASON_OTHER -> "OTHER"
+        // Added after Android 11, so by number: they compile against any SDK.
+        14 -> "FROZEN (Android's freezer)"
+        15 -> "PACKAGE STATE CHANGED"
+        16 -> "PACKAGE UPDATED (installed over)"
         else -> "reason $r"
     }
 

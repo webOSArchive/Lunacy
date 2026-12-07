@@ -89,7 +89,7 @@ enyo.kind({
 	        			{kind: "ToggleButton", name:"spunOutCards", state:false, onChange:"toggleSpunOutCards"}
 	        		]}
 	        	]},
-	        	{name:"spunOutText", showing:false, content: $L("Each app opens as its own card in Android's recent apps instead of in the card view. The swipe up from the bottom of the screen is left to Android; the edge swipe for home still works."), className:"accounts-gestures-text"},
+	        	{name:"spunOutText", showing:false, content: $L("Each app opens as its own card in Android's recent apps instead of in the card view. The swipe up from the bottom of the screen is left to Android; the edge swipe for home still works. Android's Back goes back within an app, and leaves it from its first screen."), className:"accounts-gestures-text"},
 	        	{kind: "RowGroup", name:"gesturesGroup", showing:false, caption:$L("Advanced Gestures"), components: [
 	        	                                        					{kind: "Item", tapHighlight: false, layoutKind: "HFlexLayout", components: [
 	        	                                        						// [Lunacy] Palm's "Enable Gestures", the same setting, now a swipe in from a side edge as Home (Docs/luna-deltas.md B15).
@@ -274,12 +274,12 @@ enyo.kind({
 		if (inResponse && inResponse.androidNotifications !== undefined) {
 			this.$.androidNotifications.setState(inResponse.androidNotifications);
 		}
-		// [Lunacy] Android's gesture navigation has the side edges for its back gesture, which goes home too.
+		// [Lunacy] Android's gesture navigation has the side edges for its back gesture. The toggle
+		// stays free (codepoet, 2026-12-07): it is kept for three-button navigation.
 		if (inResponse && inResponse.navigationMode !== undefined) {
 			var gesture = inResponse.navigationMode == "gesture";
-			this.$.enablegesture.setDisabled(gesture);
 			this.$.edgeSwipeText.setContent(gesture ?
-				$L("Android's gesture navigation is on: its back gesture, a swipe in from the left or right edge, already cards an app or closes what's open.") :
+				$L("Android's gesture navigation is on and has the left and right edges for its back gesture, so this takes effect with three-button navigation.") :
 				$L("Swipe in from the left or right edge of the screen to card an app or close what's open."));
 		}
 		var y = inResponse && inResponse.layout;

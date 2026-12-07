@@ -646,7 +646,7 @@ error from `Bus`; these are the ones apps and frameworks call.
 **An addition, codepoet's decision, 2026-10-19.** With Android's three-button navigation nothing turned a swipe in from a side edge into anything: the TouchPad's side edges did nothing by default (`sysUiEnableAppSwitchGestures` off), and Lunacy's dead zone kept those touches from the app. With Android's gesture navigation, Android takes the side edges for its back gesture, and Lunacy's Back is the TouchPad's Home, so the same swipe cards an app there.
 
 - **The gesture.** Over a maximized card, a touch that starts in the dead zone's left or right band and moves inward 15 px, more across than up or down (LunaCE's BezelGestureRecognizer side edges), does what Back does (`ShellActivity.homePressed`): closes what Lunacy has open on top, else cards the app. At once, not following the finger. In the card view and the launcher the side edges keep their swipes. The bottom swipe is unchanged.
-- **The setting.** Palm's Advanced Gestures toggle in Screen & Lock, relabelled "Edge swipe for home" with a line saying what it does (marked `[Lunacy]`, recorded in its NOTICE). It keeps its key, `sysUiEnableNextPrevGestures`, on by default as on the reference TouchPad. With Android's gesture navigation on (`navigation_mode` 2, Android 10 and later) the toggle is greyed out and the line says Android's back gesture already does it (`system/getEnvironment` reports `navigationMode`).
+- **The setting.** Palm's Advanced Gestures toggle in Screen & Lock, relabelled "Edge swipe for home" with a line saying what it does (marked `[Lunacy]`, recorded in its NOTICE). It keeps its key, `sysUiEnableNextPrevGestures`, on by default as on the reference TouchPad. With Android's gesture navigation on (`navigation_mode` 2, Android 10 and later) Android has the side edges for its back gesture, and the line says the setting takes effect with three-button navigation (`system/getEnvironment` reports `navigationMode`); the toggle stays free, so it can be set ahead (greyed out until codepoet freed it, 2026-12-07).
 ### B26. Spun-out cards (Use Android Cards)
 
 **An opt-in mode, codepoet's decision, 2026-12-06; in Lunacy since 1.2.5.**
@@ -658,8 +658,12 @@ Windows already open keep where they are; only what opens next follows the setti
 
 - **Gestures.** The shell leaves the swipe up from the bottom edge, and the bottom band of its
   dead zone, to Android, whose own gestures would otherwise compete with it. The edge swipe for
-  home (B15) stays, in the shell and in each spun-out card, where it does what Back does there:
-  the card's task goes behind, to Android.
+  home (B15) stays, in the shell and in each spun-out card, where it sends the card's task
+  behind, to Android. Android's Back, button or gesture, is webOS's back gesture in a spun-out
+  card, as on a webOS phone: the app goes back a step, and a back it doesn't use (Mojo's stage
+  and Enyo's panes say when they used one) sends the card behind, as an Android app's Back does
+  (codepoet, 2026-12-07). A PDK game gets Escape and nothing more. In the shell, Back stays the
+  TouchPad's Home.
 - **The status bar.** A spun-out card has webOS's status bar over its page, as a maximized
   card has in the shell: the app's title and colour, whose ▾ opens the app menu, and the clock,
   battery and radios; none for a full-screen card. Android's bars are hidden as the shell hides

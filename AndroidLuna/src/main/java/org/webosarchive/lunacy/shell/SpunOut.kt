@@ -542,17 +542,25 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
     }
 
     /**
-     * Back leaves the card for Android, as Back from an app opened from Android's home screen
-     * does in the shell (HomeScreenPins); a keyboard's Escape is webOS's back gesture.
+     * Android's Back, its button or its gesture, is webOS's back gesture here, as on a webOS
+     * phone: the app goes back a step. One the app doesn't use, at its first scene, leaves the
+     * card for Android, as an Android app's Back does (codepoet, 2026-12-07). A keyboard's
+     * Escape is the back gesture too.
      */
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() { moveTaskToBack(true) }
+    override fun onBackPressed() {
+        val w = card ?: return goBehind()
+        w.sendBack { used -> if (!used && !isFinishing) goBehind() }
+    }
+
+    /** The card's task behind, to Android: Lunacy's edge swipe for home, or a back the app didn't use. */
+    private fun goBehind() { moveTaskToBack(true) }
 
     /**
      * Screen & Lock's "Edge swipe for home" (sysUiEnableNextPrevGestures), as in the shell's
      * maximized card (CardLayer's dead zone, luna-deltas.md B15): a touch that starts in the
      * 15 px band at the left or right edge never reaches the app, and one that goes in past the
-     * trigger, more across than up or down, does what Back does here. Once per touch. With the
+     * trigger, more across than up or down, sends the card behind, to Android. Once per touch. With the
      * setting off the bands are the app's. With Android's gesture navigation Android takes
      * those edges before they get here.
      */
@@ -577,7 +585,7 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
             val dx = (e.x - sideDownX) * side
             if (dx >= luna.px(CardLayer.Params.TRIGGER) && dx > Math.abs(e.y - sideDownY)) {
                 side = 0
-                @Suppress("DEPRECATION") onBackPressed()
+                goBehind()
             }
         }
         if (e.actionMasked == android.view.MotionEvent.ACTION_UP || e.actionMasked == android.view.MotionEvent.ACTION_CANCEL) { side = 0; inBand = false }

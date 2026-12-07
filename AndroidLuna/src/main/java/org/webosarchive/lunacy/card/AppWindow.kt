@@ -540,8 +540,16 @@ open class AppWindow(
     }
 
     /** The webOS back gesture: an ESC key event, which Enyo and Mojo turn into "back". */
-    open fun sendBack() = evaluateJavascript(
-        "(function(){function k(t){var e=document.createEvent('Events');e.initEvent(t,true,true);e.keyCode=27;e.which=27;(document.activeElement||document).dispatchEvent(e);}k('keydown');k('keyup');})()", null)
+    open fun sendBack() = sendBack {}
+
+    /**
+     * The back gesture, and then whether the app used it: Mojo stops the key when it pops a
+     * scene or closes a dialog (StageController.handleCommand), and Enyo's "back" carries the
+     * key's preventDefault, which a Pane with somewhere to go back to calls. Neither stops it
+     * at an app's first scene with nothing open.
+     */
+    open fun sendBack(used: (Boolean) -> Unit) = evaluateJavascript(
+        "(function(){var u=false;function k(t){var e=document.createEvent('Events');e.initEvent(t,true,true);e.keyCode=27;e.which=27;(document.activeElement||document).dispatchEvent(e);if(e.defaultPrevented)u=true;}k('keydown');k('keyup');return u;})()") { used(it == "true") }
 
     /**
      * The shell's scale has changed under the page (a foldable folded or opened, and the shell

@@ -11,8 +11,9 @@ where the owner chooses Lunacy's phone or tablet layout (Docs/phone.md; 2026-10-
 following webOS's (2026-10-04), and a Notifications group after Layout, where the owner chooses
 apps' icons in the notifications in colour or grey, and turns on Android's notifications there by
 opening Android's own Notification access screen (2026-10-16), and Palm's Advanced Gestures
-toggle relabelled "Edge swipe for home", with a line saying what it does, greyed out while
-Android's gesture navigation has the side edges (2026-10-19; Docs/luna-deltas.md B15), and
+toggle relabelled "Edge swipe for home", with a line saying what it does, and while
+Android's gesture navigation has the side edges, that it takes effect with three-button navigation
+(2026-10-19, greyed out then; free since 2026-12-07; Docs/luna-deltas.md B15), and
 Palm's Notifications group without its Show When Locked switch (the lock screen is Android's),
 shown only on a device with a notification light, whose Blink Notifications switch the shell
 now honours and whose line names the light rather than the TouchPad's centre button

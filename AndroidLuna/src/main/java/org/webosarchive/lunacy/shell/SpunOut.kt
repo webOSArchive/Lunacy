@@ -438,6 +438,8 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
     lateinit var holder: FrameLayout
         private set
     override val headlessHolder: ViewGroup get() = holder
+    /** The system menu on [bar]'s right, as the shell's ([CardSystemMenu]). */
+    private lateinit var systemMenu: CardSystemMenu
     /** The card's page and its splash, below [bar]. */
     lateinit var content: FrameLayout
         private set
@@ -494,6 +496,7 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
         bar = StatusBar(this, luna)
         bar.onTitleTap = { openAppMenu() }
         bar.onNotificationTap = { banners.tapBanner() }
+        systemMenu = CardSystemMenu(this, luna, bar, system, ::askPermissions).also { it.build(root) }
         root.addView(bar, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, luna.px(StatusBar.HEIGHT)))
         setContentView(root)
         goImmersive()
@@ -601,6 +604,7 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
 
     override fun onDestroy() {
         root.viewTreeObserver.removeOnGlobalLayoutListener(keyboardWatch)
+        if (::systemMenu.isInitialized) systemMenu.stop()
         system.spunOut.gone(this)
         super.onDestroy()
     }
@@ -629,6 +633,7 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
      */
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        if (systemMenu.isOpen) { systemMenu.close(); return }
         val w = card ?: return goBehind()
         w.sendBack { used -> if (!used && !isFinishing) goBehind() }
     }

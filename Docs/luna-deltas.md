@@ -669,8 +669,9 @@ Windows already open keep where they are; only what opens next follows the setti
   battery and radios; none for a full-screen card. Android's bars are hidden as the shell hides
   them (sticky immersive). A swipe down over the title toggles the app menu, from the bar or from
   the screen's top edge, where Android also shows its own bars over the webOS one for a few
-  seconds (measured on the Surface Duo, 2026-12-07). The bar has no notifications: those are the
-  shell's.
+  seconds (measured on the Surface Duo, 2026-12-07). A tap on the clock and radios opens the
+  system menu, the shell's own, closed by a tap beside it or Android's Back (codepoet,
+  2026-12-07). The bar has no notifications: those are the shell's.
 - **The launcher stays open** when it launches a webOS app into its own card, as it does for an
   Android app: Android's back to Lunacy finds it as it was left (codepoet, 2026-12-07).
 - **Exhibition** is the shell's: Start Exhibition in a spun-out Exhibition card brings the shell

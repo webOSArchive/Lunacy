@@ -193,7 +193,8 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
         if (a.card !== w) { a.cardReady = w.stageReady; a.cardDrawn = w.drawnOnce }
         a.card = w
         cardOf[w] = a
-        a.root.addView(w, 0, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        a.content.addView(w, 0, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        a.showBar(w, info = system.registry.get(w.appId))
         if (w !in noSplash) splashOn(a, w.appId) else a.liftSplash(now = true)
         val info = system.registry.get(w.appId)
         // On Android 5 a further window's task keeps this name but shows Lunacy's icon, set in
@@ -270,7 +271,7 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
         val info = system.registry.get(appId) ?: return
         val splash = CardSplash(a, luna, luna.splashIcon(info))
         a.splash = splash
-        a.root.addView(splash, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        a.content.addView(splash, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
     }
 
     private fun cardReady(window: AppWindow) {
@@ -303,10 +304,9 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
         if (block) a.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else a.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
-    /** Full screen hides Android's status bar over the card, as webOS's slid its own away. */
+    /** Full screen takes the card's webOS status bar away, as webOS slid its own off the top. */
     override fun fullScreen(window: AppWindow) {
-        val a = cardOf[window] ?: return
-        if (window.fullScreen) a.window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN) else a.window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        cardOf[window]?.takeIf { it.card === window }?.barFor(window)
     }
 
     override fun orientationRequested(window: AppWindow) {
@@ -368,6 +368,17 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
         private set
     lateinit var holder: FrameLayout
         private set
+    /** The card's page and its splash, below [bar]. */
+    lateinit var content: FrameLayout
+        private set
+    /**
+     * webOS's status bar over the card, as over a maximized card in the shell: the app's title,
+     * whose ▾ opens its app menu, and the clock, battery and radios. Android's own bars are
+     * hidden as the shell hides them ([goImmersive]); a swipe from the top edge shows them for
+     * a moment over it. No notifications in it: those are the shell's.
+     */
+    lateinit var bar: StatusBar
+        private set
     /** The window this card shows. */
     var card: AppWindow? = null
     /** The launching placeholder over [card] ([SpunOut.splashOn]), until the app is ready and has drawn. */
@@ -378,7 +389,7 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
     /** The placeholder goes once [card] is ready and has drawn ([now]: at once, without its fade). */
     fun liftSplash(now: Boolean = false) {
         val s = splash ?: return
-        if (now) { splash = null; root.removeView(s); return }
+        if (now) { splash = null; (s.parent as? android.view.ViewGroup)?.removeView(s); return }
         if (card == null || !cardReady || !cardDrawn) return
         splash = null
         s.dismiss()
@@ -393,11 +404,90 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         system = LunaSystem.get(this)
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
         root = FrameLayout(this).apply { setBackgroundColor(android.graphics.Color.BLACK) }
         holder = FrameLayout(this)
         root.addView(holder, FrameLayout.LayoutParams(1, 1))
+        val luna = system.spunOut.luna
+        content = FrameLayout(this)
+        root.addView(content, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+            .apply { topMargin = luna.px(StatusBar.HEIGHT) })
+        bar = StatusBar(this, luna)
+        bar.onTitleTap = { openAppMenu() }
+        root.addView(bar, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, luna.px(StatusBar.HEIGHT)))
         setContentView(root)
+        goImmersive()
+        root.viewTreeObserver.addOnGlobalLayoutListener(keyboardWatch)
         system.spunOut.arrived(this, intent.getIntExtra(EXTRA_WINDOW, -1), intent.getStringExtra(HomeScreenPins.EXTRA_APP), params(intent))
+    }
+
+    /** The bar for [w], as the shell's onMaximized sets its own: the app's title and colour, or none for a full-screen card. */
+    fun showBar(w: AppWindow, info: org.webosarchive.lunacy.card.AppInfo?) {
+        // An emulated card has its title on its own status bar; this one shows the carrier string.
+        bar.title = if (w.emulated) StatusBar.CARRIER_TEXT else info?.title ?: w.appId
+        bar.setMode(StatusBar.Mode.APP, w.statusBarColor)
+        barFor(w)
+    }
+
+    /** The bar is there unless the card is full screen; the page takes the space it leaves. */
+    fun barFor(w: AppWindow) {
+        val top = if (w.fullScreen) 0 else system.spunOut.luna.px(StatusBar.HEIGHT)
+        bar.visibility = if (w.fullScreen) android.view.View.GONE else android.view.View.VISIBLE
+        val lp = content.layoutParams as FrameLayout.LayoutParams
+        if (lp.topMargin != top) { lp.topMargin = top; content.layoutParams = lp }
+    }
+
+    /**
+     * The title's ▾, as in the shell (ShellChrome.toggleAppMenu): the app relaunched with
+     * {"palm-command":"open-app-menu"}, which Enyo and Mojo open their app menu on.
+     */
+    private fun openAppMenu() {
+        val w = card ?: return
+        system.launch(w.appId, org.json.JSONObject().put("palm-command", "open-app-menu"))
+    }
+
+    /** Android's bars hidden, as the shell hides them (ShellChrome.goImmersive); a swipe from an edge shows them for a moment. */
+    private fun goImmersive() {
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = (android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            or android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            or android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) goImmersive()
+    }
+
+    /**
+     * Follows the keyboard, as the shell's ShellChrome.watchKeyboard does: in full screen Android
+     * doesn't resize the window for it. Mojo.keyboardShown(true), then the page shrinks to the
+     * space above it (or, for a window that asked not to be resized, Mojo.positiveSpaceChanged
+     * says so); on hiding it grows back, Mojo.keyboardShown(false) follows and the page's input
+     * focus goes with the keyboard.
+     */
+    private var keyboardHeight = 0
+    private val keyboardWatch = android.view.ViewTreeObserver.OnGlobalLayoutListener {
+        val r = android.graphics.Rect()
+        root.getWindowVisibleDisplayFrame(r)
+        val full = root.rootView.height
+        val h = (full - r.bottom).let { if (it > full / 6) it else 0 }
+        if (h == keyboardHeight) return@OnGlobalLayoutListener
+        keyboardHeight = h
+        val w = card
+        val lp = content.layoutParams as FrameLayout.LayoutParams
+        if (h > 0) {
+            w?.callMojo("keyboardShown", "true")
+            if (w == null || w.keyboardResizes) { lp.bottomMargin = h; content.layoutParams = lp }
+            else w.callMojo("positiveSpaceChanged", "${Math.round(content.width / w.pageScale)},${Math.round((content.height - h) / w.pageScale)}")
+        } else {
+            val resized = lp.bottomMargin != 0
+            lp.bottomMargin = 0; content.layoutParams = lp
+            if (w != null && !resized) w.callMojo("positiveSpaceChanged", "${Math.round(content.width / w.pageScale)},${Math.round(content.height / w.pageScale)}")
+            w?.let { win -> content.post { win.callMojo("keyboardShown", "false") } }
+            w?.removeInputFocus()
+            goImmersive()  // Android shows its bars with the keyboard and leaves them up
+        }
     }
 
     /** The app's icon again (documentLaunchMode intoExisting): a relaunch, which the app may answer itself. */
@@ -430,6 +520,7 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
     }
 
     override fun onDestroy() {
+        root.viewTreeObserver.removeOnGlobalLayoutListener(keyboardWatch)
         system.spunOut.gone(this)
         super.onDestroy()
     }
@@ -442,6 +533,7 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
         system.spunOut.orientationChanged()
+        goImmersive()
     }
 
     /** This card's task to the front. */

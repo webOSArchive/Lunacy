@@ -50,6 +50,21 @@ object LocalNet {
         blocked = Engine.major >= 141
     }
 
+    /**
+     * How long a read may wait for bytes before the connection counts as gone. A stream left
+     * paused can stop sending without closing (podcasts.webosarchive.org, 2026-12-08: no byte
+     * for 20 s after a 60 s pause); Http's own 5 minutes would leave a resumed player silent
+     * that long before [Rejoining] reconnected.
+     */
+    private const val STALL_MS = 15_000
+
+    /**
+     * How long a player may leave a stream unread before it is reopened on the next read: a
+     * connection left 60 s or more stopped sending (podcasts.webosarchive.org, 2026-12-08, after
+     * 1, 4, 8 and 15 minutes alike), and waiting out [STALL_MS] left Play silent for 20 s.
+     */
+    private const val IDLE_MS = 30_000L
+
     /** Request headers a player or image load sends that matter to the server. */
     private val PASS = setOf("range", "accept", "accept-language", "if-range")
 
@@ -63,7 +78,7 @@ object LocalNet {
         for ((k, v) in req.requestHeaders) if (k.lowercase() in PASS) headers += k to v
         return try {
             // The TouchPad gave up connecting after about 9 s, as the network shim does.
-            val c = Http.connect(Http.Request(if (req.method == "HEAD") "HEAD" else "GET", target, headers, connectTimeoutMs = 9_000))
+            val c = Http.connect(Http.Request(if (req.method == "HEAD") "HEAD" else "GET", target, headers, connectTimeoutMs = 9_000, readTimeoutMs = STALL_MS))
             val code = c.responseCode
             // A WebResourceResponse can't carry a 3xx; Http.connect has followed redirects.
             if (code in 300..399) return status(502, "Bad Gateway")
@@ -79,12 +94,17 @@ object LocalNet {
             val raw = (if (code >= 400) c.errorStream else c.inputStream) ?: ByteArrayInputStream(ByteArray(0))
             val length = c.getHeaderField("Content-Length")?.trim()?.toLongOrNull()
             val range = c.getHeaderField("Content-Range")?.let { RANGE.find(it) }
+            // A player's stream is held open while it is paused; resumed after a long pause it
+            // reconnects where it stopped (Rejoining), as Chromium's own loader does.
+            val again = headers.filter { it.first.lowercase() !in setOf("range", "if-range") }
+            val validator = c.getHeaderField("ETag") ?: c.getHeaderField("Last-Modified")
             val body = when {
                 code == 206 && range != null -> {
                     val first = range.groupValues[1].toLong()
                     val total = range.groupValues[3].toLongOrNull() ?: (range.groupValues[2].toLong() + 1)
-                    Whole(raw, first, total - first)
+                    Whole(Rejoining(raw, c.url.toString(), again, validator, first, total), first, total - first)
                 }
+                code == 200 && length != null -> Whole(Rejoining(raw, c.url.toString(), again, validator, 0, length), 0, length)
                 length != null -> Whole(raw, 0, length)
                 else -> raw
             }
@@ -144,6 +164,73 @@ object LocalNet {
         }
         override fun read(): Int = s.read().also { if (it >= 0) rest-- }
         override fun read(b: ByteArray, off: Int, len: Int): Int = s.read(b, off, len).also { if (it > 0) rest -= it }
+        override fun close() = s.close()
+    }
+
+    /**
+     * A response body that outlives its connection. A player holds the stream open while it is
+     * paused, and the server or the network drops a connection left idle that long: drPodder,
+     * resumed from its dashboard after a long pause over Exhibition, played 3 s from its buffer
+     * and stopped with a read error, and stayed stopped (Pixel Tablet, 2026-12-08). Chromium's
+     * own loader reconnects with a range request; so does this. When the connection fails or
+     * ends short of [end], it asks [url] again for the bytes from [pos] on, with If-Range so a
+     * file changed meanwhile is never spliced in; it gives up, as the read did, after three
+     * attempts in a row that bring nothing.
+     */
+    private class Rejoining(
+        private var s: InputStream,
+        private val url: String,
+        private val headers: List<Pair<String, String>>,
+        private val validator: String?,
+        private var pos: Long,
+        private val end: Long,
+    ) : InputStream() {
+        private fun rejoin(cause: IOException?) {
+            var last = cause
+            repeat(3) {
+                try {
+                    runCatching { s.close() }
+                    val h = headers + ("Range" to "bytes=$pos-") + (validator?.let { listOf("If-Range" to it) } ?: emptyList())
+                    val c = Http.connect(Http.Request("GET", url, h, connectTimeoutMs = 9_000, readTimeoutMs = STALL_MS))
+                    val from = c.getHeaderField("Content-Range")?.let { RANGE.find(it) }?.groupValues?.get(1)?.toLongOrNull()
+                    if (c.responseCode == 206 && from == pos) {
+                        android.util.Log.i(AppServer.TAG, "local net: rejoined at $pos of $end (${cause?.javaClass?.simpleName ?: "idle or ended short"})")
+                        s = c.inputStream; return
+                    }
+                    runCatching { c.disconnect() }
+                    last = IOException("rejoining at $pos: ${c.responseCode}, from $from")
+                } catch (e: IOException) { last = e }
+            }
+            android.util.Log.w(AppServer.TAG, "local net: couldn't rejoin $url at $pos of $end: $last")
+            throw last ?: IOException("rejoining at $pos")
+        }
+
+        override fun read(): Int {
+            val b = ByteArray(1)
+            return if (read(b, 0, 1) < 0) -1 else b[0].toInt() and 0xff
+        }
+
+        /** When the player last read; a connection left longer than [IDLE_MS] isn't trusted. */
+        private var lastRead = android.os.SystemClock.elapsedRealtime()
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            if (pos >= end) return -1
+            var tried = false
+            val now = android.os.SystemClock.elapsedRealtime()
+            // A stream that sat out a pause stops sending without closing; rather than wait
+            // [STALL_MS] for it on Play, start again where it stopped.
+            if (now - lastRead > IDLE_MS) { rejoin(null); tried = true }
+            lastRead = now
+            while (true) {
+                val n = try { s.read(b, off, len) } catch (e: IOException) { if (tried) throw e; rejoin(e); tried = true; continue }
+                if (n > 0) { pos += n; return n }
+                if (n == 0) return 0
+                if (tried) return -1
+                rejoin(null); tried = true
+            }
+        }
+
+        override fun available() = runCatching { s.available() }.getOrDefault(0)
         override fun close() = s.close()
     }
 

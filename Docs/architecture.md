@@ -381,6 +381,12 @@ product; being "close enough" is not the goal.
       `/media/internal` media stays on the app origin, since the loopback `MediaServer` is
       out of reach there too. Plex's thumbnails and its transcoded video play again. Older
       engines are unchanged. CSS `url(http://...)` images are not covered.
+      A player holds its stream open while paused, and a server stops sending on a connection
+      left that long without closing it (podcasts.webosarchive.org, measured 2026-12-08: after
+      1 to 15 minutes alike). So a stream reconnects where it stopped, with a range request and
+      If-Range, when a read fails, stalls 15 s, ends short, or comes after 30 s unread, as
+      Chromium's own loader does; without that, drPodder resumed after a long pause played its
+      buffer and stopped with a network error, and its Play did nothing after.
     - **How.** `net.js` replaces `XMLHttpRequest` in every page. Requests to the page's own
       origin, other app origins and non-HTTP schemes go to the real XHR unchanged. Any other
       `http`/`https` request goes to `NetShim.kt` and `Http.kt`: asynchronously as a queued

@@ -680,6 +680,13 @@ Windows already open keep where they are; only what opens next follows the setti
   status bar showed them whichever app was up (an app's own banners were webOS's toasts); with
   no card in front they go to the shell's bar. Dashboards and popup alerts stay the shell's
   (codepoet, 2026-12-07).
+- **A card in the background goes on running**, as a webOS card did. Chromium stops a page
+  it thinks hidden a few minutes on unless it plays sound, and a spun-out card's activity
+  behind another puts its window off the screen: drPodder, paused with screen-saver Exhibition
+  up, took Play from its dashboard 20 minutes later and stayed silent (Pixel Tablet,
+  2026-12-08). Every webOS window (`AppWindow`) tells Chromium its window is showing, so no
+  page is stopped for being out of sight: not a spun-out card, a headless page, nor the
+  shell's cards while Lunacy is behind an Android app. Apps still hear `stageDeactivate`.
 - **Not yet decided:** dashboards and alerts with no shell up; whether the card view
   shows spun-out cards.
 

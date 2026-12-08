@@ -148,6 +148,18 @@ open class AppWindow(
         return drawn
     }
 
+    /**
+     * Chromium is always told this window's window is on the screen. A webOS card went on
+     * running in the background, minimized or behind another (it heard stageDeactivate, nothing
+     * more); a page Chromium thinks hidden has its task queues stopped a few minutes on unless
+     * it is playing sound. drPodder, paused while Exhibition was up as the screen saver, took
+     * Play from its dashboard 20 minutes later and stayed silent: play() ran, but nothing after
+     * it - no fetch, no events, no timers (Pixel Tablet, 2026-12-08). A spun-out card's activity
+     * in the background, and the whole shell when Lunacy is, put a page's window off the
+     * screen. What is drawn doesn't change: Android draws nothing for a window it isn't showing.
+     */
+    override fun onWindowVisibilityChanged(visibility: Int) = super.onWindowVisibilityChanged(VISIBLE)
+
     private val main = Handler(Looper.getMainLooper())
     /** Counts the pages this window has loaded; see [Native.call]. Main thread. */
     /** Which page is loaded: a new page counts on, and the network and WebSQL shims drop an earlier one's answers. */

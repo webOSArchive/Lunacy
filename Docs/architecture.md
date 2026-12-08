@@ -356,6 +356,12 @@ product; being "close enough" is not the goal.
   - *Media with an empty source.* On the TouchPad, `audio.src = ""` left the element empty
     with no event; Chromium fires `error`. `enyo.Sound` does that to every new sound, so
     setting `""` removes the attribute instead.
+  - *Buffered time in one span.* After a seek ahead, the TouchPad's audio reported one
+    buffered range from 0 to the furthest point loaded (`[0, 3149]`); Chromium keeps one per
+    stretch it holds (`[0, 94], [3150, 3359]`). drPodder draws its loaded bar from
+    `buffered.end(0)`, and its progress row came apart, so `buffered` gives the TouchPad's
+    shape: no range, or one from 0 to Chromium's furthest end (`Workbench/probe`
+    bufferprobe, 2026-12-08). Engines below Chromium 43 keep their own.
   - *No service workers.* The TouchPad's WebKit had none. Apps written to run on the web too
     register one when `navigator.serviceWorker` exists, and it can't work on Lunacy's served
     origins, so the compat layer removes it.

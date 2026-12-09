@@ -27,6 +27,18 @@
 	height: 1024px;
 }
 
+/* [Lunacy] A card taller than the TouchPad's 1024 px: the start page fills it, its placeholder
+   in the middle, instead of ending at 1024 px over the pane behind it (Surface Duo, 2026-12-09). */
+@media (min-height: 1025px) {
+	.startpage {
+		height: 100%;
+	}
+	.startpage .startpage-placeholder-tall {
+		height: auto;
+		-webkit-box-flex: 1;
+	}
+}
+
 /* AddressBar */
 
 .actionbar.enyo-toolbar {

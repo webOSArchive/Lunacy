@@ -18,4 +18,5 @@ it said "HP".
 
 Also changed, marked [Lunacy] in source/: a narrow layout of its own (2026-11), and, at codepoet's
 request (2026-12-09), the back gesture (Android's Back in a spun-out card) goes back a page, then
-to the start page, then leaves the card, through the app's own backHandler.
+to the start page, then leaves the card, through the app's own backHandler. Its start page fills a card taller than
+the TouchPad's 1024 px (css/browser.css, 2026-12-09).

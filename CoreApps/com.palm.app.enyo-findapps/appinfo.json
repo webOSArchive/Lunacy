@@ -1,6 +1,6 @@
 {
 	"id": "com.palm.app.enyo-findapps",
-	"version": "6.3.3000",
+	"version": "6.4.0",
 	"vendor": "Palm",
 	"type": "web",
 	"main": "index.html",

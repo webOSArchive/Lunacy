@@ -30,9 +30,9 @@ enyo.kind({
         components: [
         
         {
-            name: "accountOption",
-            caption: $L("Preferences & Accounts"),
-            onclick: "showPreferenceAccount"
+            name: "aboutOption",
+            caption: $L("About"),
+            onclick: "showAbout"
         }, {
             name: "softwareManager",
             caption: $L("Software Manager"),
@@ -41,6 +41,23 @@ enyo.kind({
             name: "helpMenu",
             caption: $L("Help"),
             onclick: "openHelpApp"
+        }]
+    }, {
+        name: "aboutPopup",
+        kind: "Popup",
+        scrim: true,
+        lazy: false,
+        components: [{
+            content: $L("webOS App Catalog, Community Edition"),
+            style: "padding: 12px 12px 0 12px; text-align: center; font-weight: bold;"
+        }, {
+            name: "aboutVersion",
+            content: "",
+            style: "padding: 4px 12px 14px 12px; text-align: center;"
+        }, {
+            kind: "Button",
+            caption: $L("OK"),
+            onclick: "closeAbout"
         }]
     }, {
         name: "pane",
@@ -281,7 +298,13 @@ enyo.kind({
         // Check if current view is Launch View
         var currentView = this.$.pane.view;
         if(currentView.id === "appCatalogWindow_findApps_LaunchView") {
-            this.showView(this.launchParams);
+            // Back from an app page opened by a link (nothing was shown before it) lands here, and
+            // launchParams would open that page again, so go to the catalog's home view instead.
+            var params = this.launchParams;
+            if (params && params.viewToLoad === "APPDETAILS") {
+                params = {modalMode: false, viewToLoad: "default"};
+            }
+            this.showView(params);
         }
     },
     popViewsFromHistory: function(numItems) {
@@ -327,6 +350,13 @@ enyo.kind({
         if (params) {
             prefView.setParams(params);
         }
+    },
+    showAbout: function() {
+        this.$.aboutVersion.setContent($L("Version") + " " + enyo.fetchAppInfo().version);
+        this.$.aboutPopup.openAtCenter();
+    },
+    closeAbout: function() {
+        this.$.aboutPopup.close();
     },
     openSoftwareManager: function() {
         // Open SWM application

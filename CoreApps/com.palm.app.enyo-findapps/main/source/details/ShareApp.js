@@ -29,6 +29,12 @@ enyo.kind({
         }, {
             caption: $L("Text Message"),
             onclick: "shareBySMS"
+        }, {
+            // Only offered on a device that has SimpleChat installed (see shareApp)
+            name: "simpleChatItem",
+            caption: $L("SimpleChat"),
+            onclick: "shareBySimpleChat",
+            showing: false
         }]
     }],
     published: {
@@ -40,6 +46,8 @@ enyo.kind({
     shareApp: function(inEvent) {
         // show popup menu
         var n = this.$.shareButton.hasNode();
+        var downloads = enyo.application.appdownloadManager;
+        this.$.simpleChatItem.setShowing(!!(downloads && downloads.getInstalledApp("com.palm.app.codepoet.simplechat")));
         this.$.sharePopup.openAroundControl(this);
         this.$.sharePopup.addStyles("width:" + n.offsetWidth + "px");
     },
@@ -50,6 +58,10 @@ enyo.kind({
     shareBySMS: function(inSender) {
         this.closePopup(inSender);
         this.$.utilityHandler.handleCommand('text', this.appDetail);
+    },
+    shareBySimpleChat: function(inSender) {
+        this.closePopup(inSender);
+        this.$.utilityHandler.handleCommand('simplechat', this.appDetail);
     },
     // Utility methods
     closePopup: function(inSender) {

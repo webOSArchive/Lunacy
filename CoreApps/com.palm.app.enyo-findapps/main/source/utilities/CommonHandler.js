@@ -23,6 +23,13 @@ enyo.kind({
                     // is different with other enyo applications.
                     findApps.ApplicationManager.getInstance().launchApplication("com.palm.app.messaging", params, "smsLaunchSuccess", "smsLaunchFailure", this);
                     break;
+                case "simplechat":
+                    // SimpleChat opens with its message box filled from "newshare", which it decodes with decodeURI
+                    var params = {
+                        newshare: encodeURI(this._generateSMSMessageText(app, url))
+                    }
+                    findApps.ApplicationManager.getInstance().launchApplication("com.palm.app.codepoet.simplechat", params, "smsLaunchSuccess", "smsLaunchFailure", this);
+                    break;
             }
         }
     },
@@ -39,8 +46,8 @@ enyo.kind({
     //console.log("emailLaunchFailure");
     },
     _generateAppURL: function(appDetail) {
-        if (appDetail && appDetail.publicApplicationId && appDetail.id) {
-            return "http://developer.palm.com/appredirect/?packageid=" + appDetail.publicApplicationId + "&applicationid=" + appDetail.id;
+        if (appDetail && appDetail.publicApplicationId) {
+            return "http://appcatalog.webosarchive.org/showMuseumDetails.php?appid=" + encodeURIComponent(appDetail.publicApplicationId);
         } else {
             return null;
         }

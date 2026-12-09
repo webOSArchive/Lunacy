@@ -31,8 +31,8 @@ after 1.0.
 - ~~**Exhibition:** a button in its settings that opens Android's Screen Saver settings~~ done
   2026-11-08 (luna-deltas B24).
 
-Before shipping 1.0, as for every release: the latest App Catalog bundled (6.3.3000 since
-2026-11-19, codepoet's package for 1.1.0; 6.3.2931 was 1.0's).
+Before shipping 1.0, as for every release: the latest App Catalog bundled (6.4.0 since
+2026-12-09, codepoet's released package for 1.3.0; 6.3.3000 was 1.1.0's, 6.3.2931 1.0's).
 
 ## Where things stand (2026-11-26)
 
@@ -50,7 +50,7 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
   `SHA256SUMS`); a round as [test-plan.md](test-plan.md) says, one build on every device and
   one fresh install among them; then `Meta/fdroid/update-repo.sh` and an upload of the feed's
   `repo/` and `archive/` only (never the folder: it holds the key), checked against the server.
-  Before each release, the newest App Catalog bundled (6.3.3000 since 1.1.0).
+  Before each release, the newest App Catalog bundled (6.4.0 since 1.3.0).
 - **Where fixes are recorded:** [fix-log.md](fix-log.md) (each fix and the layer it landed
   in), `LunaRuntimes/*/CHANGES.md` (each framework patch; Enyo and Mojo patches go into
   webos-sdk-redux too), [luna-deltas.md](luna-deltas.md) (every difference from webOS), and

@@ -38,8 +38,11 @@ import org.webosarchive.lunacy.card.jsString
  * one left in a card's activity in the background never heard a relaunch (Calendar's root,
  * after its card was thrown away in Recents: 2026-12-07, the Surface Duo and the Pixel Tablet).
  *
- * Not in the spike's first step: dashboards, alerts and banners with no shell up (they are
- * logged and held headless), a Mojo cross-app scene over its card (it gets a card of its own),
+ * Dashboards and popup alerts show in the screen in front, a card's or the shell's, with
+ * Screen & Lock's Notifications in Cards ([SpunOutCards.notificationsInCards]); off, in the
+ * shell's, as before. With no screen up they run out of sight until one comes.
+ *
+ * Not in the spike's first step: a Mojo cross-app scene over its card (it gets a card of its own),
  * emulated cards' frame, the startup card. Each is a question for codepoet, under rule 0.
  */
 class SpunOut(private val app: Application, private val system: LunaSystem) : LunaSystem.Front, WindowHost {
@@ -60,6 +63,11 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
     private val placeholders = HashSet<AppWindow>()
     /** Windows shown without the launching placeholder (a card remade, not launched). */
     private val noSplash = java.util.Collections.newSetFromMap(java.util.WeakHashMap<AppWindow, Boolean>())
+
+    init {
+        // Screen & Lock's Notifications in Cards (or Use Android Cards) changed: they move at once.
+        SpunOutCards.onNotificationsChanged = { moveNotes() }
+    }
 
     val luna by lazy { Luna(app, FormFactor.isPhone(app)) }
     private val facts by lazy { WindowFacts(app) { luna.density } }
@@ -134,8 +142,10 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
         home.first.addView(w, FrameLayout.LayoutParams(1, 1))
     }
 
-    /** [ui] has come to the front: the headless pages go with it, so they go on running. */
+    /** [ui] has come to the front: the headless pages go with it, so they go on running; so do the dashboards and alerts, with Notifications in Cards. */
     fun follow(ui: LunaSystem.ForegroundUi) {
+        notesScreen = ui
+        moveNotes()
         if (hidden.isEmpty()) return
         val home = ui.headlessHolder to (ui.activity as Context)
         for (w in hidden) place(w, home)
@@ -143,15 +153,95 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
 
     /** [ui] has gone (the shell): the headless pages it held go elsewhere. */
     fun released(ui: LunaSystem.ForegroundUi) {
+        if (notesScreen === ui) notesScreen = null
+        // Those lent to the shell come back; the shell's own notifications go with it.
+        for ((w, at) in noteAt.entries.toList()) if (at is LifecyclePlatform) { noteAt.remove(w); lent -= w }
         val home = headlessHome(except = ui)
         for (w in hidden.toList()) if (w.parent === ui.headlessHolder) place(w, home)
+        moveNotes()
     }
 
     override fun isHidden(w: AppWindow) = w in hidden
 
-    override fun showDashboard(w: AppWindow) = lend(w, "dashboard") { it.showDashboard(w) }
-    override fun showAlert(w: AppWindow) = lend(w, "alert") { it.showAlert(w) }
+    override fun showDashboard(w: AppWindow) { notes[w] = false; placeNote(w) }
+    override fun showAlert(w: AppWindow) { notes[w] = true; placeNote(w) }
     override fun showInDock(w: AppWindow) = lend(w, "dock window") { it.showInDock(w) }
+
+    // ---- dashboards and popup alerts ----
+
+    /** The dashboards (false) and popup alerts (true) the spun-out cards' apps have open, oldest first. */
+    private val notes = LinkedHashMap<AppWindow, Boolean>()
+    /** Where each is shown: a card's activity, the shell's front (lent to it), or [PARKED]. */
+    private val noteAt = HashMap<AppWindow, Any>()
+    /**
+     * Where they show while Notifications in Cards is on ([SpunOutCards.notificationsInCards]):
+     * the screen last in front, a card's activity or the shell, so a card's bar has them as
+     * webOS's one bar did whichever app was up. Off, they are the shell's, as before.
+     */
+    private var notesScreen: LunaSystem.ForegroundUi? = null
+
+    /** Where [notes] belong now: a card's activity, the shell's front, or [PARKED] (running, out of sight). */
+    private fun notesHome(): Any {
+        val shellFront = system.shell?.front
+        if (!SpunOutCards.notificationsInCards(app)) return shellFront ?: PARKED
+        when (val s = notesScreen) {
+            is CardActivity -> if (!s.isFinishing && s in activities) return s
+            is ShellActivity -> if (s === system.shell) return s.front
+        }
+        return frontCard() ?: shellFront ?: activities.lastOrNull { !it.isFinishing } ?: PARKED
+    }
+
+    /** [w] shown where [notes] belong. */
+    private fun placeNote(w: AppWindow) {
+        val alert = notes[w] ?: return
+        val to = notesHome()
+        val at = noteAt[w]
+        if (at === to) return
+        if (at != null) takeOut(w, at, alert)
+        putIn(w, to, alert)
+    }
+
+    /** Every dashboard and alert moved to where they belong now: another screen came to the front, one went, or the setting changed. */
+    fun moveNotes() { for (w in notes.keys.toList()) placeNote(w) }
+
+    private fun putIn(w: AppWindow, to: Any, alert: Boolean) {
+        noteAt[w] = to
+        when (to) {
+            is CardActivity -> {
+                (w.parent as? ViewGroup)?.removeView(w)
+                rebase(w, to)
+                if (alert) to.notifications.popups.show(w, w.attributes.optInt("height", DEFAULT_ALERT_HEIGHT))
+                else to.notifications.addDashboard(w, bannerIcon(w.attributes.optString("icon"), w.appId))
+                // As the shell's: a dashboard hears its focus with the drop-down's (DashboardMenu.add).
+            }
+            is LifecyclePlatform -> {
+                (w.parent as? ViewGroup)?.removeView(w)
+                system.shell?.let { rebase(w, it) }
+                lent += w
+                if (alert) to.showAlert(w) else to.showDashboard(w)
+            }
+            else -> {
+                Log.i(AppServer.TAG, "spun out: no screen for ${w.appId}'s ${if (alert) "alert" else "dashboard"}; it runs out of sight")
+                place(w, headlessHome())
+            }
+        }
+    }
+
+    private fun takeOut(w: AppWindow, at: Any, alert: Boolean) {
+        noteAt.remove(w)
+        when (at) {
+            is CardActivity -> if (alert) at.notifications.popups.remove(w) else at.notifications.removeDashboard(w)
+            is LifecyclePlatform -> { lent -= w; at.takeBack(w) }
+            else -> (w.parent as? ViewGroup)?.removeView(w)
+        }
+    }
+
+    /** A dashboard or alert that has closed or is closing: out of wherever it was shown. */
+    private fun forgetNote(w: AppWindow): Boolean {
+        val alert = notes.remove(w) ?: return false
+        noteAt[w]?.let { takeOut(w, it, alert) }
+        return true
+    }
 
     /** A dashboard, an alert or a dock window goes to the shell, if it is up; headless otherwise. */
     private fun lend(w: AppWindow, what: String, show: (LunaSystem.Front) -> Unit) {
@@ -162,6 +252,7 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
     }
 
     override fun windowClosed(w: AppWindow) {
+        if (forgetNote(w)) return
         if (lent.remove(w)) { system.shell?.front?.windowClosed(w); return }
         hidden -= w
         placeholders -= w
@@ -171,6 +262,7 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
     }
 
     override fun detach(w: AppWindow) {
+        if (forgetNote(w)) return
         if (w in lent) { system.shell?.front?.detach(w); return }
         (w.parent as? ViewGroup)?.removeView(w)
     }
@@ -249,6 +341,9 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
      * headless pages move to the screen in front or another card's activity, or wait unattached for the next.
      */
     fun gone(a: CardActivity) {
+        // Its dashboards and alerts out first, while its views are there to take them from.
+        for ((w, at) in noteAt.entries.toList()) if (at === a) takeOut(w, a, notes[w] == true)
+        if (notesScreen === a) notesScreen = null
         activities.remove(a)
         waiting.entries.removeAll { it.value === a }
         val orphans = (0 until a.holder.childCount).map { a.holder.getChildAt(it) as AppWindow }
@@ -266,6 +361,7 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
                 system.lifecycle.windowClosed(w)
             }
         }
+        moveNotes()
         system.spunOutEmpty()
     }
 
@@ -358,7 +454,7 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
     override fun addBanner(window: AppWindow, message: String, params: String, icon: String, soundClass: String, soundFile: String, duration: Int): Int {
         frontCard()?.let { a ->
             val id = bannerIds.getAndIncrement()
-            a.banners.addBanner(Banner(id, window, window.appId, message, bannerIcon(icon, window.appId), params, soundClass, soundFile, duration))
+            a.notifications.addBanner(Banner(id, window, window.appId, message, bannerIcon(icon, window.appId), params, soundClass, soundFile, duration))
             return id
         }
         system.shell?.let { return it.addBanner(window, message, params, icon, soundClass, soundFile, duration) }
@@ -366,25 +462,25 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
         return 0
     }
     override fun removeBanner(window: AppWindow, id: Int) {
-        cardOf.values.toSet().forEach { it.banners.removeBanner(window, id) }
+        cardOf.values.toSet().forEach { it.notifications.removeBanner(window, id) }
         system.shell?.removeBanner(window, id)
     }
     override fun clearBanners(window: AppWindow) {
-        cardOf.values.toSet().forEach { it.banners.clearBanners(window) }
+        cardOf.values.toSet().forEach { it.notifications.clearBanners(window) }
         system.shell?.clearBanners(window)
     }
     override fun copiedToClipboard(window: AppWindow) {
         val a = frontCard() ?: return run { system.shell?.copiedToClipboard(window) }
-        a.copied?.let { (w, id) -> a.banners.removeBanner(w, id) }
+        a.copied?.let { (w, id) -> a.notifications.removeBanner(w, id) }
         val id = bannerIds.getAndIncrement()
-        a.banners.addBanner(Banner(id, window, window.appId, "Selection Copied", bannerIcon(null, window.appId), "{ }"))
+        a.notifications.addBanner(Banner(id, window, window.appId, "Selection Copied", bannerIcon(null, window.appId), "{ }"))
         a.copied = window to id
     }
 
     /** A banner from the system itself, in the card in front; false when no card is in front. */
     fun systemBanner(appId: String, message: String, params: String): Boolean {
         val a = frontCard() ?: return false
-        a.banners.addBanner(Banner(bannerIds.getAndIncrement(), null, appId, message, bannerIcon(null, appId), params))
+        a.notifications.addBanner(Banner(bannerIds.getAndIncrement(), null, appId, message, bannerIcon(null, appId), params))
         return true
     }
 
@@ -423,6 +519,10 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
     companion object {
         /** How long a task started for an app waits for the app's card before it goes. */
         const val WAIT_FOR_CARD_MS = 10_000L
+        /** A popup alert's height when its window gives none, in TouchPad px (NotificationHost's). */
+        const val DEFAULT_ALERT_HEIGHT = 200
+        /** Where a dashboard or alert is with no screen to show it: running in a headless holder. */
+        private val PARKED = Any()
     }
 }
 
@@ -447,16 +547,28 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
      * webOS's status bar over the card, as over a maximized card in the shell: the app's title,
      * whose ▾ opens its app menu, and the clock, battery and radios. Android's own bars are
      * hidden as the shell hides them ([goImmersive]); a swipe from the top edge shows them for
-     * a moment over it. No notifications in it: those are the shell's.
+     * a moment over it. Banners show in it, and, with Notifications in Cards on, the
+     * dashboards and popup alerts ([SpunOut]'s).
      */
     lateinit var bar: StatusBar
         private set
 
-    /** Banners in [bar], the card's own queue (SpunOut.addBanner); dashboards and alerts stay the shell's. */
-    val banners: Notifications by lazy {
-        Notifications(system.spunOut.luna, bar, NoDashboards, NoAlerts, onBannerTap = { b ->
+    /** The dashboards' drop-down under [bar], as the shell's (DashboardMenu), and the tap catcher round it. */
+    private lateinit var dropDown: DashboardMenu
+    private lateinit var dropScrim: android.view.View
+    /** Popup alerts under [bar], as the shell's (PopupLayer). */
+    private lateinit var popups: PopupLayer
+
+    /**
+     * Banners in [bar], the card's own queue (SpunOut.addBanner), and the dashboards and alerts
+     * SpunOut gives this card while it is in front.
+     */
+    val notifications: Notifications by lazy {
+        Notifications(system.spunOut.luna, bar, dropDown, popups, onBannerTap = { b ->
+            closeDropDown()
             system.launch(b.appId, try { org.json.JSONObject(b.params) } catch (e: Exception) { null })
-        }, onBannerShown = { b -> system.sounds.play(b.appId, b.soundClass, b.soundFile, b.soundDuration) })
+        }, onNoDashboards = { closeDropDown() },
+            onBannerShown = { b -> system.sounds.play(b.appId, b.soundClass, b.soundFile, b.soundDuration) })
     }
     /** The last "Selection Copied" banner, which the next one replaces. */
     var copied: Pair<AppWindow, Int>? = null
@@ -495,8 +607,22 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
             .apply { topMargin = luna.px(StatusBar.HEIGHT) })
         bar = StatusBar(this, luna)
         bar.onTitleTap = { openAppMenu() }
-        bar.onNotificationTap = { banners.tapBanner() }
+        // The shell's order under the bar (ShellChrome): alerts, the tap catcher, the drop-down.
+        popups = PopupLayer(this, luna)
+        root.addView(popups, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+            .apply { topMargin = luna.px(StatusBar.HEIGHT) })
+        dropScrim = android.view.View(this).apply { visibility = android.view.View.GONE; setOnClickListener { closeDropDown() } }
+        root.addView(dropScrim, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        // A row swiped away closes its dashboard, as in the shell.
+        dropDown = DashboardMenu(this, luna) { w -> notifications.removeDashboard(w); system.lifecycle.windowClosed(w) }
+        root.addView(dropDown, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = luna.px(StatusBar.HEIGHT); gravity = android.view.Gravity.TOP or android.view.Gravity.START
+        })
+        bar.onNotificationTap = { if (!notifications.tapBanner()) toggleDropDown() }
         systemMenu = CardSystemMenu(this, luna, bar, system, ::askPermissions).also { it.build(root) }
+        // Opening one of the bar's menus closes the other (StatusBar::slotMenuGroupActivated).
+        val systemTap = bar.onSystemTap
+        bar.onSystemTap = { closeDropDown(); systemTap() }
         root.addView(bar, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, luna.px(StatusBar.HEIGHT)))
         setContentView(root)
         goImmersive()
@@ -518,6 +644,30 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
         bar.visibility = if (w.fullScreen) android.view.View.GONE else android.view.View.VISIBLE
         val lp = content.layoutParams as FrameLayout.LayoutParams
         if (lp.topMargin != top) { lp.topMargin = top; content.layoutParams = lp }
+    }
+
+    /** The bar's notifications tapped with no banner on show: the dashboards' drop-down opens or closes. */
+    private fun toggleDropDown() = if (dropDown.isOpen) closeDropDown() else openDropDown()
+
+    /** As the shell's (ShellChrome.openMenu): its right edge 15 px past the notification group's; not over an alert. */
+    private fun openDropDown() {
+        if (!notifications.hasDashboards || notifications.popups.showing) return
+        if (systemMenu.isOpen) systemMenu.close()
+        val luna = system.spunOut.luna
+        dropDown.measure(0, 0)
+        (dropDown.layoutParams as FrameLayout.LayoutParams).leftMargin =
+            (bar.notificationRight + luna.px(15f) - dropDown.measuredWidth).toInt().coerceAtLeast(0)
+        dropDown.requestLayout()
+        dropScrim.visibility = android.view.View.VISIBLE
+        bar.menuOpen = true
+        dropDown.open()
+    }
+
+    fun closeDropDown() {
+        if (!::dropDown.isInitialized) return
+        dropScrim.visibility = android.view.View.GONE
+        bar.menuOpen = false
+        dropDown.close()
     }
 
     /**
@@ -634,6 +784,7 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (systemMenu.isOpen) { systemMenu.close(); return }
+        if (dropDown.isOpen) { closeDropDown(); return }
         val w = card ?: return goBehind()
         w.sendBack { used -> if (!used && !isFinishing) goBehind() }
     }
@@ -721,20 +872,3 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
     }
 }
 
-/** A spun-out card has no dashboards of its own: they are the shell's. */
-private object NoDashboards : DashboardHost {
-    override val isOpen get() = false
-    override fun add(w: AppWindow) {}
-    override fun remove(w: AppWindow) {}
-    override fun open() {}
-    override fun close() {}
-}
-
-/** Nor popup alerts. */
-private object NoAlerts : AlertHost {
-    override val showing get() = false
-    override val windows: List<AppWindow> get() = emptyList()
-    override fun show(w: AppWindow, height: Int) {}
-    override fun remove(w: AppWindow) {}
-    override fun newest(): AppWindow? = null
-}

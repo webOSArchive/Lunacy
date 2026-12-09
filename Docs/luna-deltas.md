@@ -678,8 +678,13 @@ Windows already open keep where they are; only what opens next follows the setti
   forward, and Exhibition starts there (codepoet, 2026-12-07).
 - **Banners** show in the status bar of the spun-out card in front, any app's, as webOS's one
   status bar showed them whichever app was up (an app's own banners were webOS's toasts); with
-  no card in front they go to the shell's bar. Dashboards and popup alerts stay the shell's
-  (codepoet, 2026-12-07).
+  no card in front they go to the shell's bar (codepoet, 2026-12-07).
+- **Dashboards and popup alerts** show in the spun-out card in front too, with Screen &
+  Lock's Notifications in Cards, on by default under Use Android Cards (codepoet,
+  2026-12-09): each card's bar has the shell's notification group, drop-down and alert
+  layer, and they move to whichever screen comes to the front, a card or the shell, as
+  webOS's one status bar had them whichever app was up. Android apps' notifications come
+  with them. Turned off, they are the shell's, as before; a card shows banners either way.
 - **A card in the background goes on running**, as a webOS card did. Chromium stops a page
   it thinks hidden a few minutes on unless it plays sound, and a spun-out card's activity
   behind another puts its window off the screen: drPodder, paused with screen-saver Exhibition
@@ -687,8 +692,9 @@ Windows already open keep where they are; only what opens next follows the setti
   2026-12-08). Every webOS window (`AppWindow`) tells Chromium its window is showing, so no
   page is stopped for being out of sight: not a spun-out card, a headless page, nor the
   shell's cards while Lunacy is behind an Android app. Apps still hear `stageDeactivate`.
-- **Not yet decided:** dashboards and alerts with no shell up; whether the card view
-  shows spun-out cards.
+- **Not yet decided:** whether the card view shows spun-out cards. (Dashboards and alerts
+  with no shell up show in the card in front; with no screen up at all they run out of sight
+  until one comes.)
 
 ### C1. `com.palm.applicationManager`
 

@@ -59,6 +59,14 @@ class LifecyclePlatform(
 
     override fun showInDock(w: AppWindow) = shell.exhibitions.addDockWindow(w)
 
+    /** A dashboard or popup alert the spun-out cards lent, taken back to show in a card (SpunOut); the window goes on. */
+    fun takeBack(w: AppWindow) {
+        val notifications = shell.notificationHost.notifications
+        notifications.removeDashboard(w)
+        notifications.popups.remove(w)
+        (w.parent as? android.view.ViewGroup)?.removeView(w)
+    }
+
     override fun windowClosed(w: AppWindow) {
         shell.exhibitions.windowClosed(w)
         cardHost.windowClosed(w)

@@ -22,7 +22,8 @@ import java.io.File
  * - `system/getEnvironment` reports what Lunacy actually runs on, for Lunacy's Device Info.
  * - `system/setHostWallpaper` is the opt-in to Android's wallpaper following webOS's.
  * - `system/setNotificationIcons` chooses colour or grey app icons in the notifications.
- * - `system/setSpunOutCards` turns Screen & Lock's Use Android Cards on or off ([SpunOutCards]).
+ * - `system/setSpunOutCards` turns Screen & Lock's Use Android Cards on or off ([SpunOutCards]),
+ *   and `system/setCardNotifications` its Notifications in Cards.
  * - `system/saveLog` writes a log a tester can send into Android's Download folder, and
  *   `system/shareLog` hands it to Android's share sheet: Device Info's Save a Log ([LogExport]).
  * - `android/notifications`, `android/openNotification` and `android/dismissNotifications`
@@ -60,6 +61,7 @@ class LunacyService(
         bus.own("system/setHostWallpaper", "set Android's wallpaper") { c -> setHostWallpaper(c.params, c::reply) }
         bus.own("system/setNotificationIcons", "set the notification icons") { c -> c.reply(setNotificationIcons(c.params)) }
         bus.own("system/setSpunOutCards", "set spun-out cards") { c -> c.reply(setSpunOutCards(c.params)) }
+        bus.own("system/setCardNotifications", "set notifications in cards") { c -> c.reply(setCardNotifications(c.params)) }
         // Device Info's Save a Log: a file a tester can send, and Android's share sheet for it.
         bus.own("system/saveLog", "save a log") { c -> worker.execute { val r = logs.save(environment(), permissionsStatus()); main.post { c.reply(r) } } }
         bus.own("system/shareLog", "share a log") { c -> c.reply(logs.share(c.params.optString("path"))) }
@@ -398,6 +400,7 @@ class LunacyService(
         j.put("hostWallpaper", HostWallpaper.isOn(context))
         j.put("colourNotificationIcons", NotificationIcons.colour(context))
         j.put("spunOutCards", org.webosarchive.lunacy.shell.SpunOutCards.isOn(context))
+        j.put("cardNotifications", org.webosarchive.lunacy.shell.SpunOutCards.notificationsSetting(context))
         // Android's navigation: "gesture" takes the side edges for its back gesture (Screen &
         // Lock greys out Lunacy's edge swipe then), "buttons" leaves them to Lunacy. Android 10
         // brought gesture navigation; before it there were only buttons.
@@ -555,6 +558,17 @@ class LunacyService(
         if (!p.has("on")) return Bus.error("on is true or false")
         org.webosarchive.lunacy.shell.SpunOutCards.setOn(context, p.optBoolean("on"))
         return Bus.ok(mapOf("on" to org.webosarchive.lunacy.shell.SpunOutCards.isOn(context)))
+    }
+
+    /**
+     * Whether dashboards and popup alerts show in the spun-out card in front
+     * ([SpunOutCards.notificationsInCards]): `on` true or false. Lunacy's own apps only (Screen
+     * & Lock). Those showing move at once.
+     */
+    private fun setCardNotifications(p: JSONObject): String {
+        if (!p.has("on")) return Bus.error("on is true or false")
+        org.webosarchive.lunacy.shell.SpunOutCards.setNotificationsSetting(context, p.optBoolean("on"))
+        return Bus.ok(mapOf("on" to org.webosarchive.lunacy.shell.SpunOutCards.notificationsSetting(context)))
     }
 
     /**

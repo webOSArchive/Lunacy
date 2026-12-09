@@ -87,9 +87,15 @@ enyo.kind({
 	        		{kind: "Item", tapHighlight: false, layoutKind: "HFlexLayout", components: [
 	        			{flex:1, content: $L("Use Android Cards")},
 	        			{kind: "ToggleButton", name:"spunOutCards", state:false, onChange:"toggleSpunOutCards"}
+	        		]},
+	        		// [Lunacy] Dashboards and popup alerts in the card in front, on by default with Use Android Cards (codepoet, 2026-12-09).
+	        		{kind: "Item", name:"cardNotificationsItem", showing:false, tapHighlight: false, layoutKind: "HFlexLayout", components: [
+	        			{flex:1, content: $L("Notifications in Cards")},
+	        			{kind: "ToggleButton", name:"cardNotifications", state:true, onChange:"toggleCardNotifications"}
 	        		]}
 	        	]},
 	        	{name:"spunOutText", showing:false, content: $L("Each app opens as its own card in Android's recent apps instead of in the card view. The swipe up from the bottom of the screen is left to Android; the edge swipe for home still works. Android's Back goes back within an app, and leaves it from its first screen."), className:"accounts-gestures-text"},
+	        	{name:"cardNotificationsText", showing:false, content: $L("With Notifications in Cards on, an app's card shows the dashboards and alerts in its status bar, as the card view's does. Banners show there either way."), className:"accounts-gestures-text"},
 	        	{kind: "RowGroup", name:"gesturesGroup", showing:false, caption:$L("Advanced Gestures"), components: [
 	        	                                        					{kind: "Item", tapHighlight: false, layoutKind: "HFlexLayout", components: [
 	        	                                        						// [Lunacy] Palm's "Enable Gestures", the same setting, now a swipe in from a side edge as Home (Docs/luna-deltas.md B15).
@@ -166,6 +172,7 @@ enyo.kind({
 						{name:"setHostWallpaper", method:"system/setHostWallpaper", onResponse:"handleSetHostWallpaper"},
 						{name:"setNotificationIcons", method:"system/setNotificationIcons", onResponse:"handleSetNotificationIcons"},
 						{name:"setSpunOutCards", method:"system/setSpunOutCards", onResponse:"handleSetSpunOutCards"},
+						{name:"setCardNotifications", method:"system/setCardNotifications", onResponse:"handleSetCardNotifications"},
 						{name:"openAndroidSettings", method:"android/openSettings", onResponse:"handleOpenAndroidSettings"}
 					]},
 					// [Lunacy] Back from Android's Notification access screen: the switch shows what was chosen there.
@@ -255,6 +262,10 @@ enyo.kind({
 		this.$.edgeSwipeText.setShowing(has("navigationMode"));
 		this.$.spunOutGroup.setShowing(has("spunOutCards"));
 		this.$.spunOutText.setShowing(has("spunOutCards"));
+		// [Lunacy] Notifications in Cards is a part of Use Android Cards: shown while that is on.
+		var cardsOn = !!inResponse && inResponse.spunOutCards === true && has("cardNotifications");
+		this.$.cardNotificationsItem.setShowing(cardsOn);
+		this.$.cardNotificationsText.setShowing(cardsOn);
 		// [Lunacy] With Use Android Cards on the swipe up is Android's, so Lunacy's isn't described.
 		this.$.swipeUpText.setShowing(has("navigationMode") && !(inResponse && inResponse.spunOutCards === true));
 		this.$.layoutGroup.setShowing(has("layout"));
@@ -267,6 +278,9 @@ enyo.kind({
 		}
 		if (inResponse && inResponse.spunOutCards !== undefined) {
 			this.$.spunOutCards.setState(inResponse.spunOutCards);
+		}
+		if (inResponse && inResponse.cardNotifications !== undefined) {
+			this.$.cardNotifications.setState(inResponse.cardNotifications);
 		}
 		if (inResponse && inResponse.colourNotificationIcons !== undefined) {
 			this.$.colourNotificationIcons.setState(inResponse.colourNotificationIcons);
@@ -315,6 +329,16 @@ enyo.kind({
 	handleSetSpunOutCards: function(inSender, inResponse) {
 		if (!inResponse || !inResponse.returnValue) {
 			this.showDialog((inResponse && inResponse.errorText) || $L("Unable to turn Android cards on or off"));
+		}
+		this.$.getEnvironment.call({});
+	},
+	// [Lunacy] Dashboards and alerts in the card in front.
+	toggleCardNotifications: function(inSender, inEvent) {
+		this.$.setCardNotifications.call({on: inSender.getState()});
+	},
+	handleSetCardNotifications: function(inSender, inResponse) {
+		if (!inResponse || !inResponse.returnValue) {
+			this.showDialog((inResponse && inResponse.errorText) || $L("Unable to turn notifications in cards on or off"));
 		}
 		this.$.getEnvironment.call({});
 	},

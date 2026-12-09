@@ -21,5 +21,29 @@ object SpunOutCards {
 
     fun setOn(context: Context, on: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY, on).apply()
+        changed()
+    }
+
+    /** [notificationsInCards] may have changed: the dashboards and alerts showing move (SpunOut). */
+    var onNotificationsChanged: (() -> Unit)? = null
+    private fun changed() { onNotificationsChanged?.let { android.os.Handler(android.os.Looper.getMainLooper()).post(it) } }
+
+    private const val NOTIFICATIONS_KEY = "notifications"
+
+    /**
+     * Screen & Lock's "Notifications in Cards", under Use Android Cards and on by default with
+     * it: dashboards and popup alerts show in the status bar of the spun-out card in front, as
+     * webOS's one status bar had them whichever app was up, instead of only in the shell's
+     * (codepoet, 2026-12-09). Banners show there either way. [notificationsSetting] is the
+     * switch itself, kept while Use Android Cards is off.
+     */
+    fun notificationsInCards(context: Context): Boolean = isOn(context) && notificationsSetting(context)
+
+    fun notificationsSetting(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(NOTIFICATIONS_KEY, true)
+
+    fun setNotificationsSetting(context: Context, on: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(NOTIFICATIONS_KEY, on).apply()
+        changed()
     }
 }

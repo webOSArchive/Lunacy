@@ -27,7 +27,7 @@ esac
 out=../LunaRuntimes/$fw/patches/$name.patch
 base=$(mktemp -d)
 trap 'rm -rf "$base"' EXIT
-cp -r "$stock/." "$base/"
+cp -rL "$stock/." "$base/"   # -L: Mojo's stylesheets link into mojocommon, outside the tree
 chmod -R u+w "$base"
 for p in ../LunaRuntimes/$fw/patches/*.patch; do
     [ -e "$p" ] || continue

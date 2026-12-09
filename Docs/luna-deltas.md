@@ -647,6 +647,14 @@ error from `Bus`; these are the ones apps and frameworks call.
 
 - **The gesture.** Over a maximized card, a touch that starts in the dead zone's left or right band and moves inward 15 px, more across than up or down (LunaCE's BezelGestureRecognizer side edges), does what Back does (`ShellActivity.homePressed`): closes what Lunacy has open on top, else cards the app. At once, not following the finger. In the card view and the launcher the side edges keep their swipes. The bottom swipe is unchanged.
 - **The setting.** Palm's Advanced Gestures toggle in Screen & Lock, relabelled "Edge swipe for home" with a line saying what it does (marked `[Lunacy]`, recorded in its NOTICE). It keeps its key, `sysUiEnableNextPrevGestures`, on by default as on the reference TouchPad. With Android's gesture navigation on (`navigation_mode` 2, Android 10 and later) Android has the side edges for its back gesture, and the line says the setting takes effect with three-button navigation (`system/getEnvironment` reports `navigationMode`); the toggle stays free, so it can be set ahead (greyed out until codepoet freed it, 2026-12-07).
+- **Android's back gesture as the app's** (codepoet, 2026-12-09). With gesture navigation on and
+  Edge swipe for home off, Android's Back over a maximized card with nothing open on top goes
+  to the app first as webOS's back gesture, as a webOS phone's card had it; an app that doesn't
+  use it (most TouchPad apps never listened for it) is carded as before
+  (`ShellChrome.backPressed`). Web goes back a page, then to its start page, then is carded.
+  With three-button navigation, or Edge swipe for home on, Back stays the TouchPad's Home, so
+  the edges carry nothing more (codepoet: don't overload the edge gestures). Screen & Lock's
+  line under the setting says so with gesture navigation on.
 ### B26. Spun-out cards (Use Android Cards)
 
 **An opt-in mode, codepoet's decision, 2026-12-06; in Lunacy since 1.2.5.**

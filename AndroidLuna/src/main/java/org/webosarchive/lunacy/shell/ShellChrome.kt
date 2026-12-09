@@ -762,7 +762,25 @@ class ShellChrome(
      * (dashboard, alert, menu, launcher, search), else minimize a maximized card, else
      * toggle the launcher.
      */
-    fun homePressed() {
+    fun homePressed() = homePressed(back = false)
+
+    /**
+     * Android's Back, its button or its gesture: the TouchPad's Home ([homePressed]), except
+     * that with Android's gesture navigation on and Lunacy's Edge swipe for home off, a
+     * maximized card with nothing over it gets it first as webOS's back gesture, as a webOS
+     * phone's card did; one its app doesn't use goes to the card view as before (codepoet,
+     * 2026-12-09). Most TouchPad apps never listened for the gesture, so for them nothing
+     * changes. With three-button navigation, or Edge swipe for home on, Back stays Home: the
+     * edges carry nothing more (luna-deltas.md B15).
+     */
+    fun backPressed() = homePressed(back = backGesture())
+
+    private fun backGesture(): Boolean =
+        android.os.Build.VERSION.SDK_INT >= 29 &&
+            android.provider.Settings.Secure.getInt(activity.contentResolver, "navigation_mode", 0) == 2 &&
+            host.systemService.get("sysUiEnableNextPrevGestures") == false
+
+    private fun homePressed(back: Boolean) {
         if (exhibitions.menuOpen) { exhibitions.closeExhibitionMenu(); return }
         if (exhibitions.exhibitionOn) { exhibitions.setExhibition(false); return }
         if (notifications.menu.isOpen || systemMenu.isOpen) { closeMenu(); return }
@@ -773,7 +791,11 @@ class ShellChrome(
         if (launcher.editing || quickLaunch.editing) { exitEditMode(); return }
         if (launcherOpen) { closeLauncher(); return }
         val max = cards.maximized
-        if (max != null) { cards.showCardView(); return }
+        if (max != null) {
+            if (back) max.input.sendBack { used -> if (!used && cards.maximized === max) cards.showCardView() }
+            else cards.showCardView()
+            return
+        }
         toggleLauncher()
     }
 

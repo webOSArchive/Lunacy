@@ -289,11 +289,12 @@ enyo.kind({
 			this.$.androidNotifications.setState(inResponse.androidNotifications);
 		}
 		// [Lunacy] Android's gesture navigation has the side edges for its back gesture. The toggle
-		// stays free (codepoet, 2026-12-07): it is kept for three-button navigation.
+		// stays free (codepoet, 2026-12-07): it is kept for three-button navigation. Off, Android's
+		// back gesture is first the app's back gesture (ShellChrome.backPressed, codepoet 2026-12-09).
 		if (inResponse && inResponse.navigationMode !== undefined) {
 			var gesture = inResponse.navigationMode == "gesture";
 			this.$.edgeSwipeText.setContent(gesture ?
-				$L("Android's gesture navigation is on and has the left and right edges for its back gesture, so this takes effect with three-button navigation.") :
+				$L("Android's gesture navigation is on and has the left and right edges for its back gesture, so this takes effect with three-button navigation. While it is off, Android's back gesture goes back a step in an app that has one, such as Web, before it goes home.") :
 				$L("Swipe in from the left or right edge of the screen to card an app or close what's open."));
 		}
 		var y = inResponse && inResponse.layout;

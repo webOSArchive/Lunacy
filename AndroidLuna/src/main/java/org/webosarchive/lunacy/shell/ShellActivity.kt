@@ -763,10 +763,11 @@ class ShellActivity : Activity(), WindowHost, LunaSystem.ForegroundUi {
      * Android's back button is the TouchPad's home button (webOS tablets had no back button).
      * Same order as LunaCE's SystemUiController, Key_CoreNavi_Home: close what's open on top
      * (dashboard, alert, menu, launcher, search), else minimize a maximized card, else
-     * toggle the launcher.
+     * toggle the launcher. With gesture navigation and Edge swipe for home off, a maximized
+     * card's app may use it as the back gesture first ([ShellChrome.backPressed]).
      */
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() = chrome.homePressed()
+    override fun onBackPressed() = chrome.backPressed()
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)

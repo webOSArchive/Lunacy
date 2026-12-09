@@ -15,3 +15,7 @@ Changed from the packaged app, with codepoet's go-ahead (2026-11-26): webOS CE 3
 de-branding (the CE project's build/full-ce/hp_wording.py, tag 3.2.0-CE-Release), applied here
 by the same rules on 2026-11-26: the vendor in its appinfo.json files is "webOS Archive" where
 it said "HP".
+
+Also changed, marked [Lunacy] in source/: a narrow layout of its own (2026-11), and, at codepoet's
+request (2026-12-09), the back gesture (Android's Back in a spun-out card) goes back a page, then
+to the start page, then leaves the card, through the app's own backHandler.

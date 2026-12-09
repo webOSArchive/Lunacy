@@ -1,0 +1,21 @@
+[INFO] sample of 4 from 9 other PDK apps: com.emu7800.touchpad com.apkenv.robocop org.webosarchive.sdlquakehd com.apkenv.cuttherope 
+[PASS] org.scummvm.scummvm: started (.lunacy.start through libbusybox.so and libqemu-arm.so), still running after 16 s
+[PASS] com.ea.app.worms.pre.na.efigs: started (.lunacy.start.sh through libbusybox.so and libqemu-arm.so), still running after 16 s
+[PASS] com.cmdrkeen.game: started (clonekeen through libqemu-arm.so), still running after 16 s
+[PASS] com.subatomicstudios.fieldrunners: started (fieldrunners through libqemu-arm.so), still running after 16 s
+[PASS] com.bigfishgames.app.atlantisskypatrolhd: started (atlantisskypatrolhd through libqemu-arm.so), still running after 16 s
+[PASS] com.hyperdevbox.exzeus: started (exzeus through libqemu-arm.so), still running after 16 s
+[PASS] com.explusalpha.snes9x: started (s9x through libqemu-arm.so), still running after 16 s
+[PASS] com.apkenv.wheresmywater: started (apkenv through libqemu-arm.so), still running after 16 s
+[PASS] com.apkenv.fruitninja: started (apkenv through libqemu-arm.so), still running after 16 s
+[PASS] com.glu.app.ghero5: started (ghero5.exe through libqemu-arm.so), still running after 16 s
+[PASS] com.gameloft.app.hawx: started (hawx through libqemu-arm.so), still running after 16 s
+[PASS] com.gameloft.app.asphalt6: started (Asphalt6 through libqemu-arm.so), still running after 16 s
+[PASS] com.quickoffice.webos: started (qoservice through libqemu-arm.so), still running after 16 s
+[PASS] com.emu7800.touchpad: started (emu7800.arm through libqemu-arm.so), still running after 16 s
+[PASS] com.apkenv.robocop: started (apkenv through libqemu-arm.so), still running after 16 s
+[FAIL] org.webosarchive.sdlquakehd: started, then within 16 s: pdk [org.webosarchive.sdlquakehd]: exited 1
+[PASS] com.apkenv.cuttherope: started (apkenv through libqemu-arm.so), still running after 16 s
+===== 16 started, 1 failed, 0 not installed; judge the screenshots in Workbench/results/pdk-887-pixel-tablet against pdk-scenarios.txt =====
+[retry, 16 s x3] [PASS] org.webosarchive.sdlquakehd: started, still running after 16 s, three runs in a row (its first failure in any round; Quake's own exit 1, no PDK runtime change since 844)
+[retry, 30 s] [FAIL] com.apkenv.robocop: started, then within 30 s: exited 1 (as in 648 and 844: known, not this build's)

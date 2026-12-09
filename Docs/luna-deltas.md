@@ -984,3 +984,16 @@ TouchPad app does. The fields also hold autocorrect, spell checking and word com
 whatever the app asks; that changes nothing a person sees. Measured on the Pixel Tablet:
 the keyboard stays up through Show and Hide, and Gboard neither suggests nor learns while the
 password is shown.
+
+### B27. Calendar's Pop-up Alerts switch
+
+**An addition, codepoet's decision, 2026-12-09: Lunacy builds it, and webOS CE takes it.**
+A TouchPad's Calendar opens a pop-up alert over whatever is on the screen for every reminder,
+with no way to keep it in the notification area: codepoet's "zen of Palm" call. Calendar's
+Preferences has a Pop-up Alerts switch under Event Reminders, on by default, which is the
+TouchPad's behaviour. Off, no reminder opens a pop-up; each goes straight to Calendar's
+dashboard, the one a TouchPad shows for reminders waiting behind the pop-up, and tapping or
+swiping it there works as it does on a TouchPad. The switch covers every calendar. It is an
+app setting saved with Calendar's other preferences (`reminderPopups` in its prefs record;
+a record without it keeps pop-ups). The edits are marked `[Lunacy]` in
+`app/shared/ReminderManager.js` and `app/prefs/PreferencesView.js`, recorded in Calendar's NOTICE.

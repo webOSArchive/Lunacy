@@ -16,13 +16,19 @@ tree stays at 3.2.0, so look for app/import/). app/import/webcal/ is from webos-
 licensed under the GNU GPL version 3 (app/import/webcal/LICENSE.txt), approved by codepoet for
 Calendar. Its four .js files stay identical to that repository.
 
-The app's files are here as the package carries them, with two exceptions codepoet approved
+The app's files are here as the package carries them, with the exceptions codepoet approved
 (rule 5 in CLAUDE.md, 2026-11-02). The Android Calendars reminders switch in Preferences, marked
 [Lunacy] in app/prefs/PreferencesView.js, shows only with Lunacy's Android account. The Pre3's
 layout on a phone's card is app/phone/ (with its own NOTICE for the art) and the hooks marked
 [Lunacy] in app/AppView.js, app/AppMenu.js, app/depends.js, app/day/, app/week/, app/month/,
 app/edit/EditView.js, app/header/CalendarList.js and app/shared/DateHeader.js. It doesn't change
-the TouchPad or a tablet. Both have to be carried over when CE's tree is taken again. Any other
+the TouchPad or a tablet. Reminders (codepoet, 2026-12-09, for CE to take): a Pop-up Alerts
+switch in Preferences sends reminders to the dashboard alone; a reminder pop-up closed for one
+of another size stops watching the reminders, where it threw at each one after; and tapping
+the reminders dashboard's icon opens the event, or Calendar when there are several, where both
+threw. They are marked [Lunacy] in app/prefs/PreferencesView.js, app/shared/ReminderManager.js
+and app/reminders/ReminderDialog.js. All of these have to be carried over when CE's tree is
+taken again. Any other
 change Lunacy needs in the app is made in the webOS CE project and comes here with its next
 release.
 

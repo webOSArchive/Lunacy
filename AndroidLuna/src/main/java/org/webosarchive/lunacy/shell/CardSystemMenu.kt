@@ -7,7 +7,6 @@ import android.os.Looper
 import android.util.Log
 import android.view.Gravity
 import android.view.View
-import android.view.WindowManager
 import android.widget.FrameLayout
 import org.webosarchive.lunacy.card.AppServer
 import org.webosarchive.lunacy.card.LunacyService
@@ -80,17 +79,9 @@ class CardSystemMenu(
         handler.postDelayed(r, delayMs)
     }
 
-    private val releaseBrightness = Runnable {
-        activity.window.attributes = activity.window.attributes.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE }
-    }
-
-    private fun setBrightness(percent: Int, done: Boolean) {
-        val displayService = system.displayService
-        displayService.setBrightnessPercent(percent)
-        handler.removeCallbacks(releaseBrightness)
-        activity.window.attributes = activity.window.attributes.apply { screenBrightness = displayService.overrideFromPercent(percent) }
-        if (done) handler.postDelayed(releaseBrightness, ShellChrome.BRIGHTNESS_HOLD_MS)
-    }
+    /** As the shell's: the screen at once, Android's setting after (MenuBrightness). */
+    private val brightness by lazy { MenuBrightness(activity) { system.displayService } }
+    private fun setBrightness(percent: Int, done: Boolean) = brightness.set(percent, done)
 
     private fun openAndroidPanel(panel: String) {
         val action = LunacyService.PANELS[panel] ?: return

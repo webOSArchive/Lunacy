@@ -350,27 +350,9 @@ class ShellChrome(
         menu.open()
     }
 
-    /**
-     * The system menu's slider, which on the TouchPad set the backlight at once. Android's
-     * setting alone can't: with adaptive brightness on, Android ramps a lower value in at its
-     * slow rate, about 0.02 a second (measured on the Fold3, the Pixel Tablet too by codepoet),
-     * so the screen took most of a minute to follow a drag down. Android's own slider avoids
-     * that with a call only the system may make. A window's brightness override is ramped at
-     * the fast rate, so the shell's window holds the slider's value while it moves, the setting
-     * takes the same value (Android's slider agrees, and it lasts outside Lunacy), and the
-     * override goes a moment after the finger lifts, when adaptive brightness's target is that
-     * value already.
-     */
-    private val releaseBrightness = Runnable {
-        activity.window.attributes = activity.window.attributes.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE }
-    }
-    private fun setMenuBrightness(percent: Int, done: Boolean) {
-        val displayService = host.displayService
-        displayService.setBrightnessPercent(percent)
-        handler.removeCallbacks(releaseBrightness)
-        activity.window.attributes = activity.window.attributes.apply { screenBrightness = displayService.overrideFromPercent(percent) }
-        if (done) handler.postDelayed(releaseBrightness, BRIGHTNESS_HOLD_MS)
-    }
+    /** The system menu's slider: the screen at once, Android's setting after (MenuBrightness). */
+    private val menuBrightness by lazy { MenuBrightness(activity) { host.displayService } }
+    private fun setMenuBrightness(percent: Int, done: Boolean) = menuBrightness.set(percent, done)
 
     /** SystemMenu.qml's closeMenuTimer. A menu closed and opened again meanwhile stays. */
     private var systemMenuCloser: Runnable? = null
@@ -1001,7 +983,6 @@ class ShellChrome(
 
     companion object {
         /** How long the slider's override outlasts the finger: the fast ramp (0.7 a second) crossing the whole range, and some. */
-        const val BRIGHTNESS_HOLD_MS = 3000L
         /** The launcher's launch point title, com.palm.launcher's on the reference TouchPad. */
         const val LAUNCHER_TITLE = "Launcher"
         /** An unreported rounded corner's radius on a screen with a cutout, as a part of its short side (fitCutout). */

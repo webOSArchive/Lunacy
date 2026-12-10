@@ -808,8 +808,9 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
      * B15): a touch that starts in the 15 px band at the left or right edge never reaches the
      * app, and one that goes in past the trigger, more across than up or down, is [EdgeSwipe]'s:
      * Home with Edge Swipe for Home on, which sends the card behind, to Android; webOS's back
-     * gesture with it off. Once per touch. With Android's gesture navigation Android takes those
-     * edges before they get here ([onBackPressed]).
+     * gesture with it off. Once per touch. With Android's gesture navigation the touch still
+     * comes here until Android claims it, so the swipe does nothing of ours: it is Android's
+     * back gesture, [onBackPressed].
      */
     /** The touch began in a side band: +1 the left, -1 the right, 0 not; [inBand] holds for the whole touch. */
     private var side = 0
@@ -831,7 +832,9 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
             val dx = (e.x - sideDownX) * side
             if (dx >= luna.px(CardLayer.Params.TRIGGER) && dx > Math.abs(e.y - sideDownY)) {
                 side = 0
-                if (edgeSwipeHome()) goBehind() else back()
+                // With gesture navigation the swipe is Android's back gesture, which decides later
+                // than this and comes as onBackPressed: acting here too raced it (codepoet, 2026-12-10).
+                if (!EdgeSwipe.gestureNavigation(this)) { if (edgeSwipeHome()) goBehind() else back() }
             }
         }
         if (e.actionMasked == android.view.MotionEvent.ACTION_UP || e.actionMasked == android.view.MotionEvent.ACTION_CANCEL) { side = 0; inBand = false }

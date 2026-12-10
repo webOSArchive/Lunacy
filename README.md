@@ -181,7 +181,31 @@ If you'd rather multi-task the Android way, turn on **Use Android Cards** in **S
 
 #### Edge Swipes and Back
 
-A swipe in from the left or right edge of the screen is webOS's Home with **Edge Swipe for Home** on (in **Screen & Lock**), and webOS's back gesture with it off. With Android's gesture navigation that swipe is Android's back gesture; with Android's three-button navigation, Lunacy watches the edges itself. webOS Back goes back a step in an app that uses it; in an app that doesn't, it does what Home does.
+The combination of edge gestures between the Android host environment and the webOS environment can be confusing. The table below shows the combination of potential settings, and their results.
+While you can tweak as you see fit, depending on your intended use, consider these common configs:
+
+**I want to use my device primarily for modern (TouchPad or later) webOS apps and simulation**
+- Set Lunacy as your default Launcher
+- Turn 3-button navigation on in Android
+- Turn Use Android Cards off in webOS
+- Turn Edge Swipe for Home on in webOS
+- Use the left or right edge of your screen for webOS task switching, use the bottom edge of your screen to access Android
+
+**I want to use my device primarily for legacy (Mojo or phone) webOS apps and simulation**
+- Set Lunacy as your default Launcher
+- Turn 3-button navigation on in Android
+- Turn Use Android Cards off in webOS
+- Turn Edge Swipe for Home off in webOS
+- Use the left or right edge of your screen to go back in an app, or invoke the webOS task manager, use the bottom edge of your screen to access Android
+
+**I want to mix webOS and Android apps**
+- Set Lunacy as your default Launcher, if you prefer -- OR pin your favorite webOS apps to your Android Launcher
+- Turn Gesture navigation on in Android
+- Turn Use Android Cards on in webOS
+- Turn Edge Swipe for Home off in webOS
+- Use the left or right edge of your screen to go back in an app, or invoke the webOS task manager, use the bottom edge of your screen to access Android
+
+**All configuration options**
 
 | Use Android Cards | Android navigation | Edge Swipe for Home | Edge swipe | Back button |
 |---|---|---|---|---|

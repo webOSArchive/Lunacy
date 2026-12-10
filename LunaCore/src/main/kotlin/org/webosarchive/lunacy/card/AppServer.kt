@@ -258,9 +258,16 @@ class AppServer(
         else -> null
     }
 
-    /** webOS's user storage, Lunacy's own and the Android folders mapped into it (UserFiles). */
+    /**
+     * webOS's user storage, Lunacy's own and the Android folders mapped into it (UserFiles).
+     * A file Android won't let Lunacy read (shared storage without its permission) is as good
+     * as missing: a ringtone there threw out of a notification's sound and took Lunacy down
+     * (Surface Duo, 2026-12-10).
+     */
     private fun internal(rel: String): InputStream? =
-        hooks.userFile(webosRoot, rel)?.takeIf { it.isFile }?.inputStream()
+        hooks.userFile(webosRoot, rel)?.takeIf { it.isFile }?.let { f ->
+            try { f.inputStream() } catch (e: IOException) { null } catch (e: SecurityException) { null }
+        }
 
     /** webOS's thumbnailer, as a page reads it ([Extractfs]). */
     private fun extractfs(spec: String): Served? = hooks.extractfs(spec, ::resolveWebos)

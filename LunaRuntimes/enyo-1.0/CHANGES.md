@@ -35,6 +35,14 @@ run [webos-sdk-redux](https://github.com/webOSArchive/webos-sdk-redux)'s
 `update-frameworks.sh` (it applies this series to the TouchPad's tree) and commit the result
 there. Every patch here goes into the SDK too (codepoet, 2026-10-05).
 
+It runs the other way as well. There is one modernized SDK for every project, and none keeps a
+splinter of it: a fix another project makes to the frameworks is one every project takes,
+Lunacy included (codepoet, 2026-12-10). Such a fix reaches Lunacy as a patch in the SDK's
+`lunacy-pending/<runtime>/`, named as it will be here; `fetch-assets.sh` ends by listing any
+that Lunacy doesn't carry yet, from the SDK checkout beside this one (or `LUNACY_SDK`). Take
+one by copying it into this series with an entry below, after the usual rule 0 check against
+the TouchPad, then run `update-frameworks.sh`, which reports the pending copy as now redundant.
+
 A patch in a series has to be a diff against the tree with the
 *earlier* patches applied, not against stock, or applying them in order fails; the script
 builds that base itself so it can't be got wrong by hand.

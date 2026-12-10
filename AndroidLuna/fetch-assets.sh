@@ -38,6 +38,23 @@ else rm -rf $L $T && mkdir -p $L/fw/enyo $L/apps $T/apps; fi
 applied() {
     echo "$($SHA256SUM < "$1" | cut -d' ' -f1)  ${1#../}  $2" >> "$HERE/$L/patches.applied"
 }
+# One modernized SDK for every project, no splinters (codepoet, 2026-12-10): a fix another
+# project makes to the frameworks lands in webos-sdk-redux's lunacy-pending/<runtime>/ under the
+# name it will take in LunaRuntimes/<runtime>/patches, and Lunacy takes it. This lists the ones
+# Lunacy doesn't carry yet, from the SDK checkout beside Lunacy's (or LUNACY_SDK). A warning,
+# not a failure: taking one is a rule 0 check first. See LunaRuntimes/enyo-1.0/CHANGES.md.
+SDK=${LUNACY_SDK:-../../webos-sdk-redux}
+sdk_pending() {
+    [ -d "$SDK/lunacy-pending" ] || return 0
+    waiting=
+    for p in "$SDK"/lunacy-pending/*/*.patch; do
+        [ -e "$p" ] || continue
+        runtime=$(basename "$(dirname "$p")")
+        [ -e "../LunaRuntimes/$runtime/patches/$(basename "$p")" ] || waiting="$waiting
+    $runtime/$(basename "$p")"
+    done
+    [ -z "$waiting" ] || echo "fetch-assets: the SDK has framework fixes Lunacy doesn't carry yet (take them into LunaRuntimes/<runtime>/patches; $SDK/lunacy-pending):$waiting" >&2
+}
 # Enyo as the reference TouchPad has it: /usr/palm/frameworks/enyo/0.10 off the device
 # (webOS CE 3.1.0), the build HP shipped, with the libraries (networkproxy among them) and the
 # localized resources the Apache 2.0 release on GitHub lacks. That release is a slightly
@@ -690,7 +707,9 @@ if [ -n "$DESKTOP" ]; then
     rmdir $R/usr/lib/purple-2 $R/usr/lib/synergy-runtime $R/usr/lib 2>/dev/null || true
     echo "Made by fetch-assets.sh --desktop: Luna DE's part only, without the Android build's native programs." > $L/DESKTOP-ONLY
     echo "local-assets ready for Luna DE: $(du -sh $L | cut -f1)"
+    sdk_pending
     exit 0
 fi
 NDK=$NDK sh tools/build-pdk.sh > /dev/null || { echo "fetch-assets: tools/build-pdk.sh failed" >&2; exit 1; }
 echo "local-assets ready: $(du -sh $L | cut -f1); local-jni: $(du -sh local-jni | cut -f1)"
+sdk_pending

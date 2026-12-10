@@ -906,6 +906,11 @@ Gathered from the dated notes this section replaced (git has them in full). Chec
 starting; some may have been settled since without a note. All of it comes after 1.0
 (codepoet, 2026-11-08), except what "Before 1.0" at the top lists.
 
+- **Spun-out cards' notifications follow the shell's placement** (codepoet, 2026-12-10; not
+  yet scheduled): a spun-out card mirrors webOS notifications, but always at the top. The
+  shell puts them where the device's shape says: at the bottom on a tall screen (phone mode,
+  the Pre3's), at the top on a wide one (the TouchPad's). A spun-out card should do the same
+  (rule 0).
 - **Chat:** longevity on the devices; webOS CE's startup hang (PmLogLib's semaphore; take CE's
   fix if it lands in the transport); the Add Buddy invitation message, which the transport drops.
 - ~~**`com.palm.wifi` and `com.palm.audio/ringtone`**~~ done 2026-11-15 for 1.0 (architecture,

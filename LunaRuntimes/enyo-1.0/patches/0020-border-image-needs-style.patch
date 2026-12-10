@@ -1,0 +1,4293 @@
+--- a/framework/build/enyo-build.css
++++ b/framework/build/enyo-build.css
+@@ -420,19 +420,27 @@
+ 	margin: 3px;
+ 	color: #292929;
+ 	background-color: rgba(255,255,255,0.8);
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button.enyo-button-down, .enyo-button.enyo-button-depressed {
+ 	-webkit-border-image: url(palm/themes/Onyx/images/button-down.png) 4 4 4 4 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-button {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/button-up.png) 6 6 6 6 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-button.enyo-button-down, .enyo-button.enyo-button-depressed {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/button-down.png) 6 6 6 6 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -575,38 +583,54 @@
+ @media (-webkit-max-device-pixel-ratio:1.49) { /* 1x */
+ 	.enyo-radiobutton.enyo-first {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 0 16 556 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-first.enyo-button-depressed,
+ 	.enyo-radiobutton.enyo-first.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 37 16 519 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-middle {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 74 16 482 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-middle.enyo-button-depressed,
+ 	.enyo-radiobutton.enyo-middle.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 111 16 445 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-last {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 148 16 408 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-last.enyo-button-depressed,
+ 	.enyo-radiobutton.enyo-last.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 185 16 371 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-single {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 222 16 334 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-single.enyo-button-depressed,
+ 	.enyo-radiobutton.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 259 16 297 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 
+@@ -614,38 +638,54 @@
+ 
+ 	.enyo-radiobutton-dark.enyo-first {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 296 16 260 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-first.enyo-button-depressed,
+ 	.enyo-radiobutton-dark.enyo-first.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 333 16 223 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-middle {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 370 16 186 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-middle.enyo-button-depressed,
+ 	.enyo-radiobutton-dark.enyo-middle.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 407 16 149 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-last {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 444 16 112 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-last.enyo-button-depressed,
+ 	.enyo-radiobutton-dark.enyo-last.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 481 16 75 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-single {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 518 16 38 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-single.enyo-button-depressed,
+ 	.enyo-radiobutton-dark.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 555 16 1 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 
+@@ -653,6 +693,8 @@
+ 
+ 	.enyo-tabbutton.enyo-first, .enyo-tabbutton.enyo-middle, .enyo-tabbutton.enyo-last, .enyo-tabbutton.enyo-single {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 74 16 482 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-tabbutton.enyo-first.enyo-button-depressed,
+@@ -664,6 +706,8 @@
+ 	.enyo-tabbutton.enyo-single.enyo-button-depressed,
+ 	.enyo-tabbutton.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 111 16 445 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ }
+@@ -679,38 +723,54 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-radiobutton.enyo-first {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 0 16 834 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-first.enyo-button-depressed,
+ 	.enyo-radiobutton.enyo-first.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 55 16 779 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-middle {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 110 16 724 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-middle.enyo-button-depressed,
+ 	.enyo-radiobutton.enyo-middle.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 165 16 669 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-last {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 220 16 614 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-last.enyo-button-depressed,
+ 	.enyo-radiobutton.enyo-last.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 275 16 559 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-single {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 330 16 504 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-single.enyo-button-depressed,
+ 	.enyo-radiobutton.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 385 16 449 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 
+@@ -718,38 +778,54 @@
+ 
+ 	.enyo-radiobutton-dark.enyo-first {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 440 16 394 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-first.enyo-button-depressed,
+ 	.enyo-radiobutton-dark.enyo-first.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 495 16 339 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-middle {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 550 16 284 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-middle.enyo-button-depressed,
+ 	.enyo-radiobutton-dark.enyo-middle.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 605 16 229 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-last {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 660 16 174 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-last.enyo-button-depressed,
+ 	.enyo-radiobutton-dark.enyo-last.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 715 16 119 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-single {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 770 16 64 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-single.enyo-button-depressed,
+ 	.enyo-radiobutton-dark.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 825 16 9 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 
+@@ -757,6 +833,8 @@
+ 
+ 	.enyo-tabbutton.enyo-first, .enyo-tabbutton.enyo-middle, .enyo-tabbutton.enyo-last, .enyo-tabbutton.enyo-single {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 110 16 724 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-tabbutton.enyo-first.enyo-button-depressed,
+@@ -768,6 +846,8 @@
+ 	.enyo-tabbutton.enyo-single.enyo-button-depressed,
+ 	.enyo-tabbutton.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 165 16 669 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -806,76 +886,108 @@
+ 
+ 	.enyo-grouped-toolbutton.enyo-first {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 0 16 556 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-first.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton.enyo-first.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 37 16 519 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-middle {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 74 16 482 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-middle.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton.enyo-middle.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 111 16 445 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-last {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 148 16 408 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-last.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton.enyo-last.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 185 16 371 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-single {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 222 16 334 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-single.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 259 16 297 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	/* dark */
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-first {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 296 16 260 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-first.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton-dark.enyo-first.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 333 16 223 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-middle {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 370 16 186 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-middle.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton-dark.enyo-middle.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 407 16 149 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-last {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 444 16 112 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-last.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton-dark.enyo-last.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 481 16 75 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-single {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 518 16 38 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-single.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton-dark.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/radiobutton.png) 555 16 1 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -883,76 +995,108 @@
+ 
+ 	.enyo-grouped-toolbutton.enyo-first {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 0 16 834 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-first.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton.enyo-first.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 55 16 779 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-middle {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 110 16 724 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-middle.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton.enyo-middle.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 165 16 669 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-last {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 220 16 614 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-last.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton.enyo-last.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 275 16 559 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-single {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 330 16 504 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-single.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 385 16 449 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	/* dark */
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-first {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 440 16 394 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-first.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton-dark.enyo-first.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 495 16 339 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-middle {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 550 16 284 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-middle.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton-dark.enyo-middle.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 605 16 229 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-last {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 660 16 174 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-last.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton-dark.enyo-last.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 715 16 119 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-single {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 770 16 64 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-single.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton-dark.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/radiobutton.png) 825 16 9 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -1019,11 +1163,15 @@
+ 	padding: 4px 8px;
+ 	border-style: none;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/button-toolbar.png) 4 4 4 4 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ 
+ .enyo-tool-button-client.enyo-tool-button-captioned.enyo-button-down, .enyo-tool-button-client.enyo-button-depressed {
+ 	-webkit-border-image: url(palm/themes/Onyx/images/button-down.png) 4 4 4 4 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-tool-button-client.enyo-button-depressed {
+@@ -1039,10 +1187,14 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-tool-button-client.enyo-tool-button-captioned.enyo-button-down, .enyo-tool-button-client.enyo-button-depressed {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/button-down.png) 6 6 6 6 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-tool-button-client.enyo-tool-button-captioned {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/button-toolbar.png) 6 6 6 6 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -1085,11 +1237,15 @@
+ 	-webkit-box-sizing: border-box;
+ 	border-width: 24px;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/popup.png) 24 24 24 24 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-popup {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/popup.png) 36 36 36 36 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -1115,7 +1271,9 @@
+ 	-webkit-transform: scale(0);
+ 	-webkit-transform-origin: 50% 0;
+ 	opacity: 0;
+-	*/
++	*/;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /*
+@@ -1165,6 +1323,8 @@
+ 	}
+ 	.enyo-popup.enyo-popup-menu {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/menu-background.png) 30 30 30 30 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -1305,7 +1465,9 @@
+ 	-webkit-transition-property: opacity, -webkit-tranform;
+ 	-webkit-transition-duration: 0.5s, 0.5s;
+ 	-webkit-transform: translateY(-100%);
+-	*/
++	*/;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /*
+@@ -1324,6 +1486,8 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-popup.enyo-appmenu {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/appmenu.png) 18 36 30 36 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -1335,6 +1499,8 @@
+ 	border-bottom: 2px;
+ 	padding: 10px 7px 10px 5px;
+ 	font-size: 18px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-appmenu-item.enyo-held {
+@@ -1350,6 +1516,8 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-appmenu-item.enyo-item { 
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/appmenu-divider.png) 0 0 3 0 stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-appmenu-item.enyo-held {
+@@ -1478,6 +1646,8 @@
+ 	-webkit-border-image: url(palm/themes/Onyx/images/progress-bar.png) 0 4 0 4 repeat repeat;
+ 	-webkit-box-sizing: border-box;
+ 	position:relative;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-bar-inner {
+@@ -1487,15 +1657,21 @@
+ 	position: absolute;
+ 	z-index:10; /* for progressSlider altBarPosition */
+ 	-webkit-border-image: url(palm/themes/Onyx/images/progress-bar-inner.png) 0 4 0 4 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ } 
+ 
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-progress-bar {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/progress-bar.png) 0 6 0 6 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	.enyo-progress-bar-inner {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/progress-bar-inner.png) 0 6 0 6 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -1510,6 +1686,8 @@
+ 	-webkit-border-image: url(palm/themes/Onyx/images/progress-item.png) 12 0 12 0 repeat repeat;
+ 	-webkit-box-sizing: border-box;
+ 	position:relative;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-bar-item-inner {
+@@ -1519,6 +1697,8 @@
+ 	border-width: 0 8px 0 0;
+ 	position:absolute;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/progress-item-inner.png) 0 8 0 0 repeat stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-bar-item-client {
+@@ -1529,9 +1709,13 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-progress-bar-item {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/progress-item.png) 18 0 18 0 stretch repeat;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	.enyo-progress-bar-item-inner {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/progress-item-inner.png) 0 12 0 0 repeat stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}	
+ }
+ 
+@@ -1549,6 +1733,8 @@
+ 	position:relative;
+ 	font-size: 18px;
+ 	line-height: 34px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-button-inner {
+@@ -1559,6 +1745,8 @@
+ 	border-radius: 5px;
+ 	position: absolute;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/button.png) 4 4 4 4 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-button-client {
+@@ -1578,10 +1766,14 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-progress-button {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/button-down.png) 6 6 6 6 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-progress-button-inner {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/button.png) 6 6 6 6 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-progress-button-cancel {
+@@ -1631,6 +1823,8 @@
+ 	-webkit-border-image: url(palm/themes/Onyx/images/slider-track.png) 0 4 0 4 repeat repeat;
+ 	-webkit-box-sizing: border-box;
+ 	position:relative;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-slider-alt-bar, .enyo-progress-slider > .enyo-progress-bar-inner {
+@@ -1639,26 +1833,36 @@
+ 	margin: 0 -4px;
+ 	position: absolute;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/slider-progress.png) 0 4 0 4 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-slider-alt-bar {
+ 	z-index:5; /* under primary progress */
+ 	-webkit-border-image: url(palm/themes/Onyx/images/slider-progress-secondary.png) 0 4 0 4 repeat repeat;
+ 	-webkit-transition: width 0.3s ease;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-progress-slider {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/slider-track.png) 0 6 0 6 repeat stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-progress-slider > .enyo-progress-bar-inner {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/slider-progress.png) 0 6 0 6 repeat stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-progress-slider-alt-bar {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/slider-progress-secondary.png) 0 6 0 6 repeat stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -1694,6 +1898,8 @@
+ 	-webkit-border-image: url(palm/themes/Onyx/images/slider-track.png) 0 4 0 4 repeat repeat;
+ 	margin: 20px 0px;
+ 	position:relative;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-slider-inner {
+@@ -1708,6 +1914,8 @@
+ 	
+ 	.enyo-slider-progress {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/slider-track.png) 0 6 0 6 repeat stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -1726,7 +1934,9 @@
+ 	*/
+ 	/*
+ 	-webkit-box-shadow: 0 0 4px #888;
+-	*/
++	*/;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-header.enyo-header-dark {
+@@ -1734,15 +1944,21 @@
+ 	border-width: 2px 0;
+ 	background-color: #343434;
+ 	color: #fff;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-header {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/header.png) 3 0;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-header.enyo-header-dark {
+ 		-webkit-border-image: url(palm/themes/Onyx/images/toolbar.png) 3 6 repeat stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -1765,11 +1981,15 @@
+ 	-webkit-border-image: url(palm/themes/Onyx/images/toolbar.png) 2 4 repeat stretch;
+ 	border-width: 2px 4px;
+ 	background-color: #343434;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-toolbar-light {
+ 	-webkit-border-image: url(palm/themes/Onyx/images/toolbar-light.png) 2 4 repeat stretch;
+ 	background-color: #a9a9a9;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-toolbar-snap-out {
+@@ -1784,10 +2004,14 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-toolbar {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/toolbar.png) 3 6 repeat stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-toolbar-light {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/toolbar-light.png) 3 6 repeat stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -1802,6 +2026,8 @@
+ 	-webkit-box-sizing: border-box;
+ 	border-width: 20px 0px;
+ 	background-color: #fff;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-confirmprompt-button {
+@@ -1811,6 +2037,8 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-confirmprompt-scrim {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/confirmprompt-background.png) 30 0 stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -1845,38 +2073,54 @@
+ .enyo-toggle-button-bar.on {
+ 	border-width: 0px 30px 0px 8px;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/toggle-button.png) 1 30 97 8 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-toggle-button-bar.off {
+ 	border-width: 0px 8px 0px 30px;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/toggle-button.png) 33 8 65 30 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-toggle-button-bar.disabled.on {
+ 	border-width: 0px 30px 0px 8px;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/toggle-button.png) 65 30 33 8 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-toggle-button-bar.disabled.off {
+ 	border-width: 0px 8px 0px 30px;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/toggle-button.png) 97 8 1 30 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-toggle-button-bar.on {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/toggle-button.png) 2 45 145 12 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-toggle-button-bar.off {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/toggle-button.png) 50 12 97 45 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-toggle-button-bar.disabled.on {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/toggle-button.png) 98 45 49 12 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-toggle-button-bar.disabled.off {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/toggle-button.png) 146 12 1 45 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -1908,7 +2152,9 @@
+ 
+ .enyo-popupselect {
+ 	/*border-width: 19px;
+-	-webkit-border-image: url(palm/themes/Onyx/images/popupselect-background.png) 23 23 23 23 stretch stretch;*/
++	-webkit-border-image: url(palm/themes/Onyx/images/popupselect-background.png) 23 23 23 23 stretch stretch;*/;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* palm/themes/Onyx/css/ListSelector.css */
+@@ -1954,6 +2200,8 @@
+ 	border-width: 10px;
+ 	font-size: 16px;
+ 	line-height: 32px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-picker-button-caption {
+@@ -1964,27 +2212,39 @@
+ 
+ .enyo-picker-button.enyo-button {
+ 	-webkit-border-image: url(palm/themes/Onyx/images/picker-pill.png) 10;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-picker-button.enyo-button-down {
+ 	-webkit-border-image: url(palm/themes/Onyx/images/picker-pill-downstate.png) 10;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-picker-button.enyo-button-focus {
+ 	-webkit-border-image: url(palm/themes/Onyx/images/picker-pill-focus.png) 10;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-picker-button {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/picker-pill.png) 15;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-picker-button.enyo-button-down {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/picker-pill-downstate.png) 15;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-picker-button.enyo-button-focus {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/picker-pill-focus.png) 15;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -2025,6 +2285,8 @@
+ 	border-width: 14px 14px 14px 14px;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/group-unlabeled.png) 14 14 repeat repeat;
+ 	margin: 8px 3px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-group-inner {
+@@ -2039,14 +2301,20 @@
+ 	border-width: 36px 14px 14px 14px;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/group-labeled.png) 36 14 14 14 repeat repeat;
+ 	margin: 8px 3px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-group {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/group-unlabeled.png) 21 21 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	.enyo-group.labeled {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/group-labeled.png) 54 21 21 21 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -2073,6 +2341,8 @@
+ 	-webkit-border-image: url(palm/themes/Onyx/images/roundedbox.png) 6 20;
+ 	margin: 2px 0;
+ 	font-size: .8rem;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-input.enyo-rounded-input > .enyo-input-spacing {
+@@ -2083,6 +2353,8 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-input.enyo-rounded-input, .enyo-input.enyo-rounded-input.enyo-input-focus {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/roundedbox.png) 9 30;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -2099,11 +2371,15 @@
+ 
+ .enyo-input.enyo-input-focus {
+ 	-webkit-border-image: url(palm/themes/Onyx/images/input-focus.png) 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-input.enyo-input-focus {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/input-focus.png) 21 21;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -2154,12 +2430,16 @@
+ 	padding-bottom: 12px;
+ 	border-width: 14px 14px 2px 14px;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/input-first-focus.png) 14 14 2 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-last.enyo-input.enyo-input-focus, .enyo-last > .enyo-input.enyo-input-focus {
+ 	padding-top: 12px;
+ 	border-width: 2px 14px 14px 14px;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/input-last-focus.png) 2 14 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* NOTE: .enyo-middle is a boxy input type automatically applied when the input is the middle item in a group
+@@ -2169,18 +2449,26 @@
+ 	background-color: transparent;
+ 	border-width: 14px;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/input-middle-focus.png) 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-first.enyo-input.enyo-input-focus, .enyo-first > .enyo-input.enyo-input-focus {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/input-first-focus.png) 21 21 3 21;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	.enyo-last.enyo-input.enyo-input-focus, .enyo-last > .enyo-input.enyo-input-focus {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/input-last-focus.png) 3 21 21 21;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-box-input.enyo-input.enyo-input-focus, .enyo-middle.enyo-input.enyo-input-focus, .enyo-middle > .enyo-input.enyo-input-focus {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/input-middle-focus.png) 21 21;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -2229,18 +2517,26 @@
+ 	-webkit-box-sizing: border-box;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/input-tool.png) 6 6 6 6;
+ 	margin: 0 3px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-input.enyo-tool-input.enyo-input-focus {
+ 	-webkit-border-image: url(palm/themes/Onyx/images/input-tool-focus.png) 6 6 6 6;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-input.enyo-tool-input {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/input-tool.png) 9 9 9 9;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	.enyo-input.enyo-tool-input.enyo-input-focus {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/input-tool-focus.png) 9 9 9 9;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -2313,6 +2609,8 @@
+ 	bottom: 0;
+ 	border-width: 32px 24px 32px 24px;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/toaster-dialog.png) 32 24 32 24 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-dialog-inner {
+@@ -2323,6 +2621,8 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-toaster-dialog {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/toaster-dialog.png) 48 36 48 36 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -2442,6 +2742,8 @@
+ 	-webkit-transition-property: opacity;
+ 	-webkit-transition-duration: 0.5s;
+ 	opacity: 0;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-modaldialog.enyo-modaldialog-open {
+@@ -2461,24 +2763,34 @@
+ 	border-width: 14px;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/dialog-group-unlabeled.png) 14 14 repeat repeat;
+ 	margin: 8px 0;
++	border-style: solid;
++	border-color: transparent;
+ }
+ .enyo-modaldialog-container .enyo-group.labeled {
+ 	border-width: 36px 14px 14px 14px;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/dialog-group-labeled.png) 36 14 14 14 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-modaldialog {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/dialog.png) 63 36 36 36 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-modaldialog-container .enyo-group,
+ 	.enyo-modaldialog-container .group {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/dialog-group-unlabeled.png) 21 21 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-modaldialog-container .enyo-group.labeled {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/dialog-group-labeled.png) 54 21 21 21 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -2490,6 +2802,8 @@
+ 	width: 450px;
+ 	border-width: 24px;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/filepicker.png) 25 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-filepicker-container {
+@@ -2506,25 +2820,35 @@
+ 	border-width: 14px;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/dialog-group-unlabeled.png) 14 14 repeat repeat;
+ 	margin: 8px 0;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-filepicker-mainview .enyo-group.labeled {
+ 	border-width: 36px 14px 14px 14px;
+ 	-webkit-border-image: url(palm/themes/Onyx/images/dialog-group-labeled.png) 36 14 14 14 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-filepicker {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/filepicker.png) 36 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-filepicker-mainview .enyo-group,
+ 	.enyo-filepicker-mainview .group {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/modaldialog-group-unlabeled.png) 21 21 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-filepicker-mainview .enyo-group.labeled {
+ 		-webkit-border-image: url(palm/themes/Onyx/images-1.5/modaldialog-group-labeled.png) 54 21 21 21 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+--- b/framework/build/palm/system/dashboard-window/dashboard.css	2026-12-10 11:43:31
++++ c/framework/build/palm/system/dashboard-window/dashboard.css	2026-12-10 11:43:58
+@@ -90,11 +90,15 @@
+ 	-webkit-border-image: url(images/dashboard-newitem-badge.png) 0 12 28 12 repeat stretch;
+ 	-webkit-box-sizing: border-box;
+ 	border-width: 0px 12px 0px 12px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .palm-dashboard-icon-container:active .dashboard-newitem,
+ .palm-dashboard-icon-container.selected .dashboard-newitem {
+ 	-webkit-border-image: url(images/dashboard-newitem-badge.png) 28 12 0 12 repeat stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .dashboard-count-label {
+--- b/framework/build/palm/themes/Heritage/css/AlertButton.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/AlertButton.css	2026-12-10 11:43:58
+@@ -14,10 +14,14 @@
+ .enyo-alert-button {
+ 	background-color: #c70000;
+ 	-webkit-border-image: url(../images/alert-button.png) 0 14 111 14 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-alert-button.enyo-button-down {
+ 	-webkit-border-image: url(../images/alert-button.png) 37 14 74 14 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* undo button (often cancel) */
+@@ -25,8 +29,12 @@
+ .enyo-alert-button-undo {
+ 	background-color: white;
+ 	-webkit-border-image: url(../images/alert-button.png) 74 14 37 14 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-alert-button-undo.enyo-button-down {
+ 	-webkit-border-image: url(../images/alert-button.png) 111 14 0 14 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+--- b/framework/build/palm/themes/Heritage/css/AppMenu.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/AppMenu.css	2026-12-10 11:43:58
+@@ -8,6 +8,8 @@
+ 	top: -2px;
+ 	left: 4px;
+ 	min-width: 210px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-appmenu-inner {
+@@ -26,6 +28,8 @@
+ .enyo-appmenu .enyo-item {
+ 	-webkit-border-image: url(../images/system-menu-item-divider.png) 1 0 1 0 stretch;
+ 	border-bottom: 0px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-appmenu .enyo-item.enyo-first, .enyo-appmenu .enyo-item.enyo-single {
+--- b/framework/build/palm/themes/Heritage/css/Button.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/Button.css	2026-12-10 11:43:58
+@@ -24,18 +24,26 @@
+ 
+ .enyo-button {
+ 	-webkit-border-image: url(../images/palm-button-medium.png) 0 17 104 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button.enyo-button-down {
+ 	-webkit-border-image: url(../images/palm-button-medium.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/palm-button-medium.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/palm-button-medium.png) 104 17 0 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* light button (often cancel) */
+@@ -43,15 +51,21 @@
+ .enyo-button-light {
+ 	color: #332;
+ 	-webkit-border-image: url(../images/palm-button-light.png) 0 17 104 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-light.enyo-button-down {
+ 	-webkit-border-image: url(../images/palm-button-light.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-light.enyo-button-disabled {
+ 	color: #777;
+ 	-webkit-border-image: url(../images/palm-button-light.png) 104 17 0 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* affirmative (green) */
+@@ -59,14 +73,20 @@
+ .enyo-button-affirmative {
+ 	color: #fff;
+ 	-webkit-border-image: url(../images/palm-button-affirmative.png) 0 17 104 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-affirmative.enyo-button-down {
+ 	-webkit-border-image: url(../images/palm-button-affirmative.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-affirmative.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/palm-button-affirmative.png) 104 17 0 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* negative (red) */
+@@ -74,42 +94,60 @@
+ .enyo-button-negative {
+ 	color: #fff;
+ 	-webkit-border-image: url(../images/palm-button-negative.png) 0 17 104 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-negative.enyo-button-down {
+ 	-webkit-border-image: url(../images/palm-button-negative.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-negative.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/palm-button-negative.png) 104 17 0 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* dark */
+ 
+ .enyo-button-dark {
+ 	-webkit-border-image: url(../images/palm-button-dark.png) 0 17 104 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-dark.enyo-button-down {
+ 	-webkit-border-image: url(../images/palm-button-dark.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-dark.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/palm-button-dark.png) 104 17 0 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* notification button */
+ 
+ .enyo-notification-button {
+ 	-webkit-border-image: url(../images/palm-button-medium.png) 0 17 104 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-notification-button.enyo-button-down, .enyo-notification-button.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/palm-button-medium.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-notification-button.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/palm-button-medium.png) 104 17 0 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* notification button (affirmative) */
+@@ -117,40 +155,58 @@
+ .enyo-notification-button-affirmative {
+ 	color: #fff;
+ 	-webkit-border-image: url(../images/palm-button-affirmative.png) 0 17 104 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-notification-button-affirmative.enyo-button-down, .enyo-notification-button-affirmative.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/palm-button-affirmative.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-notification-button-affirmative.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/palm-button-affirmative.png) 104 17 0 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ /* notification button (negative) */
+ 
+ .enyo-notification-button-negative {
+ 	color: #fff;
+ 	-webkit-border-image: url(../images/palm-button-negative.png) 0 17 104 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-notification-button-negative.enyo-button-down, .enyo-notification-button-negative.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/palm-button-negative.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-notification-button-negative.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/palm-button-negative.png) 104 17 0 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* notification button (alternate) */
+ 
+ .enyo-notification-button-alternate {
+ 	-webkit-border-image: url(../images/palm-button-dark.png) 0 17 104 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-notification-button-alternate.enyo-button-down, .enyo-notification-button-alternate.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/palm-button-dark.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-notification-button-alternate.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/palm-button-dark.png) 104 17 0 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+--- b/framework/build/palm/themes/Heritage/css/ButtonHeader.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/ButtonHeader.css	2026-12-10 11:43:58
+@@ -16,16 +16,24 @@
+ 
+ .enyo-button-header.enyo-button {
+ 	-webkit-border-image: url(../images/palm-menu-button.png) 0 25 200 25;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-header.enyo-button-down {
+ 	-webkit-border-image: url(../images/palm-menu-button.png) 50 25 150 25;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-header.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/palm-menu-button.png) 100 25 100 25;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-header.enyo-button-depressed.enyo-button-down {
+ 	-webkit-border-image: url(../images/palm-menu-button.png) 150 25 50 25;
++	border-style: solid;
++	border-color: transparent;
+ }
+\ No newline at end of file
+--- b/framework/build/palm/themes/Heritage/css/Divider.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/Divider.css	2026-12-10 11:43:58
+@@ -14,6 +14,8 @@
+ 	min-width: 4px;
+ 	border-width: 0px;
+ 	-webkit-border-image: url(../images/enyo-divider-border.png) 0 6 0 6 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-divider-right-cap {
+--- b/framework/build/palm/themes/Heritage/css/FancyInput.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/FancyInput.css	2026-12-10 11:43:58
+@@ -36,6 +36,8 @@
+ 	border-image: url(../images/roundy-shadow-top.png) 14 14 3 14;
+ 	-webkit-border-image: url(../images/roundy-shadow-top.png) 14 14 3 14;
+ 	-moz-border-image: url(../images/roundy-shadow-top.png) 14 14 3 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .rounded.enyo-last > .enyo-flat-shadow {
+@@ -44,6 +46,8 @@
+ 	border-image: url(../images/roundy-shadow-bottom.png) 3 14 14 14;
+ 	-webkit-border-image: url(../images/roundy-shadow-bottom.png) 3 14 14 14;
+ 	-moz-border-image: url(../images/roundy-shadow-bottom.png) 3 14 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .rounded.enyo-single > .enyo-flat-shadow {
+@@ -51,6 +55,8 @@
+ 	border-image: url(../images/roundy-shadow.png) 14 14;
+ 	-webkit-border-image: url(../images/roundy-shadow.png) 14 14;
+ 	-moz-border-image: url(../images/roundy-shadow.png) 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ 
+@@ -61,6 +67,8 @@
+ 	border-image: url(../images/flat-shadow.png) 14 14;
+ 	-webkit-border-image: url(../images/flat-shadow.png) 14 14;
+ 	-moz-border-image: url(../images/flat-shadow.png) 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-roundy-shadow-top {
+@@ -70,6 +78,8 @@
+ 	border-image: url(../images/roundy-shadow-top.png) 14 14 3 14;
+ 	-webkit-border-image: url(../images/roundy-shadow-top.png) 14 14 3 14;
+ 	-moz-border-image: url(../images/roundy-shadow-top.png) 14 14 3 14;
++	border-style: solid;
++	border-color: transparent;
+ }	
+ 		
+ .enyo-roundy-shadow-top-inner {
+@@ -83,6 +93,8 @@
+ 	border-image: url(../images/roundy-shadow-bottom.png) 3 14 14 14;
+ 	-webkit-border-image: url(../images/roundy-shadow-bottom.png) 3 14 14 14;
+ 	-moz-border-image: url(../images/roundy-shadow-bottom.png) 3 14 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-roundy-shadow-bottom-inner {
+--- b/framework/build/palm/themes/Heritage/css/Group.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/Group.css	2026-12-10 11:43:58
+@@ -4,6 +4,8 @@
+ 	-moz-border-image: url(../images/group.png) 14 14;
+ 	border-image: url(../images/group.png) 14 14;
+ 	margin: 8px 0px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-group-inner {
+@@ -20,6 +22,8 @@
+ 	-moz-border-image: url(../images/group-labeled.png) 36 14 14 14;
+ 	border-image: url(../images/group-labeled.png) 36 14 14 14;
+ 	margin: 8px 0px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-group-label {
+--- b/framework/build/palm/themes/Heritage/css/GroupedToolButton.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/GroupedToolButton.css	2026-12-10 11:43:58
+@@ -20,90 +20,130 @@
+ 	padding: 0px 13px 0px 0px;
+ 	border-width: 0px 1px 0px 23px;
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 0 1 950 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-middle {
+ 	padding: 0px 14px 0px 14px;
+ 	border-width: 0px 1px 0px 1px;
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 250 1 700 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-single {
+ 	padding: 0px 14px 0px 14px;
+ 	border-width: 0px 23px 0px 23px;
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 750 23 200 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-last {
+ 	padding: 0px 0px 0px 13px;
+ 	border-width: 0px 23px 0px 1px;
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 500 23 450 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* down */
+ .enyo-grouped-toolbutton.enyo-first.enyo-button-down {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 50 1 900 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-middle.enyo-button-down {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 300 1 650 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-single.enyo-button-down {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 800 23 150 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-last.enyo-button-down {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 550 23 400 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* depressed */
+ .enyo-grouped-toolbutton.enyo-first.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 100 1 850 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-middle.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 350 1 600 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-single.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 850 23 100 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-last.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 600 23 350 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* depressed + down */
+ .enyo-grouped-toolbutton.enyo-first.enyo-button-depressed.enyo-button-down {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 150 1 800 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-middle.enyo-button-depressed.enyo-button-down {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 400 1 550 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-single.enyo-button-depressed.enyo-button-down {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 900 23 50 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-last.enyo-button-depressed.enyo-button-down {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 650 23 300 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* disabled */
+ .enyo-grouped-toolbutton.enyo-first.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 200 1 750 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-middle.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 450 1 500 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-single.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 950 23 0 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-last.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 700 23 250 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+\ No newline at end of file
+--- b/framework/build/palm/themes/Heritage/css/Header.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/Header.css	2026-12-10 11:43:58
+@@ -5,6 +5,8 @@
+ 	min-height: 50px;
+ 	color: #444;
+ 	background-color: inherit;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-header-inner {
+--- b/framework/build/palm/themes/Heritage/css/Input.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/Input.css	2026-12-10 11:43:58
+@@ -7,6 +7,8 @@
+ 
+ .enyo-input-focus {
+ 	-webkit-border-image: url(../images/input-middle-focus.png) 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-input-input {
+@@ -40,16 +42,22 @@
+ 	padding-bottom: 11px;
+ 	border-width: 14px 14px 3px 14px;
+ 	-webkit-border-image: url(../images/input-first-focus.png) 14 14 3 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-last.enyo-input-focus {
+ 	padding-top: 11px;
+ 	border-width: 3px 14px 14px 14px;
+ 	-webkit-border-image: url(../images/input-last-focus.png) 3 14 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-single.enyo-input-focus {
+ 	background-color: transparent;
+ 	border-width: 14px;
+ 	-webkit-border-image: url(../images/input-focus.png) 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+\ No newline at end of file
+--- b/framework/build/palm/themes/Heritage/css/MenuInput.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/MenuInput.css	2026-12-10 11:43:58
+@@ -3,10 +3,14 @@
+ 	line-height: 50px;
+ 	border-width: 0 25px;
+ 	-webkit-border-image: url(../images/palm-menu-input.png) 0 25 50 25 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-menu-input-focus {
+ 	-webkit-border-image: url(../images/palm-menu-input.png) 50 25 0 25 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-menu-input-inner {
+--- b/framework/build/palm/themes/Heritage/css/Picker.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/Picker.css	2026-12-10 11:43:58
+@@ -10,6 +10,8 @@
+ 	font-size: inherited;
+ 	border-width: 19px;
+ 	-webkit-border-image: url(../images/popup-picker.png) 19;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-picker-item-selected {
+--- b/framework/build/palm/themes/Heritage/css/PickerButton.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/PickerButton.css	2026-12-10 11:43:58
+@@ -2,6 +2,8 @@
+ 	-webkit-border-image: url(../images/background-pill.png) 19;
+ 	border-width: 19px;
+ 	margin: 0 5px -2px -1px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-picker-button-caption {
+@@ -15,12 +17,18 @@
+ 
+ .enyo-picker-button.enyo-button {
+ 	-webkit-border-image: url(../images/background-pill.png) 19;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-picker-button.enyo-button-down {
+ 	-webkit-border-image: url(../images/background-pill-downstate.png) 19;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-picker-button.enyo-button-focus {
+ 	-webkit-border-image: url(../images/background-pill-focus.png) 19;
++	border-style: solid;
++	border-color: transparent;
+ }
+--- b/framework/build/palm/themes/Heritage/css/Popup.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/Popup.css	2026-12-10 11:43:58
+@@ -8,6 +8,8 @@
+ 	-webkit-box-sizing: border-box;
+ 	border-width: 24px;
+ 	-webkit-border-image: url(../images/popup-heritage.png) 24 24 24 24 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-popup-inner {
+--- b/framework/build/palm/themes/Heritage/css/ProgressBar.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/ProgressBar.css	2026-12-10 11:43:58
+@@ -4,6 +4,8 @@
+ 	-webkit-border-image: url(../images/progress-bar.png) 0 6 0 6 repeat repeat;
+ 	-webkit-box-sizing: border-box;
+ 	position:relative;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-bar-inner {
+@@ -12,4 +14,6 @@
+ 	border-width: 0 6px;
+ 	position: absolute;
+ 	-webkit-border-image: url(../images/progress-bar-inner.png) 0 6 0 6 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+\ No newline at end of file
+--- b/framework/build/palm/themes/Heritage/css/ProgressButton.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/ProgressButton.css	2026-12-10 11:43:58
+@@ -5,6 +5,8 @@
+ 	-webkit-box-sizing: border-box;
+ 	color: white;
+ 	position:relative;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-button-inner {
+@@ -13,6 +15,8 @@
+ 	border-width: 0 25px;
+ 	position: absolute;
+ 	-webkit-border-image: url(../images/progress-button-inner.png) 0 25 0 25 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-button-client {
+--- b/framework/build/palm/themes/Heritage/css/RadioButton.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/RadioButton.css	2026-12-10 11:43:58
+@@ -21,24 +21,32 @@
+ 	padding: 0px 13px 0px 14px;
+ 	border-width: 0px 2px 0px 1px;
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 150 2 400 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-single, .enyo-tabbutton.enyo-single {
+ 	padding: 0px 13px 0px 14px;
+ 	border-width: 0px 15px 0px 15px;
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 450 15 100 15;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-first {
+ 	padding: 0px 13px 0px 0px;
+ 	border-width: 0px 2px 0px 15px;
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 0 2 550 15;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-last {
+ 	padding: 0px 0px 0px 13px;
+ 	border-width: 0px 15px 0px 1px;
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 300 15 250 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-button-disabled {
+@@ -61,6 +69,8 @@
+ .enyo-tabbutton.enyo-last.enyo-button-depressed,
+ .enyo-tabbutton.enyo-last.enyo-button-down {
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 200 2 350 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-single.enyo-button-depressed,
+@@ -68,16 +78,22 @@
+ .enyo-tabbutton.enyo-single.enyo-button-depressed,
+ .enyo-tabbutton.enyo-single.enyo-button-down {
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 500 15 50 15;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-first.enyo-button-depressed,
+ .enyo-radiobutton.enyo-first.enyo-button-down {
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 50 2 500 15;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-last.enyo-button-depressed,
+ .enyo-radiobutton.enyo-last.enyo-button-down {
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 350 15 200 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* disabled */
+@@ -87,17 +103,25 @@
+ .enyo-tabbutton.enyo-middle.enyo-button-disabled,
+ .enyo-tabbutton.enyo-last.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 250 2 300 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-single.enyo-button-disabled,
+ .enyo-tabbutton.enyo-single.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 550 15 0 15;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-first.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 100 2 450 15;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-last.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 400 15 150 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+--- b/framework/build/palm/themes/Heritage/css/Recessed.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/Recessed.css	2026-12-10 11:43:58
+@@ -10,4 +10,6 @@
+ 	border-image: url(../images/roundy-shadow.png) 14 14;
+ 	-webkit-border-image: url(../images/roundy-shadow.png) 14 14;
+ 	-moz-border-image: url(../images/roundy-shadow.png) 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+--- b/framework/build/palm/themes/Heritage/css/Slider.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/Slider.css	2026-12-10 11:43:58
+@@ -26,6 +26,8 @@
+ 	-webkit-border-image: url(../images/slider.png) 0 4 0 4 repeat repeat;
+ 	margin: 22px 25px 21px;
+ 	position:relative;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-slider-inner {
+--- b/framework/build/palm/themes/Heritage/css/ToggleButton.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/ToggleButton.css	2026-12-10 11:43:58
+@@ -9,21 +9,29 @@
+ .enyo-toggle-button.on {
+ 	border-width: 0px 36px 0px 15px;
+ 	-webkit-border-image: url(../images/toggle-button.png) 1 36 97 15 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-toggle-button.off {
+ 	border-width: 0px 15px 0px 36px;
+ 	-webkit-border-image: url(../images/toggle-button.png) 33 15 65 36 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-toggle-button.disabled.on {
+ 	border-width: 0px 36px 0px 15px;
+ 	-webkit-border-image: url(../images/toggle-button.png) 65 36 33 15 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-toggle-button.disabled.off {
+ 	border-width: 0px 15px 0px 36px;
+ 	-webkit-border-image: url(../images/toggle-button.png) 97 15 1 36 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-toggle-label-off, .enyo-toggle-label-on {
+--- b/framework/build/palm/themes/Heritage/css/ToolButton.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/ToolButton.css	2026-12-10 11:43:58
+@@ -24,16 +24,24 @@
+ 
+ .enyo-tool-button, .enyo-tool-button.enyo-tool-button-captioned {
+ 	-webkit-border-image: url(../images/palm-menu-button.png) 0 25 200 25;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-tool-button.enyo-button-down {
+ 	-webkit-border-image: url(../images/palm-menu-button.png) 50 25 150 25;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-tool-button.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/palm-menu-button.png) 100 25 100 25;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-tool-button.enyo-button-depressed.enyo-button-down {
+ 	-webkit-border-image: url(../images/palm-menu-button.png) 150 25 50 25;
++	border-style: solid;
++	border-color: transparent;
+ }
+--- b/framework/build/palm/themes/Heritage/css/ToolInput.css	2026-12-10 11:43:31
++++ c/framework/build/palm/themes/Heritage/css/ToolInput.css	2026-12-10 11:43:58
+@@ -2,10 +2,14 @@
+ 	height: 50px;
+ 	border-width: 0 25px;
+ 	-webkit-border-image: url(../images/palm-menu-input.png) 0 25 50 25 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-tool-input-focus {
+ 	-webkit-border-image: url(../images/palm-menu-input.png) 50 25 0 25 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-tool-input-input {
+--- b/framework/lib/authlib/dialpadwidget/dialpad.css	2026-12-10 11:43:31
++++ c/framework/lib/authlib/dialpadwidget/dialpad.css	2026-12-10 11:43:58
+@@ -116,6 +116,8 @@
+ .dialpadbutton-top-middle.enyo-button-down,
+ .dialpadbutton-top-left.enyo-button-down  {
+ 	-webkit-border-image: url(../images/pin-key-highlight.png) 1 0 1 0;
++	border-style: solid;
++	border-color: transparent;
+ }
+ .dialpadbutton-left.enyo-button-down,
+ .dialpadbutton-middle.enyo-button-down,
+@@ -140,14 +142,20 @@
+ 	height: 66px;
+ 	border-width: 0 26px;
+ 	-webkit-border-image: url(images/dial-button.png) 0 26 132 26 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .dial-button.enyo-button-down {
+ 	-webkit-border-image: url(images/dial-button.png) 132 26 0 26 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .dial-button.enyo-button-disabled {
+ 	-webkit-border-image: url(images/dial-button.png) 66 26 66 26 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .pin-menu-button {
+@@ -156,10 +164,14 @@
+ 	border-width: 0 25px 0 25px;
+ 	font-size: 16px;
+ 	color: white;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .pin-menu-button.enyo-button-down {
+ 	-webkit-border-image: url(images/pin-menu-button-tall.png) 60 25 0 25 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .pinCardBackground {
+--- b/framework/lib/authlib/styles.css	2026-12-10 11:43:31
++++ c/framework/lib/authlib/styles.css	2026-12-10 11:43:58
+@@ -64,6 +64,8 @@
+ 	position: fixed;
+ 	top: 0px;
+ 	z-index: 120;
++	border-style: solid;
++	border-color: transparent;
+ }
+ .dialpad-container{
+ 		background: url(../authlib/images/pin-grid.png) left top no-repeat;
+--- b/framework/lib/contactsui/css/contactsui.css	2026-12-10 11:43:31
++++ c/framework/lib/contactsui/css/contactsui.css	2026-12-10 11:43:58
+@@ -4,6 +4,8 @@
+ 	-webkit-border-image: url(../images/bg_rowgroup.png) 10 10 repeat;
+ 	border-width: 10px;
+ 	margin: 10px 0;
++	border-style: solid;
++	border-color: transparent;
+ }
+ .enyo-popup .group-inner {
+ 	margin: -6px -8px;
+@@ -16,6 +18,8 @@
+ 	-webkit-border-image:url(../images/bg_search.png) 0 15 repeat;
+ 	border-width:0 15px;	
+ 	height:44px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ .enyo-contacts-list .contacts-search.enyo-input .enyo-input-input {
+ 	margin:0 7px;
+@@ -253,6 +257,8 @@
+   width: 320px;
+   border-width: 24px;
+   -webkit-border-image: url(../images/dialogbg.png) 24 stretch stretch;
++  border-style: solid;
++  border-color: transparent;
+ }
+ 
+ .contactsui-peoplepicker-container {
+--- b/framework/lib/telephony/dialpad/dialpad.css	2026-12-10 11:43:31
++++ c/framework/lib/telephony/dialpad/dialpad.css	2026-12-10 11:43:58
+@@ -116,6 +116,8 @@
+ .dialpadbutton-top-middle.enyo-button-down,
+ .dialpadbutton-top-left.enyo-button-down  {
+ 	-webkit-border-image: url(images/pin-key-highlight.png) 1 0 1 0;
++	border-style: solid;
++	border-color: transparent;
+ }
+ .dialpadbutton-left.enyo-button-down,
+ .dialpadbutton-middle.enyo-button-down,
+@@ -140,14 +142,20 @@
+ 	height: 66px;
+ 	border-width: 0 26px;
+ 	-webkit-border-image: url(images/dial-button.png) 0 26 132 26 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .dial-button.enyo-button-down {
+ 	-webkit-border-image: url(images/dial-button.png) 132 26 0 26 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .dial-button.enyo-button-disabled {
+ 	-webkit-border-image: url(images/dial-button.png) 66 26 66 26 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ .pinCardBackground {
+ 	background: url(images/backdrop-firstuse.png) top left;
+@@ -170,6 +178,8 @@
+ 	position: fixed;
+ 	top: 0px;
+ 	z-index: 120;
++	border-style: solid;
++	border-color: transparent;
+ }
+ .dialpad-container{
+ 		background: url(images/pin-grid.png) left top no-repeat;
+--- b/framework/source/palm/system/dashboard-window/dashboard.css	2026-12-10 11:43:31
++++ c/framework/source/palm/system/dashboard-window/dashboard.css	2026-12-10 11:43:58
+@@ -90,11 +90,15 @@
+ 	-webkit-border-image: url(images/dashboard-newitem-badge.png) 0 12 28 12 repeat stretch;
+ 	-webkit-box-sizing: border-box;
+ 	border-width: 0px 12px 0px 12px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .palm-dashboard-icon-container:active .dashboard-newitem,
+ .palm-dashboard-icon-container.selected .dashboard-newitem {
+ 	-webkit-border-image: url(images/dashboard-newitem-badge.png) 28 12 0 12 repeat stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .dashboard-count-label {
+--- b/framework/source/palm/themes/Heritage/css/AlertButton.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/AlertButton.css	2026-12-10 11:43:58
+@@ -14,10 +14,14 @@
+ .enyo-alert-button {
+ 	background-color: #c70000;
+ 	-webkit-border-image: url(../images/alert-button.png) 0 14 111 14 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-alert-button.enyo-button-down {
+ 	-webkit-border-image: url(../images/alert-button.png) 37 14 74 14 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* undo button (often cancel) */
+@@ -25,8 +29,12 @@
+ .enyo-alert-button-undo {
+ 	background-color: white;
+ 	-webkit-border-image: url(../images/alert-button.png) 74 14 37 14 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-alert-button-undo.enyo-button-down {
+ 	-webkit-border-image: url(../images/alert-button.png) 111 14 0 14 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+--- b/framework/source/palm/themes/Heritage/css/AppMenu.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/AppMenu.css	2026-12-10 11:43:58
+@@ -8,6 +8,8 @@
+ 	top: -2px;
+ 	left: 4px;
+ 	min-width: 210px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-appmenu-inner {
+@@ -26,6 +28,8 @@
+ .enyo-appmenu .enyo-item {
+ 	-webkit-border-image: url(../images/system-menu-item-divider.png) 1 0 1 0 stretch;
+ 	border-bottom: 0px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-appmenu .enyo-item.enyo-first, .enyo-appmenu .enyo-item.enyo-single {
+--- b/framework/source/palm/themes/Heritage/css/Button.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/Button.css	2026-12-10 11:43:58
+@@ -24,18 +24,26 @@
+ 
+ .enyo-button {
+ 	-webkit-border-image: url(../images/palm-button-medium.png) 0 17 104 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button.enyo-button-down {
+ 	-webkit-border-image: url(../images/palm-button-medium.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/palm-button-medium.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/palm-button-medium.png) 104 17 0 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* light button (often cancel) */
+@@ -43,15 +51,21 @@
+ .enyo-button-light {
+ 	color: #332;
+ 	-webkit-border-image: url(../images/palm-button-light.png) 0 17 104 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-light.enyo-button-down {
+ 	-webkit-border-image: url(../images/palm-button-light.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-light.enyo-button-disabled {
+ 	color: #777;
+ 	-webkit-border-image: url(../images/palm-button-light.png) 104 17 0 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* affirmative (green) */
+@@ -59,14 +73,20 @@
+ .enyo-button-affirmative {
+ 	color: #fff;
+ 	-webkit-border-image: url(../images/palm-button-affirmative.png) 0 17 104 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-affirmative.enyo-button-down {
+ 	-webkit-border-image: url(../images/palm-button-affirmative.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-affirmative.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/palm-button-affirmative.png) 104 17 0 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* negative (red) */
+@@ -74,42 +94,60 @@
+ .enyo-button-negative {
+ 	color: #fff;
+ 	-webkit-border-image: url(../images/palm-button-negative.png) 0 17 104 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-negative.enyo-button-down {
+ 	-webkit-border-image: url(../images/palm-button-negative.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-negative.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/palm-button-negative.png) 104 17 0 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* dark */
+ 
+ .enyo-button-dark {
+ 	-webkit-border-image: url(../images/palm-button-dark.png) 0 17 104 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-dark.enyo-button-down {
+ 	-webkit-border-image: url(../images/palm-button-dark.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-dark.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/palm-button-dark.png) 104 17 0 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* notification button */
+ 
+ .enyo-notification-button {
+ 	-webkit-border-image: url(../images/palm-button-medium.png) 0 17 104 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-notification-button.enyo-button-down, .enyo-notification-button.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/palm-button-medium.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-notification-button.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/palm-button-medium.png) 104 17 0 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* notification button (affirmative) */
+@@ -117,40 +155,58 @@
+ .enyo-notification-button-affirmative {
+ 	color: #fff;
+ 	-webkit-border-image: url(../images/palm-button-affirmative.png) 0 17 104 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-notification-button-affirmative.enyo-button-down, .enyo-notification-button-affirmative.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/palm-button-affirmative.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-notification-button-affirmative.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/palm-button-affirmative.png) 104 17 0 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ /* notification button (negative) */
+ 
+ .enyo-notification-button-negative {
+ 	color: #fff;
+ 	-webkit-border-image: url(../images/palm-button-negative.png) 0 17 104 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-notification-button-negative.enyo-button-down, .enyo-notification-button-negative.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/palm-button-negative.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-notification-button-negative.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/palm-button-negative.png) 104 17 0 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* notification button (alternate) */
+ 
+ .enyo-notification-button-alternate {
+ 	-webkit-border-image: url(../images/palm-button-dark.png) 0 17 104 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-notification-button-alternate.enyo-button-down, .enyo-notification-button-alternate.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/palm-button-dark.png) 52 17 52 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-notification-button-alternate.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/palm-button-dark.png) 104 17 0 17 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+--- b/framework/source/palm/themes/Heritage/css/ButtonHeader.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/ButtonHeader.css	2026-12-10 11:43:58
+@@ -16,16 +16,24 @@
+ 
+ .enyo-button-header.enyo-button {
+ 	-webkit-border-image: url(../images/palm-menu-button.png) 0 25 200 25;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-header.enyo-button-down {
+ 	-webkit-border-image: url(../images/palm-menu-button.png) 50 25 150 25;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-header.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/palm-menu-button.png) 100 25 100 25;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button-header.enyo-button-depressed.enyo-button-down {
+ 	-webkit-border-image: url(../images/palm-menu-button.png) 150 25 50 25;
++	border-style: solid;
++	border-color: transparent;
+ }
+\ No newline at end of file
+--- b/framework/source/palm/themes/Heritage/css/Divider.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/Divider.css	2026-12-10 11:43:58
+@@ -14,6 +14,8 @@
+ 	min-width: 4px;
+ 	border-width: 0px;
+ 	-webkit-border-image: url(../images/enyo-divider-border.png) 0 6 0 6 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-divider-right-cap {
+--- b/framework/source/palm/themes/Heritage/css/FancyInput.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/FancyInput.css	2026-12-10 11:43:58
+@@ -36,6 +36,8 @@
+ 	border-image: url(../images/roundy-shadow-top.png) 14 14 3 14;
+ 	-webkit-border-image: url(../images/roundy-shadow-top.png) 14 14 3 14;
+ 	-moz-border-image: url(../images/roundy-shadow-top.png) 14 14 3 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .rounded.enyo-last > .enyo-flat-shadow {
+@@ -44,6 +46,8 @@
+ 	border-image: url(../images/roundy-shadow-bottom.png) 3 14 14 14;
+ 	-webkit-border-image: url(../images/roundy-shadow-bottom.png) 3 14 14 14;
+ 	-moz-border-image: url(../images/roundy-shadow-bottom.png) 3 14 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .rounded.enyo-single > .enyo-flat-shadow {
+@@ -51,6 +55,8 @@
+ 	border-image: url(../images/roundy-shadow.png) 14 14;
+ 	-webkit-border-image: url(../images/roundy-shadow.png) 14 14;
+ 	-moz-border-image: url(../images/roundy-shadow.png) 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ 
+@@ -61,6 +67,8 @@
+ 	border-image: url(../images/flat-shadow.png) 14 14;
+ 	-webkit-border-image: url(../images/flat-shadow.png) 14 14;
+ 	-moz-border-image: url(../images/flat-shadow.png) 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-roundy-shadow-top {
+@@ -70,6 +78,8 @@
+ 	border-image: url(../images/roundy-shadow-top.png) 14 14 3 14;
+ 	-webkit-border-image: url(../images/roundy-shadow-top.png) 14 14 3 14;
+ 	-moz-border-image: url(../images/roundy-shadow-top.png) 14 14 3 14;
++	border-style: solid;
++	border-color: transparent;
+ }	
+ 		
+ .enyo-roundy-shadow-top-inner {
+@@ -83,6 +93,8 @@
+ 	border-image: url(../images/roundy-shadow-bottom.png) 3 14 14 14;
+ 	-webkit-border-image: url(../images/roundy-shadow-bottom.png) 3 14 14 14;
+ 	-moz-border-image: url(../images/roundy-shadow-bottom.png) 3 14 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-roundy-shadow-bottom-inner {
+--- b/framework/source/palm/themes/Heritage/css/Group.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/Group.css	2026-12-10 11:43:58
+@@ -4,6 +4,8 @@
+ 	-moz-border-image: url(../images/group.png) 14 14;
+ 	border-image: url(../images/group.png) 14 14;
+ 	margin: 8px 0px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-group-inner {
+@@ -20,6 +22,8 @@
+ 	-moz-border-image: url(../images/group-labeled.png) 36 14 14 14;
+ 	border-image: url(../images/group-labeled.png) 36 14 14 14;
+ 	margin: 8px 0px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-group-label {
+--- b/framework/source/palm/themes/Heritage/css/GroupedToolButton.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/GroupedToolButton.css	2026-12-10 11:43:58
+@@ -20,90 +20,130 @@
+ 	padding: 0px 13px 0px 0px;
+ 	border-width: 0px 1px 0px 23px;
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 0 1 950 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-middle {
+ 	padding: 0px 14px 0px 14px;
+ 	border-width: 0px 1px 0px 1px;
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 250 1 700 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-single {
+ 	padding: 0px 14px 0px 14px;
+ 	border-width: 0px 23px 0px 23px;
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 750 23 200 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-last {
+ 	padding: 0px 0px 0px 13px;
+ 	border-width: 0px 23px 0px 1px;
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 500 23 450 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* down */
+ .enyo-grouped-toolbutton.enyo-first.enyo-button-down {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 50 1 900 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-middle.enyo-button-down {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 300 1 650 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-single.enyo-button-down {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 800 23 150 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-last.enyo-button-down {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 550 23 400 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* depressed */
+ .enyo-grouped-toolbutton.enyo-first.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 100 1 850 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-middle.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 350 1 600 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-single.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 850 23 100 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-last.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 600 23 350 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* depressed + down */
+ .enyo-grouped-toolbutton.enyo-first.enyo-button-depressed.enyo-button-down {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 150 1 800 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-middle.enyo-button-depressed.enyo-button-down {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 400 1 550 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-single.enyo-button-depressed.enyo-button-down {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 900 23 50 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-last.enyo-button-depressed.enyo-button-down {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 650 23 300 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* disabled */
+ .enyo-grouped-toolbutton.enyo-first.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 200 1 750 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-middle.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 450 1 500 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-single.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 950 23 0 23;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-grouped-toolbutton.enyo-last.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/grouped-toolbutton.png) 700 23 250 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+\ No newline at end of file
+--- b/framework/source/palm/themes/Heritage/css/Header.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/Header.css	2026-12-10 11:43:58
+@@ -5,6 +5,8 @@
+ 	min-height: 50px;
+ 	color: #444;
+ 	background-color: inherit;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-header-inner {
+--- b/framework/source/palm/themes/Heritage/css/Input.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/Input.css	2026-12-10 11:43:58
+@@ -7,6 +7,8 @@
+ 
+ .enyo-input-focus {
+ 	-webkit-border-image: url(../images/input-middle-focus.png) 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-input-input {
+@@ -40,16 +42,22 @@
+ 	padding-bottom: 11px;
+ 	border-width: 14px 14px 3px 14px;
+ 	-webkit-border-image: url(../images/input-first-focus.png) 14 14 3 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-last.enyo-input-focus {
+ 	padding-top: 11px;
+ 	border-width: 3px 14px 14px 14px;
+ 	-webkit-border-image: url(../images/input-last-focus.png) 3 14 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-single.enyo-input-focus {
+ 	background-color: transparent;
+ 	border-width: 14px;
+ 	-webkit-border-image: url(../images/input-focus.png) 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+\ No newline at end of file
+--- b/framework/source/palm/themes/Heritage/css/MenuInput.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/MenuInput.css	2026-12-10 11:43:58
+@@ -3,10 +3,14 @@
+ 	line-height: 50px;
+ 	border-width: 0 25px;
+ 	-webkit-border-image: url(../images/palm-menu-input.png) 0 25 50 25 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-menu-input-focus {
+ 	-webkit-border-image: url(../images/palm-menu-input.png) 50 25 0 25 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-menu-input-inner {
+--- b/framework/source/palm/themes/Heritage/css/Picker.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/Picker.css	2026-12-10 11:43:58
+@@ -10,6 +10,8 @@
+ 	font-size: inherited;
+ 	border-width: 19px;
+ 	-webkit-border-image: url(../images/popup-picker.png) 19;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-picker-item-selected {
+--- b/framework/source/palm/themes/Heritage/css/PickerButton.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/PickerButton.css	2026-12-10 11:43:58
+@@ -2,6 +2,8 @@
+ 	-webkit-border-image: url(../images/background-pill.png) 19;
+ 	border-width: 19px;
+ 	margin: 0 5px -2px -1px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-picker-button-caption {
+@@ -15,12 +17,18 @@
+ 
+ .enyo-picker-button.enyo-button {
+ 	-webkit-border-image: url(../images/background-pill.png) 19;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-picker-button.enyo-button-down {
+ 	-webkit-border-image: url(../images/background-pill-downstate.png) 19;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-picker-button.enyo-button-focus {
+ 	-webkit-border-image: url(../images/background-pill-focus.png) 19;
++	border-style: solid;
++	border-color: transparent;
+ }
+--- b/framework/source/palm/themes/Heritage/css/Popup.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/Popup.css	2026-12-10 11:43:58
+@@ -8,6 +8,8 @@
+ 	-webkit-box-sizing: border-box;
+ 	border-width: 24px;
+ 	-webkit-border-image: url(../images/popup-heritage.png) 24 24 24 24 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-popup-inner {
+--- b/framework/source/palm/themes/Heritage/css/ProgressBar.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/ProgressBar.css	2026-12-10 11:43:58
+@@ -4,6 +4,8 @@
+ 	-webkit-border-image: url(../images/progress-bar.png) 0 6 0 6 repeat repeat;
+ 	-webkit-box-sizing: border-box;
+ 	position:relative;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-bar-inner {
+@@ -12,4 +14,6 @@
+ 	border-width: 0 6px;
+ 	position: absolute;
+ 	-webkit-border-image: url(../images/progress-bar-inner.png) 0 6 0 6 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+\ No newline at end of file
+--- b/framework/source/palm/themes/Heritage/css/ProgressButton.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/ProgressButton.css	2026-12-10 11:43:58
+@@ -5,6 +5,8 @@
+ 	-webkit-box-sizing: border-box;
+ 	color: white;
+ 	position:relative;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-button-inner {
+@@ -13,6 +15,8 @@
+ 	border-width: 0 25px;
+ 	position: absolute;
+ 	-webkit-border-image: url(../images/progress-button-inner.png) 0 25 0 25 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-button-client {
+--- b/framework/source/palm/themes/Heritage/css/RadioButton.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/RadioButton.css	2026-12-10 11:43:58
+@@ -21,24 +21,32 @@
+ 	padding: 0px 13px 0px 14px;
+ 	border-width: 0px 2px 0px 1px;
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 150 2 400 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-single, .enyo-tabbutton.enyo-single {
+ 	padding: 0px 13px 0px 14px;
+ 	border-width: 0px 15px 0px 15px;
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 450 15 100 15;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-first {
+ 	padding: 0px 13px 0px 0px;
+ 	border-width: 0px 2px 0px 15px;
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 0 2 550 15;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-last {
+ 	padding: 0px 0px 0px 13px;
+ 	border-width: 0px 15px 0px 1px;
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 300 15 250 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-button-disabled {
+@@ -61,6 +69,8 @@
+ .enyo-tabbutton.enyo-last.enyo-button-depressed,
+ .enyo-tabbutton.enyo-last.enyo-button-down {
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 200 2 350 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-single.enyo-button-depressed,
+@@ -68,16 +78,22 @@
+ .enyo-tabbutton.enyo-single.enyo-button-depressed,
+ .enyo-tabbutton.enyo-single.enyo-button-down {
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 500 15 50 15;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-first.enyo-button-depressed,
+ .enyo-radiobutton.enyo-first.enyo-button-down {
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 50 2 500 15;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-last.enyo-button-depressed,
+ .enyo-radiobutton.enyo-last.enyo-button-down {
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 350 15 200 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* disabled */
+@@ -87,17 +103,25 @@
+ .enyo-tabbutton.enyo-middle.enyo-button-disabled,
+ .enyo-tabbutton.enyo-last.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 250 2 300 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-single.enyo-button-disabled,
+ .enyo-tabbutton.enyo-single.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 550 15 0 15;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-first.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 100 2 450 15;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-radiobutton.enyo-last.enyo-button-disabled {
+ 	-webkit-border-image: url(../images/radiobutton-heritage.png) 400 15 150 1;
++	border-style: solid;
++	border-color: transparent;
+ }
+--- b/framework/source/palm/themes/Heritage/css/Recessed.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/Recessed.css	2026-12-10 11:43:58
+@@ -10,4 +10,6 @@
+ 	border-image: url(../images/roundy-shadow.png) 14 14;
+ 	-webkit-border-image: url(../images/roundy-shadow.png) 14 14;
+ 	-moz-border-image: url(../images/roundy-shadow.png) 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+--- b/framework/source/palm/themes/Heritage/css/Slider.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/Slider.css	2026-12-10 11:43:58
+@@ -26,6 +26,8 @@
+ 	-webkit-border-image: url(../images/slider.png) 0 4 0 4 repeat repeat;
+ 	margin: 22px 25px 21px;
+ 	position:relative;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-slider-inner {
+--- b/framework/source/palm/themes/Heritage/css/ToggleButton.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/ToggleButton.css	2026-12-10 11:43:58
+@@ -9,21 +9,29 @@
+ .enyo-toggle-button.on {
+ 	border-width: 0px 36px 0px 15px;
+ 	-webkit-border-image: url(../images/toggle-button.png) 1 36 97 15 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-toggle-button.off {
+ 	border-width: 0px 15px 0px 36px;
+ 	-webkit-border-image: url(../images/toggle-button.png) 33 15 65 36 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-toggle-button.disabled.on {
+ 	border-width: 0px 36px 0px 15px;
+ 	-webkit-border-image: url(../images/toggle-button.png) 65 36 33 15 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-toggle-button.disabled.off {
+ 	border-width: 0px 15px 0px 36px;
+ 	-webkit-border-image: url(../images/toggle-button.png) 97 15 1 36 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-toggle-label-off, .enyo-toggle-label-on {
+--- b/framework/source/palm/themes/Heritage/css/ToolButton.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/ToolButton.css	2026-12-10 11:43:58
+@@ -24,16 +24,24 @@
+ 
+ .enyo-tool-button, .enyo-tool-button.enyo-tool-button-captioned {
+ 	-webkit-border-image: url(../images/palm-menu-button.png) 0 25 200 25;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-tool-button.enyo-button-down {
+ 	-webkit-border-image: url(../images/palm-menu-button.png) 50 25 150 25;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-tool-button.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/palm-menu-button.png) 100 25 100 25;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-tool-button.enyo-button-depressed.enyo-button-down {
+ 	-webkit-border-image: url(../images/palm-menu-button.png) 150 25 50 25;
++	border-style: solid;
++	border-color: transparent;
+ }
+--- b/framework/source/palm/themes/Heritage/css/ToolInput.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Heritage/css/ToolInput.css	2026-12-10 11:43:58
+@@ -2,10 +2,14 @@
+ 	height: 50px;
+ 	border-width: 0 25px;
+ 	-webkit-border-image: url(../images/palm-menu-input.png) 0 25 50 25 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-tool-input-focus {
+ 	-webkit-border-image: url(../images/palm-menu-input.png) 50 25 0 25 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-tool-input-input {
+--- b/framework/source/palm/themes/Onyx/css/AppMenu.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/AppMenu.css	2026-12-10 11:43:58
+@@ -13,7 +13,9 @@
+ 	-webkit-transition-property: opacity, -webkit-tranform;
+ 	-webkit-transition-duration: 0.5s, 0.5s;
+ 	-webkit-transform: translateY(-100%);
+-	*/
++	*/;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /*
+@@ -32,5 +34,7 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-popup.enyo-appmenu {
+ 		-webkit-border-image: url(../images-1.5/appmenu.png) 18 36 30 36 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+\ No newline at end of file
+--- b/framework/source/palm/themes/Onyx/css/AppMenuItem.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/AppMenuItem.css	2026-12-10 11:43:58
+@@ -4,6 +4,8 @@
+ 	border-bottom: 2px;
+ 	padding: 10px 7px 10px 5px;
+ 	font-size: 18px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-appmenu-item.enyo-held {
+@@ -19,6 +21,8 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-appmenu-item.enyo-item { 
+ 		-webkit-border-image: url(../images-1.5/appmenu-divider.png) 0 0 3 0 stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-appmenu-item.enyo-held {
+--- b/framework/source/palm/themes/Onyx/css/Button.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/Button.css	2026-12-10 11:43:58
+@@ -14,19 +14,27 @@
+ 	margin: 3px;
+ 	color: #292929;
+ 	background-color: rgba(255,255,255,0.8);
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-button.enyo-button-down, .enyo-button.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/button-down.png) 4 4 4 4 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-button {
+ 		-webkit-border-image: url(../images-1.5/button-up.png) 6 6 6 6 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-button.enyo-button-down, .enyo-button.enyo-button-depressed {
+ 		-webkit-border-image: url(../images-1.5/button-down.png) 6 6 6 6 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+--- b/framework/source/palm/themes/Onyx/css/ConfirmPrompt.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/ConfirmPrompt.css	2026-12-10 11:43:58
+@@ -7,6 +7,8 @@
+ 	-webkit-box-sizing: border-box;
+ 	border-width: 20px 0px;
+ 	background-color: #fff;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-confirmprompt-button {
+@@ -16,5 +18,7 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-confirmprompt-scrim {
+ 		-webkit-border-image: url(../images-1.5/confirmprompt-background.png) 30 0 stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+\ No newline at end of file
+--- b/framework/source/palm/themes/Onyx/css/Dialog.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/Dialog.css	2026-12-10 11:43:58
+@@ -4,6 +4,8 @@
+ 	bottom: 0;
+ 	border-width: 32px 24px 32px 24px;
+ 	-webkit-border-image: url(../images/toaster-dialog.png) 32 24 32 24 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-dialog-inner {
+@@ -14,5 +16,7 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-toaster-dialog {
+ 		-webkit-border-image: url(../images-1.5/toaster-dialog.png) 48 36 48 36 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+\ No newline at end of file
+--- b/framework/source/palm/themes/Onyx/css/FilePicker.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/FilePicker.css	2026-12-10 11:43:58
+@@ -2,6 +2,8 @@
+ 	width: 450px;
+ 	border-width: 24px;
+ 	-webkit-border-image: url(../images/filepicker.png) 25 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-filepicker-container {
+@@ -18,25 +20,35 @@
+ 	border-width: 14px;
+ 	-webkit-border-image: url(../images/dialog-group-unlabeled.png) 14 14 repeat repeat;
+ 	margin: 8px 0;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-filepicker-mainview .enyo-group.labeled {
+ 	border-width: 36px 14px 14px 14px;
+ 	-webkit-border-image: url(../images/dialog-group-labeled.png) 36 14 14 14 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-filepicker {
+ 		-webkit-border-image: url(../images-1.5/filepicker.png) 36 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-filepicker-mainview .enyo-group,
+ 	.enyo-filepicker-mainview .group {
+ 		-webkit-border-image: url(../images-1.5/modaldialog-group-unlabeled.png) 21 21 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-filepicker-mainview .enyo-group.labeled {
+ 		-webkit-border-image: url(../images-1.5/modaldialog-group-labeled.png) 54 21 21 21 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+--- b/framework/source/palm/themes/Onyx/css/Group.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/Group.css	2026-12-10 11:43:58
+@@ -2,6 +2,8 @@
+ 	border-width: 14px 14px 14px 14px;
+ 	-webkit-border-image: url(../images/group-unlabeled.png) 14 14 repeat repeat;
+ 	margin: 8px 3px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-group-inner {
+@@ -16,14 +18,20 @@
+ 	border-width: 36px 14px 14px 14px;
+ 	-webkit-border-image: url(../images/group-labeled.png) 36 14 14 14 repeat repeat;
+ 	margin: 8px 3px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-group {
+ 		-webkit-border-image: url(../images-1.5/group-unlabeled.png) 21 21 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	.enyo-group.labeled {
+ 		-webkit-border-image: url(../images-1.5/group-labeled.png) 54 21 21 21 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+--- b/framework/source/palm/themes/Onyx/css/GroupedToolButton.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/GroupedToolButton.css	2026-12-10 11:43:58
+@@ -29,76 +29,108 @@
+ 
+ 	.enyo-grouped-toolbutton.enyo-first {
+ 		-webkit-border-image: url(../images/radiobutton.png) 0 16 556 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-first.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton.enyo-first.enyo-button-down {
+ 		-webkit-border-image: url(../images/radiobutton.png) 37 16 519 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-middle {
+ 		-webkit-border-image: url(../images/radiobutton.png) 74 16 482 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-middle.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton.enyo-middle.enyo-button-down {
+ 		-webkit-border-image: url(../images/radiobutton.png) 111 16 445 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-last {
+ 		-webkit-border-image: url(../images/radiobutton.png) 148 16 408 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-last.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton.enyo-last.enyo-button-down {
+ 		-webkit-border-image: url(../images/radiobutton.png) 185 16 371 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-single {
+ 		-webkit-border-image: url(../images/radiobutton.png) 222 16 334 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-single.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(../images/radiobutton.png) 259 16 297 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	/* dark */
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-first {
+ 		-webkit-border-image: url(../images/radiobutton.png) 296 16 260 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-first.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton-dark.enyo-first.enyo-button-down {
+ 		-webkit-border-image: url(../images/radiobutton.png) 333 16 223 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-middle {
+ 		-webkit-border-image: url(../images/radiobutton.png) 370 16 186 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-middle.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton-dark.enyo-middle.enyo-button-down {
+ 		-webkit-border-image: url(../images/radiobutton.png) 407 16 149 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-last {
+ 		-webkit-border-image: url(../images/radiobutton.png) 444 16 112 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-last.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton-dark.enyo-last.enyo-button-down {
+ 		-webkit-border-image: url(../images/radiobutton.png) 481 16 75 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-single {
+ 		-webkit-border-image: url(../images/radiobutton.png) 518 16 38 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-single.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton-dark.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(../images/radiobutton.png) 555 16 1 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -106,75 +138,107 @@
+ 
+ 	.enyo-grouped-toolbutton.enyo-first {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 0 16 834 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-first.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton.enyo-first.enyo-button-down {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 55 16 779 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-middle {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 110 16 724 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-middle.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton.enyo-middle.enyo-button-down {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 165 16 669 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-last {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 220 16 614 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-last.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton.enyo-last.enyo-button-down {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 275 16 559 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-single {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 330 16 504 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton.enyo-single.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 385 16 449 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	/* dark */
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-first {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 440 16 394 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-first.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton-dark.enyo-first.enyo-button-down {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 495 16 339 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-middle {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 550 16 284 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-middle.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton-dark.enyo-middle.enyo-button-down {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 605 16 229 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-last {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 660 16 174 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-last.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton-dark.enyo-last.enyo-button-down {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 715 16 119 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-single {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 770 16 64 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-grouped-toolbutton-dark.enyo-single.enyo-button-depressed,
+ 	.enyo-grouped-toolbutton-dark.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 825 16 9 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+\ No newline at end of file
+--- b/framework/source/palm/themes/Onyx/css/Header.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/Header.css	2026-12-10 11:43:58
+@@ -11,7 +11,9 @@
+ 	*/
+ 	/*
+ 	-webkit-box-shadow: 0 0 4px #888;
+-	*/
++	*/;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-header.enyo-header-dark {
+@@ -19,15 +21,21 @@
+ 	border-width: 2px 0;
+ 	background-color: #343434;
+ 	color: #fff;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-header {
+ 		-webkit-border-image: url(../images-1.5/header.png) 3 0;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-header.enyo-header-dark {
+ 		-webkit-border-image: url(../images/toolbar.png) 3 6 repeat stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+--- b/framework/source/palm/themes/Onyx/css/Input.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/Input.css	2026-12-10 11:43:58
+@@ -8,11 +8,15 @@
+ 
+ .enyo-input.enyo-input-focus {
+ 	-webkit-border-image: url(../images/input-focus.png) 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-input.enyo-input-focus {
+ 		-webkit-border-image: url(../images-1.5/input-focus.png) 21 21;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+@@ -63,12 +67,16 @@
+ 	padding-bottom: 12px;
+ 	border-width: 14px 14px 2px 14px;
+ 	-webkit-border-image: url(../images/input-first-focus.png) 14 14 2 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-last.enyo-input.enyo-input-focus, .enyo-last > .enyo-input.enyo-input-focus {
+ 	padding-top: 12px;
+ 	border-width: 2px 14px 14px 14px;
+ 	-webkit-border-image: url(../images/input-last-focus.png) 2 14 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /* NOTE: .enyo-middle is a boxy input type automatically applied when the input is the middle item in a group
+@@ -78,17 +86,25 @@
+ 	background-color: transparent;
+ 	border-width: 14px;
+ 	-webkit-border-image: url(../images/input-middle-focus.png) 14 14;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-first.enyo-input.enyo-input-focus, .enyo-first > .enyo-input.enyo-input-focus {
+ 		-webkit-border-image: url(../images-1.5/input-first-focus.png) 21 21 3 21;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	.enyo-last.enyo-input.enyo-input-focus, .enyo-last > .enyo-input.enyo-input-focus {
+ 		-webkit-border-image: url(../images-1.5/input-last-focus.png) 3 21 21 21;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-box-input.enyo-input.enyo-input-focus, .enyo-middle.enyo-input.enyo-input-focus, .enyo-middle > .enyo-input.enyo-input-focus {
+ 		-webkit-border-image: url(../images-1.5/input-middle-focus.png) 21 21;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+--- b/framework/source/palm/themes/Onyx/css/Menu.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/Menu.css	2026-12-10 11:43:58
+@@ -10,7 +10,9 @@
+ 	-webkit-transform: scale(0);
+ 	-webkit-transform-origin: 50% 0;
+ 	opacity: 0;
+-	*/
++	*/;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ /*
+@@ -60,6 +62,8 @@
+ 	}
+ 	.enyo-popup.enyo-popup-menu {
+ 		-webkit-border-image: url(../images-1.5/menu-background.png) 30 30 30 30 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+--- b/framework/source/palm/themes/Onyx/css/ModalDialog.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/ModalDialog.css	2026-12-10 11:43:58
+@@ -5,6 +5,8 @@
+ 	-webkit-transition-property: opacity;
+ 	-webkit-transition-duration: 0.5s;
+ 	opacity: 0;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-modaldialog.enyo-modaldialog-open {
+@@ -24,24 +26,34 @@
+ 	border-width: 14px;
+ 	-webkit-border-image: url(../images/dialog-group-unlabeled.png) 14 14 repeat repeat;
+ 	margin: 8px 0;
++	border-style: solid;
++	border-color: transparent;
+ }
+ .enyo-modaldialog-container .enyo-group.labeled {
+ 	border-width: 36px 14px 14px 14px;
+ 	-webkit-border-image: url(../images/dialog-group-labeled.png) 36 14 14 14 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-modaldialog {
+ 		-webkit-border-image: url(../images-1.5/dialog.png) 63 36 36 36 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-modaldialog-container .enyo-group,
+ 	.enyo-modaldialog-container .group {
+ 		-webkit-border-image: url(../images-1.5/dialog-group-unlabeled.png) 21 21 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-modaldialog-container .enyo-group.labeled {
+ 		-webkit-border-image: url(../images-1.5/dialog-group-labeled.png) 54 21 21 21 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+--- b/framework/source/palm/themes/Onyx/css/PickerButton.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/PickerButton.css	2026-12-10 11:43:58
+@@ -3,6 +3,8 @@
+ 	border-width: 10px;
+ 	font-size: 16px;
+ 	line-height: 32px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-picker-button-caption {
+@@ -13,26 +15,38 @@
+ 
+ .enyo-picker-button.enyo-button {
+ 	-webkit-border-image: url(../images/picker-pill.png) 10;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-picker-button.enyo-button-down {
+ 	-webkit-border-image: url(../images/picker-pill-downstate.png) 10;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-picker-button.enyo-button-focus {
+ 	-webkit-border-image: url(../images/picker-pill-focus.png) 10;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-picker-button {
+ 		-webkit-border-image: url(../images-1.5/picker-pill.png) 15;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-picker-button.enyo-button-down {
+ 		-webkit-border-image: url(../images-1.5/picker-pill-downstate.png) 15;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-picker-button.enyo-button-focus {
+ 		-webkit-border-image: url(../images-1.5/picker-pill-focus.png) 15;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+\ No newline at end of file
+--- b/framework/source/palm/themes/Onyx/css/Popup.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/Popup.css	2026-12-10 11:43:58
+@@ -9,11 +9,15 @@
+ 	-webkit-box-sizing: border-box;
+ 	border-width: 24px;
+ 	-webkit-border-image: url(../images/popup.png) 24 24 24 24 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-popup {
+ 		-webkit-border-image: url(../images-1.5/popup.png) 36 36 36 36 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+--- b/framework/source/palm/themes/Onyx/css/PopupSelect.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/PopupSelect.css	2026-12-10 11:43:58
+@@ -1,4 +1,6 @@
+ .enyo-popupselect {
+ 	/*border-width: 19px;
+-	-webkit-border-image: url(../images/popupselect-background.png) 23 23 23 23 stretch stretch;*/
++	-webkit-border-image: url(../images/popupselect-background.png) 23 23 23 23 stretch stretch;*/;
++	border-style: solid;
++	border-color: transparent;
+ }
+\ No newline at end of file
+--- b/framework/source/palm/themes/Onyx/css/ProgressBar.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/ProgressBar.css	2026-12-10 11:43:58
+@@ -4,6 +4,8 @@
+ 	-webkit-border-image: url(../images/progress-bar.png) 0 4 0 4 repeat repeat;
+ 	-webkit-box-sizing: border-box;
+ 	position:relative;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-bar-inner {
+@@ -13,15 +15,21 @@
+ 	position: absolute;
+ 	z-index:10; /* for progressSlider altBarPosition */
+ 	-webkit-border-image: url(../images/progress-bar-inner.png) 0 4 0 4 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ } 
+ 
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-progress-bar {
+ 		-webkit-border-image: url(../images-1.5/progress-bar.png) 0 6 0 6 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	.enyo-progress-bar-inner {
+ 		-webkit-border-image: url(../images-1.5/progress-bar-inner.png) 0 6 0 6 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+--- b/framework/source/palm/themes/Onyx/css/ProgressBarItem.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/ProgressBarItem.css	2026-12-10 11:43:58
+@@ -5,6 +5,8 @@
+ 	-webkit-border-image: url(../images/progress-item.png) 12 0 12 0 repeat repeat;
+ 	-webkit-box-sizing: border-box;
+ 	position:relative;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-bar-item-inner {
+@@ -14,6 +16,8 @@
+ 	border-width: 0 8px 0 0;
+ 	position:absolute;
+ 	-webkit-border-image: url(../images/progress-item-inner.png) 0 8 0 0 repeat stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-bar-item-client {
+@@ -24,8 +28,12 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-progress-bar-item {
+ 		-webkit-border-image: url(../images-1.5/progress-item.png) 18 0 18 0 stretch repeat;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	.enyo-progress-bar-item-inner {
+ 		-webkit-border-image: url(../images-1.5/progress-item-inner.png) 0 12 0 0 repeat stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}	
+ }
+--- b/framework/source/palm/themes/Onyx/css/ProgressButton.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/ProgressButton.css	2026-12-10 11:43:58
+@@ -9,6 +9,8 @@
+ 	position:relative;
+ 	font-size: 18px;
+ 	line-height: 34px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-button-inner {
+@@ -19,6 +21,8 @@
+ 	border-radius: 5px;
+ 	position: absolute;
+ 	-webkit-border-image: url(../images/button.png) 4 4 4 4 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-button-client {
+@@ -38,10 +42,14 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-progress-button {
+ 		-webkit-border-image: url(../images-1.5/button-down.png) 6 6 6 6 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-progress-button-inner {
+ 		-webkit-border-image: url(../images-1.5/button.png) 6 6 6 6 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-progress-button-cancel {
+--- b/framework/source/palm/themes/Onyx/css/ProgressSlider.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/ProgressSlider.css	2026-12-10 11:43:58
+@@ -4,6 +4,8 @@
+ 	-webkit-border-image: url(../images/slider-track.png) 0 4 0 4 repeat repeat;
+ 	-webkit-box-sizing: border-box;
+ 	position:relative;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-slider-alt-bar, .enyo-progress-slider > .enyo-progress-bar-inner {
+@@ -12,26 +14,36 @@
+ 	margin: 0 -4px;
+ 	position: absolute;
+ 	-webkit-border-image: url(../images/slider-progress.png) 0 4 0 4 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-progress-slider-alt-bar {
+ 	z-index:5; /* under primary progress */
+ 	-webkit-border-image: url(../images/slider-progress-secondary.png) 0 4 0 4 repeat repeat;
+ 	-webkit-transition: width 0.3s ease;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-progress-slider {
+ 		-webkit-border-image: url(../images-1.5/slider-track.png) 0 6 0 6 repeat stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-progress-slider > .enyo-progress-bar-inner {
+ 		-webkit-border-image: url(../images-1.5/slider-progress.png) 0 6 0 6 repeat stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-progress-slider-alt-bar {
+ 		-webkit-border-image: url(../images-1.5/slider-progress-secondary.png) 0 6 0 6 repeat stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+--- b/framework/source/palm/themes/Onyx/css/RadioButton.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/RadioButton.css	2026-12-10 11:43:58
+@@ -44,38 +44,54 @@
+ @media (-webkit-max-device-pixel-ratio:1.49) { /* 1x */
+ 	.enyo-radiobutton.enyo-first {
+ 		-webkit-border-image: url(../images/radiobutton.png) 0 16 556 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-first.enyo-button-depressed,
+ 	.enyo-radiobutton.enyo-first.enyo-button-down {
+ 		-webkit-border-image: url(../images/radiobutton.png) 37 16 519 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-middle {
+ 		-webkit-border-image: url(../images/radiobutton.png) 74 16 482 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-middle.enyo-button-depressed,
+ 	.enyo-radiobutton.enyo-middle.enyo-button-down {
+ 		-webkit-border-image: url(../images/radiobutton.png) 111 16 445 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-last {
+ 		-webkit-border-image: url(../images/radiobutton.png) 148 16 408 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-last.enyo-button-depressed,
+ 	.enyo-radiobutton.enyo-last.enyo-button-down {
+ 		-webkit-border-image: url(../images/radiobutton.png) 185 16 371 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-single {
+ 		-webkit-border-image: url(../images/radiobutton.png) 222 16 334 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-single.enyo-button-depressed,
+ 	.enyo-radiobutton.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(../images/radiobutton.png) 259 16 297 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 
+@@ -83,38 +99,54 @@
+ 
+ 	.enyo-radiobutton-dark.enyo-first {
+ 		-webkit-border-image: url(../images/radiobutton.png) 296 16 260 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-first.enyo-button-depressed,
+ 	.enyo-radiobutton-dark.enyo-first.enyo-button-down {
+ 		-webkit-border-image: url(../images/radiobutton.png) 333 16 223 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-middle {
+ 		-webkit-border-image: url(../images/radiobutton.png) 370 16 186 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-middle.enyo-button-depressed,
+ 	.enyo-radiobutton-dark.enyo-middle.enyo-button-down {
+ 		-webkit-border-image: url(../images/radiobutton.png) 407 16 149 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-last {
+ 		-webkit-border-image: url(../images/radiobutton.png) 444 16 112 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-last.enyo-button-depressed,
+ 	.enyo-radiobutton-dark.enyo-last.enyo-button-down {
+ 		-webkit-border-image: url(../images/radiobutton.png) 481 16 75 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-single {
+ 		-webkit-border-image: url(../images/radiobutton.png) 518 16 38 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-single.enyo-button-depressed,
+ 	.enyo-radiobutton-dark.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(../images/radiobutton.png) 555 16 1 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 
+@@ -122,6 +154,8 @@
+ 
+ 	.enyo-tabbutton.enyo-first, .enyo-tabbutton.enyo-middle, .enyo-tabbutton.enyo-last, .enyo-tabbutton.enyo-single {
+ 		-webkit-border-image: url(../images/radiobutton.png) 74 16 482 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-tabbutton.enyo-first.enyo-button-depressed,
+@@ -133,6 +167,8 @@
+ 	.enyo-tabbutton.enyo-single.enyo-button-depressed,
+ 	.enyo-tabbutton.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(../images/radiobutton.png) 111 16 445 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ }
+@@ -148,38 +184,54 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-radiobutton.enyo-first {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 0 16 834 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-first.enyo-button-depressed,
+ 	.enyo-radiobutton.enyo-first.enyo-button-down {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 55 16 779 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-middle {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 110 16 724 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-middle.enyo-button-depressed,
+ 	.enyo-radiobutton.enyo-middle.enyo-button-down {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 165 16 669 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-last {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 220 16 614 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-last.enyo-button-depressed,
+ 	.enyo-radiobutton.enyo-last.enyo-button-down {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 275 16 559 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-single {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 330 16 504 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton.enyo-single.enyo-button-depressed,
+ 	.enyo-radiobutton.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 385 16 449 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 
+@@ -187,38 +239,54 @@
+ 
+ 	.enyo-radiobutton-dark.enyo-first {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 440 16 394 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-first.enyo-button-depressed,
+ 	.enyo-radiobutton-dark.enyo-first.enyo-button-down {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 495 16 339 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-middle {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 550 16 284 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-middle.enyo-button-depressed,
+ 	.enyo-radiobutton-dark.enyo-middle.enyo-button-down {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 605 16 229 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-last {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 660 16 174 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-last.enyo-button-depressed,
+ 	.enyo-radiobutton-dark.enyo-last.enyo-button-down {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 715 16 119 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-single {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 770 16 64 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-radiobutton-dark.enyo-single.enyo-button-depressed,
+ 	.enyo-radiobutton-dark.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 825 16 9 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 
+@@ -226,6 +294,8 @@
+ 
+ 	.enyo-tabbutton.enyo-first, .enyo-tabbutton.enyo-middle, .enyo-tabbutton.enyo-last, .enyo-tabbutton.enyo-single {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 110 16 724 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-tabbutton.enyo-first.enyo-button-depressed,
+@@ -237,6 +307,8 @@
+ 	.enyo-tabbutton.enyo-single.enyo-button-depressed,
+ 	.enyo-tabbutton.enyo-single.enyo-button-down {
+ 		-webkit-border-image: url(../images-1.5/radiobutton.png) 165 16 669 16;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+--- b/framework/source/palm/themes/Onyx/css/RoundedInput.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/RoundedInput.css	2026-12-10 11:43:58
+@@ -4,6 +4,8 @@
+ 	-webkit-border-image: url(../images/roundedbox.png) 6 20;
+ 	margin: 2px 0;
+ 	font-size: .8rem;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-input.enyo-rounded-input > .enyo-input-spacing {
+@@ -14,5 +16,7 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-input.enyo-rounded-input, .enyo-input.enyo-rounded-input.enyo-input-focus {
+ 		-webkit-border-image: url(../images-1.5/roundedbox.png) 9 30;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+--- b/framework/source/palm/themes/Onyx/css/Slider.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/Slider.css	2026-12-10 11:43:58
+@@ -26,6 +26,8 @@
+ 	-webkit-border-image: url(../images/slider-track.png) 0 4 0 4 repeat repeat;
+ 	margin: 20px 0px;
+ 	position:relative;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-slider-inner {
+@@ -40,5 +42,7 @@
+ 	
+ 	.enyo-slider-progress {
+ 		-webkit-border-image: url(../images-1.5/slider-track.png) 0 6 0 6 repeat stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+\ No newline at end of file
+--- b/framework/source/palm/themes/Onyx/css/ToggleButton.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/ToggleButton.css	2026-12-10 11:43:58
+@@ -19,38 +19,54 @@
+ .enyo-toggle-button-bar.on {
+ 	border-width: 0px 30px 0px 8px;
+ 	-webkit-border-image: url(../images/toggle-button.png) 1 30 97 8 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-toggle-button-bar.off {
+ 	border-width: 0px 8px 0px 30px;
+ 	-webkit-border-image: url(../images/toggle-button.png) 33 8 65 30 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-toggle-button-bar.disabled.on {
+ 	border-width: 0px 30px 0px 8px;
+ 	-webkit-border-image: url(../images/toggle-button.png) 65 30 33 8 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-toggle-button-bar.disabled.off {
+ 	border-width: 0px 8px 0px 30px;
+ 	-webkit-border-image: url(../images/toggle-button.png) 97 8 1 30 repeat repeat;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-toggle-button-bar.on {
+ 		-webkit-border-image: url(../images-1.5/toggle-button.png) 2 45 145 12 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-toggle-button-bar.off {
+ 		-webkit-border-image: url(../images-1.5/toggle-button.png) 50 12 97 45 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-toggle-button-bar.disabled.on {
+ 		-webkit-border-image: url(../images-1.5/toggle-button.png) 98 45 49 12 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 
+ 	.enyo-toggle-button-bar.disabled.off {
+ 		-webkit-border-image: url(../images-1.5/toggle-button.png) 146 12 1 45 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+--- b/framework/source/palm/themes/Onyx/css/ToolButton.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/ToolButton.css	2026-12-10 11:43:58
+@@ -26,11 +26,15 @@
+ 	padding: 4px 8px;
+ 	border-style: none;
+ 	-webkit-border-image: url(../images/button-toolbar.png) 4 4 4 4 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ 
+ .enyo-tool-button-client.enyo-tool-button-captioned.enyo-button-down, .enyo-tool-button-client.enyo-button-depressed {
+ 	-webkit-border-image: url(../images/button-down.png) 4 4 4 4 stretch stretch;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-tool-button-client.enyo-button-depressed {
+@@ -46,10 +50,14 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-tool-button-client.enyo-tool-button-captioned.enyo-button-down, .enyo-tool-button-client.enyo-button-depressed {
+ 		-webkit-border-image: url(../images-1.5/button-down.png) 6 6 6 6 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-tool-button-client.enyo-tool-button-captioned {
+ 		-webkit-border-image: url(../images-1.5/button-toolbar.png) 6 6 6 6 stretch stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+--- b/framework/source/palm/themes/Onyx/css/ToolInput.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/ToolInput.css	2026-12-10 11:43:58
+@@ -6,18 +6,26 @@
+ 	-webkit-box-sizing: border-box;
+ 	-webkit-border-image: url(../images/input-tool.png) 6 6 6 6;
+ 	margin: 0 3px;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-input.enyo-tool-input.enyo-input-focus {
+ 	-webkit-border-image: url(../images/input-tool-focus.png) 6 6 6 6;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-input.enyo-tool-input {
+ 		-webkit-border-image: url(../images-1.5/input-tool.png) 9 9 9 9;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	.enyo-input.enyo-tool-input.enyo-input-focus {
+ 		-webkit-border-image: url(../images-1.5/input-tool-focus.png) 9 9 9 9;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+ 
+--- b/framework/source/palm/themes/Onyx/css/Toolbar.css	2026-12-10 11:43:31
++++ c/framework/source/palm/themes/Onyx/css/Toolbar.css	2026-12-10 11:43:58
+@@ -6,11 +6,15 @@
+ 	-webkit-border-image: url(../images/toolbar.png) 2 4 repeat stretch;
+ 	border-width: 2px 4px;
+ 	background-color: #343434;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-toolbar-light {
+ 	-webkit-border-image: url(../images/toolbar-light.png) 2 4 repeat stretch;
+ 	background-color: #a9a9a9;
++	border-style: solid;
++	border-color: transparent;
+ }
+ 
+ .enyo-toolbar-snap-out {
+@@ -25,9 +29,13 @@
+ @media (-webkit-min-device-pixel-ratio:1.5) {
+ 	.enyo-toolbar {
+ 		-webkit-border-image: url(../images-1.5/toolbar.png) 3 6 repeat stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ 	
+ 	.enyo-toolbar-light {
+ 		-webkit-border-image: url(../images-1.5/toolbar-light.png) 3 6 repeat stretch;
++		border-style: solid;
++		border-color: transparent;
+ 	}
+ }
+\ No newline at end of file

@@ -530,6 +530,57 @@ Files: `framework/source/palm/controls/input/PasswordInput.js`,
 `framework/build/enyo-build.js`, `framework/build/enyo-build.css`, and the four library files
 above.
 
+### 0019-duplicate-taps.patch
+
+One tap is one tap again in a desktop or mobile browser. From Papyrus (the webOS Archive ePub
+reader), made into a patch on the SDK side
+([webos-sdk-redux](https://github.com/webOSArchive/webos-sdk-redux)'s `lunacy-pending`).
+
+Off a webOS device Enyo turns touches into mouse events itself
+(`compatibility/webkitGesture.js`), listening with `document.ontouchstart`. Current engines
+(Chrome 56, iOS Safari 15.4) make that listener passive, so its `preventDefault()` no longer
+stops the browser's own mousedown, mouseup and click after the tap, and Enyo got every tap
+twice: a popup opened and closed at once, a ToggleButton flipped on and straight back off. The
+patch stamps the time once a synthesized tap's mouseup and click have been handled (so a
+handler that takes a while does not use up the window; in a `finally`, so one that throws
+still stamps), and drops a trusted mousedown, mouseup or click within 500 ms of it, as the
+dispatcher's first feature. The clock is `performance.now()` where there is one. dblclick is
+let through: nothing synthesizes one, and SizeableImage (ImageView) zooms on the browser's.
+A mouse never synthesizes a tap, so mouse clicks are untouched.
+
+Nothing changes in Lunacy: `window.PalmSystem` is set, and this code runs only without it. It
+is in the series so that Lunacy's Enyo and the SDK's stay one framework (above). Checked in the
+SDK, in headless Chrome with real touch input through the DevTools protocol (three taps on a
+ToggleButton: six changes before, three after; a Menu opened from a Button stays open), and in
+Node against the filter with a 900 ms click handler: the browser's mousedown, mouseup and click
+are dropped, its dblclick and a later mouse click are not.
+
+Files: `framework/source/compatibility/webkitGesture.js`, `framework/build/enyo-build.js`.
+
+### 0020-border-image-needs-style.patch
+
+Border images draw in a current engine without Lunacy's help: `AppServer.borderImageNeedsStyle`,
+made once in the framework's files. From Papyrus, by way of the SDK's `lunacy-pending`.
+
+2011 WebKit drew `-webkit-border-image` whatever the `border-style`; a current engine computes
+the border width to 0 when the style is `none`, so Onyx's buttons, toggles, radio groups, row
+groups and popups came out as flat boxes in a plain browser. Every rule that sets
+`-webkit-border-image` to an image also gets `border-style: solid; border-color: transparent`:
+559 rules in 77 stylesheets (`build/`, `source/` and `lib/`), made by script with
+`borderImageNeedsStyle`'s own two regular expressions.
+
+Nothing changes in Lunacy, which still rewrites every stylesheet it serves the same way: a
+framework rule now carries the two declarations twice, with the same values, and an app's own
+stylesheets still depend on the rewrite. Checked in the SDK: in Chrome a page drawn from the
+patched files matches one drawn through Lunacy's rewrite pixel for pixel. The stylesheets are
+the TouchPad's apart from these declarations, so rule 0 is unaffected.
+
+Files: `framework/build/enyo-build.css`, the Onyx and Heritage theme stylesheets under
+`framework/source/palm/themes/` and `framework/build/palm/themes/`, both copies of
+`palm/system/dashboard-window/dashboard.css`, and `lib/authlib/styles.css`,
+`lib/authlib/dialpadwidget/dialpad.css`, `lib/contactsui/css/contactsui.css`,
+`lib/telephony/dialpad/dialpad.css`.
+
 ## Added
 
 Nothing, since the rebase. `lib/networkproxy` (HP's network-proxy settings library, which the

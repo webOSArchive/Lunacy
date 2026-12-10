@@ -910,7 +910,17 @@ starting; some may have been settled since without a note. All of it comes after
   yet scheduled): a spun-out card mirrors webOS notifications, but always at the top. The
   shell puts them where the device's shape says: at the bottom on a tall screen (phone mode,
   the Pre3's), at the top on a wide one (the TouchPad's). A spun-out card should do the same
-  (rule 0).
+  (rule 0). How (estimate 2026-12-10, about a day and a half with device checks): not by
+  copying NotificationHost's build/wantNotificationsAtBottom/placeNotifications into
+  SpunOut's CardActivity, which already repeats the shell's drop-down, popup layer and
+  Notifications setup. Move that placement into one shared piece that owns a screen's
+  notification surfaces (the bar's drop-down and popups, or a NotificationArea along the
+  bottom), decides from that screen's own shape and moves them on a turn; the shell and each
+  spun-out card make one. It must also replace the process-wide `FormFactor.pre3Dashboards`,
+  which the shell sets from its own orientation, with a per-screen choice: a spun-out card can
+  face another way from the shell, or run with no shell. A dashboard moved between screens of
+  different kinds refetches its layout, as placeNotifications does. Check on the Nexus 5 both
+  ways, the Duo, a tablet (unchanged), and a turn with a dashboard open.
 - **Chat:** longevity on the devices; webOS CE's startup hang (PmLogLib's semaphore; take CE's
   fix if it lands in the transport); the Add Buddy invitation message, which the transport drops.
 - ~~**`com.palm.wifi` and `com.palm.audio/ringtone`**~~ done 2026-11-15 for 1.0 (architecture,

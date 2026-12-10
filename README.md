@@ -202,7 +202,7 @@ While you can tweak as you see fit, depending on your intended use, consider the
 - Set Lunacy as your default Launcher, if you prefer -- OR pin your favorite webOS apps to your Android Launcher
 - Turn Gesture navigation on in Android
 - Turn Use Android Cards on in webOS
-- Turn Edge Swipe for Home off in webOS
+- Turn Edge Swipe for Home on in webOS
 - Use the left or right edge of your screen to go back in an app, or invoke the webOS task manager, use the bottom edge of your screen to access Android
 
 **All configuration options**

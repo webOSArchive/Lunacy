@@ -1181,8 +1181,11 @@ class CardLayer(context: Context, private val luna: Luna, private val listener: 
                 val edge = luna.px(Params.EDGE)
                 if ((bottom && e.y >= height - 1 - edge) || (e.y > inset && (e.x <= edge || e.x >= width - 1 - edge))) {
                     dragCard = max
-                    // A side band's touch, not the bottom's: the way in from that edge.
-                    if (drag == Drag.NONE) side = if (e.x <= edge) 1 else -1
+                    // A side band's touch, not the bottom's: the way in from that edge, watched only
+                    // with three-button navigation. With gesture navigation the swipe is Android's
+                    // back gesture, which decides later than our trigger; watching it too raced
+                    // Android's (codepoet, 2026-12-10).
+                    if (drag == Drag.NONE && !EdgeSwipe.gestureNavigation(context)) side = if (e.x <= edge) 1 else -1
                     return true
                 }
             }

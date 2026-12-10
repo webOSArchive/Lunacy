@@ -726,15 +726,12 @@ class ShellChrome(
      * A swipe in from a side band of a maximized card (CardLayer's dead zone): Android's
      * three-button navigation has no edge gesture, so the edges are Lunacy's. [EdgeSwipe]'s
      * rule: Screen & Lock's Edge Swipe for Home on, the TouchPad's Home; off, webOS's back
-     * gesture. With gesture navigation the swipe is Android's back gesture ([backPressed]),
-     * and the band's touch, which comes here until Android claims it, does nothing of ours:
-     * acting on it raced Android's (codepoet, 2026-12-10).
+     * gesture. Only with three-button navigation: with gesture navigation CardLayer doesn't
+     * watch for the swipe, which is Android's back gesture ([backPressed]).
      * A delta: the TouchPad's side edges did nothing (luna-deltas.md B15).
      */
-    override fun onSideSwipe() {
-        if (EdgeSwipe.gestureNavigation(activity)) return
+    override fun onSideSwipe() =
         homePressed(back = !EdgeSwipe.isHome(host.systemService.get("sysUiEnableNextPrevGestures")))
-    }
 
     override fun onThrownAway(card: Card) {
         card.window.evaluateJavascript("try{window.close()}catch(e){}", null)

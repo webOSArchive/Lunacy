@@ -808,9 +808,8 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
      * B15): a touch that starts in the 15 px band at the left or right edge never reaches the
      * app, and one that goes in past the trigger, more across than up or down, is [EdgeSwipe]'s:
      * Home with Edge Swipe for Home on, which sends the card behind, to Android; webOS's back
-     * gesture with it off. Once per touch. With Android's gesture navigation the touch still
-     * comes here until Android claims it, so the swipe does nothing of ours: it is Android's
-     * back gesture, [onBackPressed].
+     * gesture with it off. Once per touch. Only with three-button navigation: with gesture
+     * navigation the bands are left alone, and the swipe is Android's back gesture, [onBackPressed].
      */
     /** The touch began in a side band: +1 the left, -1 the right, 0 not; [inBand] holds for the whole touch. */
     private var side = 0
@@ -823,7 +822,11 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
         if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
             val edge = luna.px(CardLayer.Params.EDGE)
             val w = root.width
-            side = if (e.x <= edge) 1 else if (w > 0 && e.x >= w - 1 - edge) -1 else 0
+            // Only with three-button navigation: with gesture navigation the swipe is Android's back
+            // gesture, which decides later than our trigger, and comes as onBackPressed; watching
+            // the bands too raced it, a back without Android's haptic (codepoet, 2026-12-10).
+            side = if (EdgeSwipe.gestureNavigation(this)) 0
+                else if (e.x <= edge) 1 else if (w > 0 && e.x >= w - 1 - edge) -1 else 0
             inBand = side != 0
             sideDownX = e.x; sideDownY = e.y
         }
@@ -832,9 +835,7 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
             val dx = (e.x - sideDownX) * side
             if (dx >= luna.px(CardLayer.Params.TRIGGER) && dx > Math.abs(e.y - sideDownY)) {
                 side = 0
-                // With gesture navigation the swipe is Android's back gesture, which decides later
-                // than this and comes as onBackPressed: acting here too raced it (codepoet, 2026-12-10).
-                if (!EdgeSwipe.gestureNavigation(this)) { if (edgeSwipeHome()) goBehind() else back() }
+                if (edgeSwipeHome()) goBehind() else back()
             }
         }
         if (e.actionMasked == android.view.MotionEvent.ACTION_UP || e.actionMasked == android.view.MotionEvent.ACTION_CANCEL) { side = 0; inBand = false }

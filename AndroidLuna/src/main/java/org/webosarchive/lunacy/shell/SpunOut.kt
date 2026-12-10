@@ -779,26 +779,37 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
      * Android's Back, its button or its gesture, is webOS's back gesture here, as on a webOS
      * phone: the app goes back a step. One the app doesn't use, at its first scene, leaves the
      * card for Android, as an Android app's Back does (codepoet, 2026-12-07). A keyboard's
-     * Escape is the back gesture too.
+     * Escape is the back gesture too. With gesture navigation the back gesture is the edge
+     * swipe, so [EdgeSwipe]'s rule holds: with Edge Swipe for Home on it is Home, and the card
+     * goes behind (codepoet, 2026-12-10).
      */
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (systemMenu.isOpen) { systemMenu.close(); return }
         if (dropDown.isOpen) { closeDropDown(); return }
+        if (EdgeSwipe.gestureNavigation(this) && edgeSwipeHome()) return goBehind()
+        back()
+    }
+
+    /** webOS's back gesture to the app; one it doesn't use sends the card behind. */
+    private fun back() {
         val w = card ?: return goBehind()
         w.sendBack { used -> if (!used && !isFinishing) goBehind() }
     }
 
-    /** The card's task behind, to Android: Lunacy's edge swipe for home, or a back the app didn't use. */
+    private fun edgeSwipeHome(): Boolean =
+        EdgeSwipe.isHome(runCatching { system.systemService.get("sysUiEnableNextPrevGestures") }.getOrNull())
+
+    /** The card's task behind, to Android: Home from an edge swipe, or a back the app didn't use. */
     private fun goBehind() { moveTaskToBack(true) }
 
     /**
-     * Screen & Lock's "Edge swipe for home" (sysUiEnableNextPrevGestures), as in the shell's
-     * maximized card (CardLayer's dead zone, luna-deltas.md B15): a touch that starts in the
-     * 15 px band at the left or right edge never reaches the app, and one that goes in past the
-     * trigger, more across than up or down, sends the card behind, to Android. Once per touch. With the
-     * setting off the bands are the app's. With Android's gesture navigation Android takes
-     * those edges before they get here.
+     * The side bands, as in the shell's maximized card (CardLayer's dead zone, luna-deltas.md
+     * B15): a touch that starts in the 15 px band at the left or right edge never reaches the
+     * app, and one that goes in past the trigger, more across than up or down, is [EdgeSwipe]'s:
+     * Home with Edge Swipe for Home on, which sends the card behind, to Android; webOS's back
+     * gesture with it off. Once per touch. With Android's gesture navigation Android takes those
+     * edges before they get here ([onBackPressed]).
      */
     /** The touch began in a side band: +1 the left, -1 the right, 0 not; [inBand] holds for the whole touch. */
     private var side = 0
@@ -811,8 +822,7 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
         if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
             val edge = luna.px(CardLayer.Params.EDGE)
             val w = root.width
-            val on = runCatching { system.systemService.get("sysUiEnableNextPrevGestures") }.getOrNull() != false
-            side = if (!on) 0 else if (e.x <= edge) 1 else if (w > 0 && e.x >= w - 1 - edge) -1 else 0
+            side = if (e.x <= edge) 1 else if (w > 0 && e.x >= w - 1 - edge) -1 else 0
             inBand = side != 0
             sideDownX = e.x; sideDownY = e.y
         }
@@ -821,7 +831,7 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
             val dx = (e.x - sideDownX) * side
             if (dx >= luna.px(CardLayer.Params.TRIGGER) && dx > Math.abs(e.y - sideDownY)) {
                 side = 0
-                goBehind()
+                if (edgeSwipeHome()) goBehind() else back()
             }
         }
         if (e.actionMasked == android.view.MotionEvent.ACTION_UP || e.actionMasked == android.view.MotionEvent.ACTION_CANCEL) { side = 0; inBand = false }

@@ -64,7 +64,7 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <application
         android:name=".shell.LunacyApplication"
-        android:label="Lunacy"
+        android:label="${appLabel}"
         android:icon="@mipmap/ic_launcher"
         android:banner="@drawable/tv_banner"
         android:hardwareAccelerated="true"
@@ -152,7 +152,7 @@
              (BIND_DREAM_SERVICE); its label and the launcher icon are what Settings lists. -->
         <!-- /media/internal's files, lent to the Android app a video is handed to (WebosLinks). -->
         <provider android:name=".card.MediaFiles"
-            android:authorities="org.webosarchive.lunacy.media"
+            android:authorities="${applicationId}.media"
             android:exported="false"
             android:grantUriPermissions="true" />
         <service android:name=".shell.ExhibitionDream"

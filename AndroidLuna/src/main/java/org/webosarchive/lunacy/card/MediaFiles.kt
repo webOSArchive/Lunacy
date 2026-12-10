@@ -15,11 +15,11 @@ import java.util.Locale
 /**
  * Files under /media/internal, lent to an Android app that Lunacy hands one to (a video to
  * Android's player: [WebosLinks]). From Android 7 an app may not pass another a file:// path,
- * so it gets `content://org.webosarchive.lunacy.media/media/internal/...` instead, readable
+ * so it gets `content://<package>.media/media/internal/...` instead, readable
  * only through the grant on the intent that carries it: the provider isn't exported.
  */
 class MediaFiles : ContentProvider() {
-    override fun onCreate() = true
+    override fun onCreate(): Boolean { AUTHORITY = context!!.packageName + ".media"; return true }
 
     private fun file(uri: Uri): File {
         val path = uri.path.orEmpty()
@@ -48,7 +48,8 @@ class MediaFiles : ContentProvider() {
     override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<String>?) = 0
 
     companion object {
-        const val AUTHORITY = "org.webosarchive.lunacy.media"
+        /** The manifest's `${applicationId}.media`: a -PtestId build has its own (build.gradle.kts). */
+        var AUTHORITY = "org.webosarchive.lunacy.media"; private set
         private const val PREFIX = "/media/internal/"
 
         /** The content URI for a webOS path under /media/internal, or null for any other. */

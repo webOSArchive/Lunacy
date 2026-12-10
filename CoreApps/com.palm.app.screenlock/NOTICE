@@ -21,7 +21,10 @@ now honours and whose line names the light rather than the TouchPad's centre but
 left out where Lunacy's environment says it has no screen to set or lock, which is Luna DE's
 window on a desktop (2026-11-19), and a Multitasking group before Advanced Gestures with a
 "Use Android Cards" switch (called "Spun-out Cards" in 1.2.5), each app's card an Android
-task of its own, shown where Lunacy's environment has it (2026-12-06; Docs/luna-deltas.md B26). They are the only non-Palm things in the app, marked [Lunacy]
+task of its own, shown where Lunacy's environment has it (2026-12-06; Docs/luna-deltas.md B26). On 2026-12-10 codepoet reorganised the view: the
+edge toggle, now "Edge Swipe for Home", is in Multitasking, with a line saying what it does with
+Android's navigation (B15's one rule), Notifications in Android Cards is in Notifications, Palm's
+Notifications group is titled Notification Light, and the source is reformatted. They are the only non-Palm things in the app, marked [Lunacy]
 in source/ScreenLockPrefApp.js, and talk to Lunacy's own service, not a webOS name. With it, two stylesheet rules (marked [Lunacy] in
 stylesheets/screenlock.css): the view fits a phone's card, which Palm's fixed 500 px column did
 not, and every footnote under a group has the same 6 px above and 9 px below. Everything else

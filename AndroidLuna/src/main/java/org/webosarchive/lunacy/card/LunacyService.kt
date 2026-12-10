@@ -401,11 +401,9 @@ class LunacyService(
         j.put("colourNotificationIcons", NotificationIcons.colour(context))
         j.put("spunOutCards", org.webosarchive.lunacy.shell.SpunOutCards.isOn(context))
         j.put("cardNotifications", org.webosarchive.lunacy.shell.SpunOutCards.notificationsSetting(context))
-        // Android's navigation: "gesture" takes the side edges for its back gesture (Screen &
-        // Lock greys out Lunacy's edge swipe then), "buttons" leaves them to Lunacy. Android 10
-        // brought gesture navigation; before it there were only buttons.
-        j.put("navigationMode", if (Build.VERSION.SDK_INT >= 29 &&
-            android.provider.Settings.Secure.getInt(context.contentResolver, "navigation_mode", 0) == 2) "gesture" else "buttons")
+        // Android's navigation: "gesture" takes the side edges for its back gesture, "buttons"
+        // leaves them to Lunacy's side bands; Screen & Lock says which (EdgeSwipe).
+        j.put("navigationMode", if (org.webosarchive.lunacy.shell.EdgeSwipe.gestureNavigation(context)) "gesture" else "buttons")
         j.put("androidNotifications", AndroidNotifications.accessGranted(context))
         // A notification light to blink (Screen & Lock's Blink Notifications, NotificationLight).
         j.put("notificationLight", org.webosarchive.lunacy.shell.NotificationLight.deviceHasLight())

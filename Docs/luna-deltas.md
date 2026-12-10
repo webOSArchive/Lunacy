@@ -652,9 +652,26 @@ error from `Bus`; these are the ones apps and frameworks call.
   to the app first as webOS's back gesture, as a webOS phone's card had it; an app that doesn't
   use it (most TouchPad apps never listened for it) is carded as before
   (`ShellChrome.backPressed`). Web goes back a page, then to its start page, then is carded.
-  With three-button navigation, or Edge swipe for home on, Back stays the TouchPad's Home, so
-  the edges carry nothing more (codepoet: don't overload the edge gestures). Screen & Lock's
-  line under the setting says so with gesture navigation on.
+- **One rule for the edges** (codepoet, 2026-12-10, replacing "don't overload the edge
+  gestures"): a swipe in from a side edge is webOS's Home with Edge Swipe for Home on and
+  webOS's back gesture with it off, whichever navigation Android has and in the shell or a
+  spun-out card alike (`shell/EdgeSwipe.kt`). With gesture navigation that swipe is Android's
+  back gesture; with three-button navigation it is Lunacy's side bands, which now always take
+  the touch. Three-button navigation's Back button follows the same switch in the shell, and is
+  webOS's back gesture in a spun-out card either way. Screen & Lock's line under the setting says which navigation is on
+  and what the swipe does.
+
+| Where | Android navigation | Edge Swipe for Home | Side-edge swipe | Back button |
+|---|---|---|---|---|
+| Shell | Gesture | On | Home | (none) |
+| Shell | Gesture | Off | webOS back; unused, card view | (none) |
+| Shell | Three-button | On | Home | Home |
+| Shell | Three-button | Off | webOS back; unused, card view | webOS back; unused, card view |
+| Spun-out card | Gesture | On | Home: the card goes behind | (none) |
+| Spun-out card | Gesture | Off | webOS back; unused, the card goes behind | (none) |
+| Spun-out card | Three-button | On | Home: the card goes behind | webOS back; unused, the card goes behind |
+| Spun-out card | Three-button | Off | webOS back; unused, the card goes behind | webOS back; unused, the card goes behind |
+
 ### B26. Spun-out cards (Use Android Cards)
 
 **An opt-in mode, codepoet's decision, 2026-12-06; in Lunacy since 1.2.5.**
@@ -668,7 +685,7 @@ Windows already open keep where they are; only what opens next follows the setti
   dead zone, to Android, whose own gestures would otherwise compete with it. The edge swipe for
   home (B15) stays, in the shell and in each spun-out card, where it sends the card's task
   behind, to Android. Android's Back, button or gesture, is webOS's back gesture in a spun-out
-  card, as on a webOS phone: the app goes back a step, and a back it doesn't use (Mojo's stage
+  card (except Android's back gesture with Edge Swipe for Home on, which is Home: B15's one rule, 2026-12-10), as on a webOS phone: the app goes back a step, and a back it doesn't use (Mojo's stage
   and Enyo's panes say when they used one) sends the card behind, as an Android app's Back does
   (codepoet, 2026-12-07). A PDK game gets Escape and nothing more. In the shell, Back stays the
   TouchPad's Home.

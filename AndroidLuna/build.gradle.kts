@@ -26,6 +26,15 @@ android {
         // targetSdk is the flavours' (below), one per ABI.
         versionCode = buildNumber
         versionName = property("versionName") as String
+        manifestPlaceholders["appLabel"] = "Lunacy"
+        // A build that installs beside the real one, for chrome://inspect on a device whose
+        // Lunacy is a release (codepoet, 2026-12-10): ./gradlew assembleArm64Debug -PtestId.
+        // Its own package id, data and launcher label; nothing else differs. The novacom
+        // relay's socket goes to whichever of the two starts first.
+        if (project.hasProperty("testId")) {
+            applicationIdSuffix = ".test"
+            manifestPlaceholders["appLabel"] = "Lunacy Test"
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

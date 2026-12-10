@@ -723,15 +723,14 @@ class ShellChrome(
     override fun onReorder(active: Boolean) = showDock(!active)
 
     /**
-     * Lunacy's "Edge swipe for home" (Screen & Lock): a swipe in from a side edge does what
-     * Android's Back does, the TouchPad's Home. For Android's three-button navigation, which
-     * has no edge gesture; with gesture navigation Android takes those edges itself. The
-     * setting is the toggle's own key, sysUiEnableNextPrevGestures, on by default as on the
-     * reference TouchPad. A delta: the TouchPad's side edges did nothing (luna-deltas.md B15).
+     * A swipe in from a side band of a maximized card (CardLayer's dead zone): Android's
+     * three-button navigation has no edge gesture, so the edges are Lunacy's. [EdgeSwipe]'s
+     * rule: Screen & Lock's Edge Swipe for Home on, the TouchPad's Home; off, webOS's back
+     * gesture. With gesture navigation Android takes those edges itself ([backPressed]).
+     * A delta: the TouchPad's side edges did nothing (luna-deltas.md B15).
      */
-    override fun onSideSwipe() {
-        if (host.systemService.get("sysUiEnableNextPrevGestures") != false) homePressed()
-    }
+    override fun onSideSwipe() =
+        homePressed(back = !EdgeSwipe.isHome(host.systemService.get("sysUiEnableNextPrevGestures")))
 
     override fun onThrownAway(card: Card) {
         card.window.evaluateJavascript("try{window.close()}catch(e){}", null)
@@ -747,20 +746,14 @@ class ShellChrome(
     fun homePressed() = homePressed(back = false)
 
     /**
-     * Android's Back, its button or its gesture: the TouchPad's Home ([homePressed]), except
-     * that with Android's gesture navigation on and Lunacy's Edge swipe for home off, a
+     * Android's Back, its button or its gesture, follows [EdgeSwipe]'s rule (codepoet,
+     * 2026-12-10): with Edge Swipe for Home on, the TouchPad's Home ([homePressed]); off, a
      * maximized card with nothing over it gets it first as webOS's back gesture, as a webOS
-     * phone's card did; one its app doesn't use goes to the card view as before (codepoet,
+     * phone's card did, and one its app doesn't use goes to the card view (codepoet,
      * 2026-12-09). Most TouchPad apps never listened for the gesture, so for them nothing
-     * changes. With three-button navigation, or Edge swipe for home on, Back stays Home: the
-     * edges carry nothing more (luna-deltas.md B15).
+     * changes.
      */
-    fun backPressed() = homePressed(back = backGesture())
-
-    private fun backGesture(): Boolean =
-        android.os.Build.VERSION.SDK_INT >= 29 &&
-            android.provider.Settings.Secure.getInt(activity.contentResolver, "navigation_mode", 0) == 2 &&
-            host.systemService.get("sysUiEnableNextPrevGestures") == false
+    fun backPressed() = homePressed(back = !EdgeSwipe.isHome(host.systemService.get("sysUiEnableNextPrevGestures")))
 
     private fun homePressed(back: Boolean) {
         if (exhibitions.menuOpen) { exhibitions.closeExhibitionMenu(); return }

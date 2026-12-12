@@ -4,7 +4,7 @@
 # from its public repository. The webOS frameworks and system files aren't Lunacy's to put in
 # its repository, so each builder takes them from a device they own.
 #
-#   AndroidLuna/get-assets-from-touchpad.sh [-d <novacom device id>] [--force]
+#   AndroidLuna/get-assets-from-touchpad.sh [-d <novacom device id>] [--refresh] [--force]
 #   AndroidLuna/fetch-assets.sh --desktop
 #   (cd DesktopLuna && npm install && npm run dist)
 #
@@ -15,7 +15,14 @@
 # the reference TouchPad, 600121). A TouchPad that ran the webOS Community Account Manager
 # keeps its patched palmprofile service through the update; fetch-assets.sh --desktop wants
 # one flashed clean. The device is read, never written, but for one
-# archive in /media/internal that is removed again. Needs novacom (the webOS SDK's, or
+# archive in /media/internal that is removed again.
+#
+# The TouchPad is needed once. Everything read from it is kept whole, as one archive,
+# in Workbench/vendor/touchpad-device.tgz (with its palm-build-info beside it), and
+# Workbench/vendor/touchpad/ is laid out from that. Run again without a device, the script lays it
+# out again from the archive: so when fetch-assets.sh comes to need something more of the device's,
+# a line added below is enough, with no TouchPad on the cable. --refresh reads the device again
+# (after flashing it, say). Needs novacom (the webOS SDK's, or
 # webos-sdk-redux's), git and tar. Luna DE's assets only: the Android build's native parts (the
 # mail and messaging engines, Node for Android, busybox, the PDK runtime) come from more than a
 # device holds, and stay with the development machine.
@@ -33,19 +40,31 @@
 set -e
 cd "$(dirname "$0")"
 V=${LUNACY_VENDOR:-../Workbench/vendor}
-DEVICE=; FORCE=
+DEVICE=; FORCE=; REFRESH=
 while [ $# -gt 0 ]; do
     case $1 in
         -d) DEVICE=$2; shift ;;
+        --refresh) REFRESH=1 ;;
         --force) FORCE=1 ;;
-        *) echo "usage: get-assets-from-touchpad.sh [-d <novacom device id>] [--force]" >&2; exit 2 ;;
+        *) echo "usage: get-assets-from-touchpad.sh [-d <novacom device id>] [--refresh] [--force]" >&2; exit 2 ;;
     esac
     shift
 done
 fail() { echo "get-assets-from-touchpad: $*" >&2; exit 1; }
-command -v novacom >/dev/null || fail "no novacom on the PATH (the webOS SDK, or https://github.com/webOSArchive/webos-sdk-redux)"
 command -v git >/dev/null || fail "no git on the PATH"
-[ -e "$V/touchpad" ] && [ -z "$FORCE" ] && fail "$V/touchpad is already there; --force replaces what this script takes (not the rest of it)"
+# What was read from the device, kept whole: the archive and the device's palm-build-info.
+CACHE=$V/touchpad-device.tgz
+CACHE_INFO=$V/touchpad-device.build-info
+FROM_DEVICE=
+[ -f "$CACHE" ] && [ -f "$CACHE_INFO" ] && [ -z "$REFRESH" ] || FROM_DEVICE=1
+# A vendor/touchpad this script didn't make (the development machine's own) is replaced only with --force.
+[ -e "$V/touchpad" ] && [ ! -f "$V/touchpad/FROM-DEVICE" ] && [ -z "$FORCE" ] &&
+    fail "$V/touchpad is already there, and not from this script; --force replaces what this script takes (not the rest of it)"
+
+W=$(mktemp -d)
+trap 'rm -rf "$W"' EXIT
+if [ -n "$FROM_DEVICE" ]; then
+command -v novacom >/dev/null || fail "no novacom on the PATH (the webOS SDK, or https://github.com/webOSArchive/webos-sdk-redux)"
 
 # novacomd drops the odd connection, more so just after a device appears: each step is tried a few times.
 nova() { if [ -n "$DEVICE" ]; then novacom -d "$DEVICE" "$@"; else novacom "$@"; fi; }
@@ -57,8 +76,6 @@ echo "$info" | grep -q -E '^PRODUCT_VERSION_STRING=webOS CE 3\.[12]\.0$' ||
     fail "the TouchPad runs '$(echo "$info" | sed -n 's/^PRODUCT_VERSION_STRING=//p')', not webOS CE 3.1.0 or 3.2.0, which Lunacy's patches are written against"
 echo "get-assets-from-touchpad: $(echo "$info" | sed -n 's/^PRODUCT_VERSION_STRING=//p'), build $(echo "$info" | sed -n 's/^BUILDMARK=//p')"
 
-W=$(mktemp -d)
-trap 'rm -rf "$W"' EXIT
 REMOTE=/media/internal/.luna-de-assets.tgz
 packed() {
     nova run file:///bin/sh <<X | grep -q '^packed$'
@@ -72,13 +89,25 @@ try packed || fail "couldn't pack the files on the device"
 echo "get-assets-from-touchpad: fetching"
 try fetched || { try removed || true; fail "couldn't fetch the archive from the device"; }
 try removed || echo "get-assets-from-touchpad: couldn't remove $REMOTE from the device; delete it by hand" >&2
+# Kept, so the device isn't needed again: put in place only once whole.
+mkdir -p "$V"
+cp "$W/device.tgz" "$CACHE.part" && mv "$CACHE.part" "$CACHE"
+echo "$info" > "$CACHE_INFO"
+echo "get-assets-from-touchpad: kept as $CACHE ($(du -h "$CACHE" | cut -f1)); --refresh reads the device again"
+else
+info=$(cat "$CACHE_INFO")
+echo "get-assets-from-touchpad: no device needed: from $CACHE ($(echo "$info" | sed -n 's/^PRODUCT_VERSION_STRING=//p'), build $(echo "$info" | sed -n 's/^BUILDMARK=//p'))"
+cp "$CACHE" "$W/device.tgz"
+fi
 mkdir "$W/tree" && tar -xzf "$W/device.tgz" -C "$W/tree"
 D=$W/tree
 
 # Laid out as fetch-assets.sh reads it. take <path under vendor/touchpad> <path on the device>
 TP=$V/touchpad
+MISSING=
+[ -n "$FROM_DEVICE" ] || MISSING=" in $CACHE: if it is outside what packed() reads, widen that and run again with --refresh, the TouchPad on the cable"
 take() {
-    [ -e "$D/$2" ] || [ -L "$D/$2" ] || fail "the device has no /$2"
+    [ -e "$D/$2" ] || [ -L "$D/$2" ] || fail "the device has no /$2$MISSING"
     rm -rf "$TP/$1"; mkdir -p "$(dirname "$TP/$1")"
     cp -R "$D/$2" "$TP/$1"
 }
@@ -86,7 +115,9 @@ F=usr/palm/frameworks
 take enyo-0.10 $F/enyo/0.10
 for f in mojo mojocommon mojo2 prototype mojo.core underscore foundations globalization mojoloader.js \
          metascene.base metascene.videos metascene.videos.share mediastream mediaextension mediacapture \
-         imagethumbnail mojodbshim contacts caja; do take $f $F/$f; done
+         imagethumbnail mojodbshim contacts caja \
+         photos metascene.photos.base metascene.photos.thumbs metascene.photos.full \
+         metascene.photos.crop metascene.slideshow; do take $f $F/$f; done
 take media usr/lib/luna/luna-media-shim
 for f in foundations.crypto foundations.io foundations.json foundations.xml mojoservice mojoservice.transport \
          mojoservice.transport.sync calendar calendar.io; do take services-fw/$f $F/$f; done
@@ -130,7 +161,7 @@ for p in com.palm.app.messaging.json com.palm.app.phone.json com.palm.smartKey.j
 take messaging/usr/palm/services/com.palm.messaging.chatthreader usr/palm/services/com.palm.messaging.chatthreader
 for f in messaging.library contacts.plugin.messaging; do take messaging/usr/palm/frameworks/$f $F/$f; done
 take messaging/usr/share/dbus-1/system-services/com.palm.messaging.chatthreader.service usr/share/dbus-1/system-services/com.palm.messaging.chatthreader.service
-echo "From a TouchPad over novacom, by AndroidLuna/get-assets-from-touchpad.sh: $(echo "$info" | sed -n 's/^PRODUCT_VERSION_STRING=//p'), build $(echo "$info" | sed -n 's/^BUILDMARK=//p'), $(date -u +%Y-%m-%d)." > "$TP/FROM-DEVICE"
+echo "From a TouchPad over novacom, by AndroidLuna/get-assets-from-touchpad.sh: $(echo "$info" | sed -n 's/^PRODUCT_VERSION_STRING=//p'), build $(echo "$info" | sed -n 's/^BUILDMARK=//p'), read $(date -u -r "$CACHE" +%Y-%m-%d 2>/dev/null || date -u +%Y-%m-%d)." > "$TP/FROM-DEVICE"
 echo "get-assets-from-touchpad: $TP ($(du -sh "$TP" | cut -f1))"
 
 # The webOS CE project's own, newer than any flashed image: each path at the commit Lunacy's

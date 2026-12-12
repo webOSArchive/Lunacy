@@ -1,0 +1,16 @@
+[INFO] sample of 200 from 0 other PDK apps: 
+[SKIP] org.scummvm.scummvm: not installed on this device
+[SKIP] com.ea.app.worms.pre.na.efigs: not installed on this device
+[SKIP] com.cmdrkeen.game: not installed on this device
+[SKIP] com.subatomicstudios.fieldrunners: not installed on this device
+[SKIP] com.bigfishgames.app.atlantisskypatrolhd: not installed on this device
+[SKIP] com.hyperdevbox.exzeus: not installed on this device
+[SKIP] com.explusalpha.snes9x: not installed on this device
+[SKIP] com.apkenv.wheresmywater: not installed on this device
+[SKIP] com.apkenv.fruitninja: not installed on this device
+[SKIP] com.glu.app.ghero5: not installed on this device
+[SKIP] com.gameloft.app.hawx: not installed on this device
+[SKIP] com.gameloft.app.asphalt6: not installed on this device
+[PASS] com.binkynomics.vvvvvvebos: started (VVVVVV through libenosys.so and libld-linux.so), still running after 16 s
+[SKIP] com.quickoffice.webos: not installed on this device
+===== 1 started, 0 failed, 13 not installed; judge the screenshots in Workbench/results/pdk-909-a7lite against pdk-scenarios.txt =====

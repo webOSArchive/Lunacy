@@ -89,6 +89,34 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
 - **`com.palm.wifi`** has no network scan (`findnetworks`), by choice: nothing needs it since
   webOS Account 1.2.1, and a made-up list would break rule 2.
 
+### The 1.3.1 candidate's round (2026-12-12)
+
+1.3.1 is 1.3.0 with one fix: VVVVVV 2.4.5's TouchPad port (`com.binkynomics.vvvvvvebos`) plays.
+It needed `libasound.so.2`, and its own SDL 2 read the `SDL_VIDEODRIVER=lunacy` meant for SDL
+1.2 ([pdk.md](pdk.md) 6m). The SDL 1.2 change touches every PDK app, so the sweeps took every
+installed PDK app, not a sample. codepoet played VVVVVV on the Pixel Tablet ("played great").
+
+```
+Build under test:  1.3.1, build 909, commit 720dd86; release and debug, both ABIs and the keyboard
+Tier 2:            fresh-install.sh      A7 Lite: 48 passed / 1 failed (the stale check below)    test-results/909/fresh-a7lite.txt
+                   device-test.sh        in place, data kept: Pixel Tablet 54/0 (rerun with the check fixed),
+                                         Nexus 5 46/2 (the stale check; Search Preferences' card past 25 s, the
+                                         phone's slowness), Surface Duo 37/0 (signed release: in-page checks skip)
+                   pdk-sweep.sh          scenarios and every other installed PDK app: Pixel Tablet 23/23,
+                                         Nexus 5 7/7 + VVVVVV alone (the relay's installed check missed it),
+                                         A7 Lite 1/1 (VVVVVV; its other games went with the fresh install),
+                                         Duo 12 started / 1 exited (RoboCop, as in 844 and 887)
+VVVVVV:            started on all four: native arm32 (Nexus 5, A7 Lite, Duo) and qemu (Pixel Tablet);
+                   language screen or title in every screenshot; its AudioTrack at 44100 Hz stereo
+Every device:      Lunacy 909 (versionCode read on each before the passes)
+```
+
+- **The stale check:** device-test looked for "Edge swipe for home"; codepoet's reorganised
+  Screen & Lock (1.3.0) says "Edge Swipe for Home". The test is fixed, and passed on the Pixel.
+- **pdk-sweep.sh** ended every sweep with `svc power stayon false`, which turned the Duo's own
+  "stay awake" setting (15) off; it was put back by hand, and the sweep now restores the value it
+  found. The other three read 0 after the round; what they had before wasn't recorded.
+
 ### The 1.2.5 candidate's round (2026-12-06)
 
 1.2.5 is a preview, released to GitHub only (codepoet): spun-out cards (opt-in, Screen &

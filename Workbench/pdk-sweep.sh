@@ -56,6 +56,9 @@ fi
 DOC=file:///media/internal/downloads/lunacy-sweep.txt
 params_for() { grep -v '^#' "$SCEN" | awk -F'|' -v id="$1" '{gsub(/ /,"",$1)} $1==id && NF>=4 {sub(/^ */,"",$4); sub(/ *$/,"",$4); print $4}' | sed "s#\$DOC#$DOC#g"; }
 $A push Workbench/pdk-sweep.txt /sdcard/Download/lunacy-sweep.txt </dev/null >/dev/null 2>&1
+# Kept awake for the sweep, then the device's own "stay awake" setting put back as it was
+# (the Surface Duo had 15, and `stayon false` left it 0: round 909).
+STAYON=$($A shell settings get global stay_on_while_plugged_in </dev/null | tr -d '\r')
 $A shell svc power stayon true </dev/null
 for id in $LIST; do
   [ -n "$id" ] || continue
@@ -92,7 +95,7 @@ done
 # The games closed (they're noisy, codepoet): Lunacy started again, at its launcher.
 $A shell am force-stop org.webosarchive.lunacy </dev/null
 $A shell am start -n org.webosarchive.lunacy/.shell.ShellActivity </dev/null >/dev/null 2>&1
-$A shell svc power stayon false </dev/null
+$A shell settings put global stay_on_while_plugged_in "${STAYON:-0}" </dev/null
 $A shell rm -f /sdcard/Download/lunacy-sweep.txt </dev/null
 out "===== $(grep -c '^\[PASS\]' "$OUT/summary.txt") started, $fail failed, $(grep -c '^\[SKIP\]' "$OUT/summary.txt") not installed; judge the screenshots in $OUT against pdk-scenarios.txt ====="
 [ "$fail" = 0 ]

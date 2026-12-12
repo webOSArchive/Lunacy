@@ -1,0 +1,18 @@
+[INFO] sample of 200 from 0 other PDK apps: 
+[PASS] org.scummvm.scummvm: started (.lunacy.start through libbusybox.so and libld-linux.so), still running after 30 s
+[PASS] com.ea.app.worms.pre.na.efigs: started (.lunacy.start.sh through libbusybox.so and libld-linux.so), still running after 30 s
+[PASS] com.cmdrkeen.game: started (clonekeen through libld-linux.so), still running after 30 s
+[PASS] com.subatomicstudios.fieldrunners: started (fieldrunners through libld-linux.so), still running after 30 s
+[PASS] com.bigfishgames.app.atlantisskypatrolhd: started (atlantisskypatrolhd through libld-linux.so), still running after 30 s
+[PASS] com.hyperdevbox.exzeus: started (exzeus through libld-linux.so), still running after 30 s
+[PASS] com.explusalpha.snes9x: started (s9x through libld-linux.so), still running after 30 s
+[SKIP] com.apkenv.wheresmywater: not installed on this device
+[SKIP] com.apkenv.fruitninja: not installed on this device
+[SKIP] com.glu.app.ghero5: not installed on this device
+[SKIP] com.gameloft.app.hawx: not installed on this device
+[SKIP] com.gameloft.app.asphalt6: not installed on this device
+[SKIP] com.binkynomics.vvvvvvebos: not installed on this device
+[SKIP] com.quickoffice.webos: not installed on this device
+===== 7 started, 0 failed, 7 not installed; judge the screenshots in Workbench/results/pdk-909-nexus5 against pdk-scenarios.txt =====
+[PASS] com.binkynomics.vvvvvvebos: started (VVVVVV through libld-linux.so), still running after 30 s
+===== 1 started, 0 failed, 0 not installed; judge the screenshots in Workbench/results/pdk-909-nexus5-vvvvvv against pdk-scenarios.txt =====

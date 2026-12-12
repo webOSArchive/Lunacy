@@ -556,6 +556,7 @@ function openShell() {
 		webPreferences: { preload: path.join(__dirname, "shell-preload.js"), contextIsolation: true, sandbox: true },
 	});
 	shell.removeMenu();
+	shell.webContents.setUserAgent(ELECTRON_USER_AGENT);
 	shell.loadFile(path.join(__dirname, "shell.html"));
 	shell.on("closed", () => { shell = null; app.quit(); });
 	// As this screen, the window's size is the screen's: every change of it is the screen changing.
@@ -1094,6 +1095,10 @@ async function readDevice() {
 	try {
 		const s = await (await net.fetch(host + "/shell")).json();
 		deviceUserAgent = s.userAgent || "";
+		// Electron's default too, for a window a page opens: its document is begun before
+		// web-contents-created's override reaches it, and kept Electron's user agent (App Catalog's
+		// card took itself for LuneOS's and sent its self-update to LuneOS's app manager).
+		if (deviceUserAgent) { app.userAgentFallback = deviceUserAgent; }
 		if (s.device) { device = s.device; orientation = s.device.orientation || orientation; }
 		if (s.phoneZoom) { phoneZoom = s.phoneZoom; }
 	} catch (e) {}
@@ -1130,6 +1135,8 @@ ipcMain.handle("luna-de:screen-now", () => screenForShell());
 
 /** The user agent every app page gives: the device's own, which webOS apps look for (DeviceProfile.userAgent, from the host). */
 let deviceUserAgent = "";
+/** Electron's own user agent, which the shell's page keeps once the device's is everyone's default. */
+const ELECTRON_USER_AGENT = app.userAgentFallback;
 app.on("web-contents-created", (e, wc) => {
 	// Before anything loads in it; the shell's own page keeps Electron's.
 	if (deviceUserAgent && !(shell && wc === shell.webContents)) { wc.setUserAgent(deviceUserAgent); }

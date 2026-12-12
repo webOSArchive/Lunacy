@@ -112,6 +112,9 @@ cp sdl-out/lib/libSDL-1.2.so.0.11.4 "$OUT/lib/libSDL-1.2.so.0"
 PDK_INC=${PDK_INC:-/opt/PalmPDK/include}
 $CC -O2 -shared -fPIC -Wl,-soname,libpdl.so -I"$PDK_INC" -I"$PDK_INC/SDL" -I$WORK/sdl-out/include/SDL -I$SRC/sdl-lunacy \
   $SRC/libpdl/pdl.c -o "$OUT/lib/libpdl.so" -L"$OUT/lib" -l:libSDL-1.2.so.0 -lpthread
+# ---- libasound.so.2: ALSA's playback API over the shell's audio stream (Docs/pdk.md, 6m) ----
+$CC -O2 -shared -fPIC -Wl,-soname,libasound.so.2 -Wl,--version-script,$SRC/libasound/asound.map -I$SRC/sdl-lunacy \
+  $SRC/libasound/asound.c -o "$OUT/lib/libasound.so.2" -L"$OUT/lib" -l:libSDL-1.2.so.0
 # ---- SDL_mixer 1.2, with Ogg Vorbis (the format webOS games shipped their music in) ----
 MIX_VER=1.2.12
 if [ ! -d SDL_mixer-$MIX_VER ]; then
@@ -493,6 +496,7 @@ The PDK runtime (Docs/pdk.md), built by tools/build-pdk.sh:
 - libSDL-1.2.so.0: SDL $SDL_VER (LGPL 2.1), with Lunacy's video, event and audio drivers
   (LunaRuntimes/pdk/sdl-lunacy, LGPL 2.1).
 - libpdl.so: Lunacy's own (LunaRuntimes/pdk/libpdl), built against Palm's PDK headers.
+- libasound.so.2: Lunacy's own (LunaRuntimes/pdk/libasound): ALSA's playback API, to the shell.
 - libSDL_mixer-1.2.so.0: SDL_mixer $MIX_VER (zlib licence), with Ogg Vorbis and MP3.
 - libsmpeg-0.4.so.0: SMPEG 0.4.5 (LGPL 2), Debian bookworm armel libsmpeg0, SDL_mixer's MP3 decoder.
 - libGLES_CM.so: Lunacy's own (LunaRuntimes/pdk/libgles), generated from the PDK's Khronos

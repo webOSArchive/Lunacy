@@ -1219,3 +1219,36 @@ file (`427ac4` prints the header, the name, the footer). The crash follows in it
 main-loop update (`9e33c`, `25e2b0`): a lookup (`c0f70`) returns NULL and `cc4d8` reads 0x50
 from it. The strict-GLSL and attribute fixes above don't change it. Next: where the empty name
 comes from, or the same moment on the TouchPad.
+
+## 6m. ALSA, and an SDL 2 inside the app: VVVVVV, 2026-12-12
+
+VVVVVV 2.4.5 (`com.binkynomics.vvvvvvebos`, an unofficial TouchPad port) links SDL 2 statically
+and asks the device for little: `libGLES_CM.so`, `libasound.so.2`, glibc, and `libpdl.so`, which
+it opens with `dlopen`. From libpdl's handle it takes `PDL_Init`, `PDL_SetTouchAggression`,
+`PDL_GesturesEnable` and SDL 1.2's `SDL_Init`, `SDL_GL_SetAttribute`, `SDL_SetVideoMode`,
+`SDL_PollEvent`, `SDL_GL_SwapBuffers` (Palm's libpdl brought SDL 1.2 in; Lunacy's needs it too).
+SDL 1.2 gives it the GLES 1 screen and the touches; its own SDL 2 runs the offscreen video
+driver, takes the events the glue pushes, and plays sound through ALSA.
+
+It stopped twice on Lunacy:
+
+- **127, `libasound.so.2` not found.** The TouchPad had alsa-lib in `/usr/lib`, its "default"
+  PCM going to the sound server; Palm's PDK never listed it, but a binary can link it by name.
+  Lunacy now has its own `libasound.so.2` (`LunaRuntimes/pdk/libasound`): the playback half of
+  ALSA's PCM API, exported with alsa-lib's symbol versions (`ALSA_0.9`, `ALSA_0.9.0rc4`). Its one
+  PCM, "default", sends interleaved S16_LE frames to the shell on an `'A'` connection, exactly as
+  the SDL 1.2 audio driver does, so the shell plays it through an AudioTrack; the socket's
+  buffer is the pacing (one period's send buffer, as there). `snd_pcm_avail` always offers a
+  whole buffer and `snd_pcm_writei` blocks. Capture isn't there: a capture PCM fails to open
+  with `-ENODEV`. With no shell (a desk test) it plays silence at the stream's pace.
+- **"Could not create window: lunacy not available".** PdkHost set `SDL_VIDEODRIVER=lunacy` and
+  `SDL_AUDIODRIVER=lunacy` so that SDL 1.2 chose Lunacy's drivers, which waited for those
+  names as the dummy drivers they were written from wait for "dummy". The variables are every
+  SDL's in the process, and the port's SDL 2 has no "lunacy". They are SDL 1.2's only drivers,
+  so they are now always available, and PdkHost no longer sets the variables: each SDL picks
+  its own, as on a device. `Workbench/probe/plugin-desk.py` still sets them; that is harmless.
+
+Seen on the Pixel Tablet (qemu, debug 907): the language screen, then the title, then play;
+SDL 2 opens ALSA at 44100 Hz stereo with 441-frame periods and the track runs. The port's
+own touch scheme, not a Lunacy one: in menus, slide on the left to choose and tap the right
+side to select (taps on the left half alone do nothing).

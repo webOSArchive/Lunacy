@@ -114,8 +114,11 @@ static void LUNACY_GL_SwapBuffers(_THIS);
 
 static int LUNACY_Available(void)
 {
-	const char *envr = SDL_getenv("SDL_VIDEODRIVER");
-	return envr && SDL_strcmp(envr, LUNACYVID_DRIVER_NAME) == 0;
+	/* The only driver this SDL has, so always there. It used to wait for SDL_VIDEODRIVER=lunacy,
+	   as the dummy driver it was written from waits for "dummy"; but that variable is
+	   every SDL's in the process, and an app with an SDL 2 of its own inside (VVVVVV)
+	   found no "lunacy" there. The shell no longer sets it (Docs/pdk.md, 6m). */
+	return 1;
 }
 
 static void LUNACY_DeleteDevice(SDL_VideoDevice *device)

@@ -51,8 +51,11 @@ static void LUNACYAUD_CloseAudio(_THIS);
 
 static int LUNACYAUD_Available(void)
 {
-	const char *envr = SDL_getenv("SDL_AUDIODRIVER");
-	return envr && SDL_strcmp(envr, LUNACYAUD_DRIVER_NAME) == 0;
+	/* The only driver this SDL has, so always there. It used to wait for SDL_AUDIODRIVER=lunacy,
+	   as the dummy driver it was written from waits for "dummy"; but that variable is
+	   every SDL's in the process, and an app with an SDL 2 of its own inside (VVVVVV)
+	   found no "lunacy" there. The shell no longer sets it (Docs/pdk.md, 6m). */
+	return 1;
 }
 
 static void LUNACYAUD_DeleteDevice(SDL_AudioDevice *device)

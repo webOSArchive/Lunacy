@@ -91,10 +91,21 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
 
 ### The 1.3.1 candidate's round (2026-12-12)
 
-1.3.1 is 1.3.0 with one fix: VVVVVV 2.4.5's TouchPad port (`com.binkynomics.vvvvvvebos`) plays.
-It needed `libasound.so.2`, and its own SDL 2 read the `SDL_VIDEODRIVER=lunacy` meant for SDL
-1.2 ([pdk.md](pdk.md) 6m). The SDL 1.2 change touches every PDK app, so the sweeps took every
-installed PDK app, not a sample. codepoet played VVVVVV on the Pixel Tablet ("played great").
+1.3.1 brings three changes for Android since 1.3.0, and this round was the first for each:
+- VVVVVV 2.4.5's TouchPad port (`com.binkynomics.vvvvvvebos`) plays. It needed
+  `libasound.so.2`, and its own SDL 2 read the `SDL_VIDEODRIVER=lunacy` meant for SDL 1.2
+  ([pdk.md](pdk.md) 6m). The SDL 1.2 change touches every PDK app, so the sweeps took every
+  installed PDK app, not a sample. codepoet played VVVVVV on the Pixel Tablet ("played great").
+- A file Android won't let Lunacy read is missing, not a crash (f760493; a ringtone in
+  Notifications on an install without storage permission). Checked by hand on the Duo on
+  2026-12-10 only; no pass of this round tries it.
+- Enyo 0019 (one tap is one tap) and 0020 (border images drawn by the framework), Papyrus's
+  fixes taken from the SDK's `lunacy-pending` (4eb8cb6). The passes open every bundled app and
+  look for broken images; none counts taps.
+
+Also since 1.3.0, nothing for Android: Luna DE 0.6.0 and its App Catalog update, the services
+host's `getuid`/`getgid` guard for Windows, `fetch-assets.sh` listing the SDK's pending fixes,
+`get-assets-from-touchpad.sh`.
 
 ```
 Build under test:  1.3.1, build 909, commit 720dd86; release and debug, both ABIs and the keyboard

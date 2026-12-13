@@ -945,6 +945,20 @@ Gathered from the dated notes this section replaced (git has them in full). Chec
 starting; some may have been settled since without a note. All of it comes after 1.0
 (codepoet, 2026-11-08), except what "Before 1.0" at the top lists.
 
+- **A new account's calendar events don't reach Calendar until Lunacy restarts** (codepoet,
+  2026-12-13; for the next update). Seen on the Surface Duo with 1.3.1 (909) and WebCal Sync
+  0.2.3 subscribed to an Office 365 `.ics` feed; the TouchPad, set up the same way, showed the
+  events at once. On the Duo the sync was right: all 146 of the feed's events were in db8
+  (`org.webosarchive.webcal.calendarevent:1`) with the right accountId and calendarId, and the
+  calendar was listed and checked in Calendar, yet it showed none of them from the account's
+  creation until Lunacy was force-stopped; after the restart they were there. So some watch or
+  subscription on the Calendar side (the app's or com.palm.service.calendar's) never told it
+  about a calendar or events that arrived while it ran: rule 2. Not yet reproduced with logs
+  (logcat had rotated, and the restart cleared it): to chase it, add a fresh WebCal account and
+  calendar with logcat running and Calendar open, and see which notification never fires.
+  WebCal's own log is `media/internal/.org.webosarchive.webcal.service.log` in the webOS root,
+  readable over the novacom relay; Lunacy keeps its console out of logcat (`handlesPeople`).
+
 - **Spun-out cards' notifications follow the shell's placement** (codepoet, 2026-12-10; not
   yet scheduled): a spun-out card mirrors webOS notifications, but always at the top. The
   shell puts them where the device's shape says: at the bottom on a tall screen (phone mode,

@@ -959,6 +959,20 @@ starting; some may have been settled since without a note. All of it comes after
   WebCal's own log is `media/internal/.org.webosarchive.webcal.service.log` in the webOS root,
   readable over the novacom relay; Lunacy keeps its console out of logcat (`handlesPeople`).
 
+- **A blank Android dashboard stuck in the bar, and no Android notification after it**
+  (codepoet, 2026-12-12 on the Surface Duo with Discord, 2026-12-14 on the Pixel Tablet with
+  BlueBubbles; fixed for the next update). The Android Notifications app closes itself when
+  the last notification goes. When an app took its notification away and posted again at once
+  (BlueBubbles does), the next reply reached the closing page before Lunacy took it down, and
+  the page opened a dashboard for it. That window arrived after its opener and its unload
+  handlers had gone: never navigated (DevTools showed a page with no URL that ran no script),
+  closed by nobody, and holding the app "running", so `androidNotificationsChanged` never
+  started it again and every later Android notification was dropped until the row was swiped
+  away. Reproduced on the Pixel Tablet by calling `window.close()` then `window.open()` from the
+  app's root. Fixed in the shell (`AppWindow`): a page that has begun closing opens no windows,
+  for every app. Not caused by a layout change: seven layout-switch rounds on the Duo left
+  nothing behind.
+
 - **Spun-out cards' notifications follow the shell's placement** (codepoet, 2026-12-10; not
   yet scheduled): a spun-out card mirrors webOS notifications, but always at the top. The
   shell puts them where the device's shape says: at the bottom on a tall screen (phone mode,

@@ -201,6 +201,8 @@ open class AppWindow(
     private val popupLock = Object()
     private var popupSince = 0L
     @Volatile private var destroyed = false
+    /** [close] has begun: the page is going, and opens no window of its own any more (onCreateWindow). */
+    @Volatile private var closing = false
     /** This page's open bus calls, by bridge token: subscriptions until they're cancelled. Main thread. */
     private val calls = HashMap<Int, Bus.Call>()
     /**
@@ -286,6 +288,19 @@ open class AppWindow(
             }
             override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
                 val attrs = pendingAttributes.poll() ?: JSONObject()
+                // A page that is closing opens nothing. Its window.open ran in the moment
+                // between the page asking to close and Lunacy taking it down, and the window
+                // would arrive after the page and its unload handlers had gone: never
+                // navigated (its opener had gone), closed by nobody, and keeping its app
+                // "running" so the shell never started it again. Android Notifications did
+                // this when an app took its notification away and posted again at once
+                // (BlueBubbles, 2026-12-13): a blank dashboard stuck in the bar, and no Android
+                // notification shown after it.
+                if (closing || destroyed) {
+                    Log.i(AppServer.TAG, "[$appId] a window opened while the page closes: refused")
+                    main.post { synchronized(popupLock) { popupSince = 0L; popupLock.notifyAll() } }
+                    return false
+                }
                 val parentEmulated = if (WindowType.named(attrs.optString("window")) != WindowType.CHILD_CARD) null
                     else host.childCardEmulated(attrs.optString("parentidentifier"))
                 // A window made on a MutableContextWrapper (a spun-out card's, shell/SpunOut.kt)
@@ -408,6 +423,7 @@ open class AppWindow(
      */
     override fun close() {
         if (destroyed) return
+        closing = true
         var done = false
         val finish = { if (!done) { done = true; destroy() } }
         evaluateJavascript("try{${PageHooks.call(PageHooks.UNLOAD)}}catch(e){}") { finish() }

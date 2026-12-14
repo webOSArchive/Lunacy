@@ -256,8 +256,9 @@ class ShellActivity : Activity(), WindowHost, LunaSystem.ForegroundUi {
             this@ShellActivity.askPermissions(permissions, done)
         override fun systemBanner(appId: String, message: String) = this@ShellActivity.systemBanner(appId, message)
         override fun screenOrientation() = this@ShellActivity.screenOrientation()
-        // Android's apps' icons are drawn at the shell's scale.
-        override fun scaleChanged() { androidAppsAt = null }
+        // Android's apps' icons are drawn at the shell's scale; spun-out cards follow the shell's
+        // layout, their bars and notifications built again in it.
+        override fun scaleChanged() { androidAppsAt = null; sys.spunOut.layoutChanged() }
     }
     /** What the shell's front asks of the rest of the shell. */
     private val frontShell = object : LifecyclePlatform.Shell {

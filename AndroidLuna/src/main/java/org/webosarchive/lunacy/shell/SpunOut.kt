@@ -69,7 +69,23 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
         SpunOutCards.onNotificationsChanged = { moveNotes() }
     }
 
-    val luna by lazy { Luna(app, FormFactor.isPhone(app)) }
+    /**
+     * The cards' Luna, in the layout the shell shows. A Duo or a Fold changes it under the
+     * cards (ShellChrome.reshell): [layoutChanged] makes a new one, and each card builds its bar
+     * and notifications again with it, as the shell does.
+     */
+    val luna: Luna get() = lunaNow ?: Luna(app, FormFactor.isPhone(app)).also { lunaNow = it }
+    private var lunaNow: Luna? = null
+
+    /** The shell went to the other layout: the cards follow it. */
+    fun layoutChanged() {
+        val was = lunaNow ?: return
+        val phone = FormFactor.isPhone(app)
+        if (phone == was.phone) return
+        lunaNow = Luna(app, phone)
+        Log.i(AppServer.TAG, "spun out: the cards follow the shell to the ${if (phone) "phone" else "tablet"} layout")
+        activities.toList().forEach { if (!it.isFinishing) it.layoutChanged() }
+    }
     private val facts by lazy { WindowFacts(app) { luna.density } }
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
 
@@ -611,7 +627,7 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
         // The screen: the card's [root], and on a phone the notification area along the bottom
         // that the root gives way to, as the shell's (ShellChrome's screen and root).
-        val screen = FrameLayout(this).apply { setBackgroundColor(android.graphics.Color.BLACK) }
+        screen = FrameLayout(this).apply { setBackgroundColor(android.graphics.Color.BLACK) }
         root = FrameLayout(this).apply { setBackgroundColor(android.graphics.Color.BLACK) }
         screen.addView(root, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         holder = FrameLayout(this)
@@ -620,6 +636,19 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
         content = FrameLayout(this)
         root.addView(content, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
             .apply { topMargin = luna.px(StatusBar.HEIGHT) })
+        buildChrome()
+        setContentView(screen)
+        goImmersive()
+        root.viewTreeObserver.addOnGlobalLayoutListener(keyboardWatch)
+        system.spunOut.arrived(this, intent.getIntExtra(EXTRA_WINDOW, -1), intent.getStringExtra(HomeScreenPins.EXTRA_APP), params(intent))
+    }
+
+    /** The card's screen: its [root], and on a phone the notification area along the bottom. */
+    private lateinit var screen: FrameLayout
+
+    /** The bar, its menus and the notifications' surfaces over [root], in the cards' layout (SpunOut.luna). */
+    private fun buildChrome() {
+        val luna = system.spunOut.luna
         bar = StatusBar(this, luna)
         bar.onTitleTap = { openAppMenu() }
         // The shell's order under the bar (ShellChrome): alerts, the tap catcher, the drop-down.
@@ -644,10 +673,35 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
         val systemTap = bar.onSystemTap
         bar.onSystemTap = { closeDropDown(); systemTap() }
         root.addView(bar, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, luna.px(StatusBar.HEIGHT)))
-        setContentView(screen)
+    }
+
+    /**
+     * The shell went to the other layout (a Duo spanned or folded to one screen): the bar and
+     * the notifications are built again in it, as the shell's are (ShellChrome.reshell), so a
+     * phone's card has the Pre3's area along the bottom. The dashboards, alerts and banners on
+     * show move to the new ones; the page is scaled and its layout's images fetched again.
+     */
+    fun layoutChanged() {
+        closeDropDown()
+        if (systemMenu.isOpen) systemMenu.close()
+        val old = notifications
+        val dashboards = old.dashboards
+        val alerts = old.popups.windows
+        val banners = old.handOverBanners()
+        dashboards.forEach { old.removeDashboard(it) }
+        alerts.forEach { old.popups.remove(it) }
+        systemMenu.remove()
+        listOf(bar, popups, dropScrim, dropDown).forEach { root.removeView(it) }
+        placement.area?.let { screen.removeView(it) }
+        (root.layoutParams as FrameLayout.LayoutParams).let { lp -> if (lp.bottomMargin != 0) { lp.bottomMargin = 0; root.layoutParams = lp } }
+        buildChrome()
+        placement.give(dashboards, alerts, banners)
+        card?.let { w ->
+            showBar(w, system.registry.get(w.appId))
+            content.post { w.rescale() }
+            w.evaluateJavascript(AppServer.REFETCH_LAYOUT_IMAGES, null)
+        }
         goImmersive()
-        root.viewTreeObserver.addOnGlobalLayoutListener(keyboardWatch)
-        system.spunOut.arrived(this, intent.getIntExtra(EXTRA_WINDOW, -1), intent.getStringExtra(HomeScreenPins.EXTRA_APP), params(intent))
     }
 
     /** The bar for [w], as the shell's onMaximized sets its own: the app's title and colour, or none for a full-screen card. */

@@ -69,6 +69,13 @@ class CardSystemMenu(
         controls.stop()
     }
 
+    /** Stopped and out of the card's root, for a card that builds its bar again in another layout. */
+    fun remove() {
+        stop()
+        (scrim.parent as? android.view.ViewGroup)?.removeView(scrim)
+        (menu.parent as? android.view.ViewGroup)?.removeView(menu)
+    }
+
     /** SystemMenu.qml's closeMenuTimer. A menu closed and opened again meanwhile stays. */
     private var closer: Runnable? = null
     private fun closeIn(delayMs: Long) {

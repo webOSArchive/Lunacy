@@ -985,9 +985,13 @@ starting; some may have been settled since without a note. All of it comes after
   and passed to `AppServer.serve` per request; a move to the other kind refetches its layout
   images. Checked on the Pixel Tablet in the phone layout (docked, so turned with a `wm size`
   stand-in): a spun-out card upright has the area at the bottom, opens and closes it, and
-  hands it back to the bar on its side; the shell turns both ways as before. Still to see on a
-  real phone (Nexus 5, the Duo), and a Mojo app's dashboard moving between a spun-out card
-  and the shell of different kinds.
+  hands it back to the bar on its side; the shell turns both ways as before. On the Duo, 915 still
+  showed them at the top: the cards' Luna was made once, in the layout of the moment, and a
+  Duo started spanned (tablet) then folded to one screen (phone) kept the tablet's. Since
+  37b87ad the cards follow the shell's reshell (SpunOut.layoutChanged builds each card's bar
+  and notifications again); codepoet checked 917 on the Duo, folded with an app open. Still
+  to see on the Nexus 5, and a Mojo app's dashboard moving between a spun-out card and the
+  shell of different kinds.
 - **Chat:** longevity on the devices; webOS CE's startup hang (PmLogLib's semaphore; take CE's
   fix if it lands in the transport); the Add Buddy invitation message, which the transport drops.
 - ~~**`com.palm.wifi` and `com.palm.audio/ringtone`**~~ done 2026-11-15 for 1.0 (architecture,

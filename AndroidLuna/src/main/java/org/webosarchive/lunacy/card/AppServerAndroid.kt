@@ -11,8 +11,8 @@ import java.io.InputStream
  * WebResourceResponse. [image]: the engine is loading it to draw it, which decides a JPEG's
  * EXIF orientation ([ExifOrientation]), as AppServer did before LunaCore.
  */
-fun AppServer.serve(uri: Uri, image: Boolean = false): WebResourceResponse? {
-    val s = serve(uri.toString()) ?: return null
+fun AppServer.serve(uri: Uri, image: Boolean = false, pre3Dashboards: Boolean? = null): WebResourceResponse? {
+    val s = serve(uri.toString(), pre3Dashboards) ?: return null
     if (image && s.mimeType == "image/jpeg" && s.data != null) s.data = ExifOrientation.ignored(s.data!!)
     return s.toWebResourceResponse()
 }
@@ -30,6 +30,5 @@ object AndroidServerHooks : ServerHooks {
             ?: Served("text/plain", "utf-8", 404, "Not Found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
     }
 
-    override val pre3Dashboards: Boolean get() = FormFactor.pre3Dashboards
     override fun playlist(s: InputStream, name: String, url: String): InputStream = LocalNet.playlist(s, name, url)
 }

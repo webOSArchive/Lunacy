@@ -259,6 +259,7 @@ class DashboardMenu(context: Context, private val luna: Luna, private val onDism
     }
 
     override fun add(w: AppWindow) {
+        w.placeDashboard(pre3 = false)
         val row = DashboardRow(context, w, luna.px(BADGE_W).toFloat(), DISMISS_MS, rightOnly = true, onMoved = { rows.invalidate() }, onDismiss = onDismiss)
         // Newest first: the row that was on top gets the divider above it.
         if (rows.childCount > 0) (rows.getChildAt(0).layoutParams as LinearLayout.LayoutParams).topMargin = divider()
@@ -370,6 +371,7 @@ class PopupLayer(context: Context, private val luna: Luna) : FrameLayout(context
     private val frames = LinkedHashMap<AppWindow, FrameLayout>()
 
     override fun show(w: AppWindow, height: Int) {
+        w.placeDashboard(pre3 = false)
         val frame = object : FrameLayout(context) {
             init { setWillNotDraw(false) }
             override fun onDraw(c: Canvas) = luna.nine(c, "popup-bg.png", RectF(0f, 0f, width.toFloat(), this.height.toFloat()), FRAME, FRAME, FRAME, FRAME)

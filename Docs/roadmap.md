@@ -973,21 +973,21 @@ starting; some may have been settled since without a note. All of it comes after
   for every app. Not caused by a layout change: seven layout-switch rounds on the Duo left
   nothing behind.
 
-- **Spun-out cards' notifications follow the shell's placement** (codepoet, 2026-12-10; not
-  yet scheduled): a spun-out card mirrors webOS notifications, but always at the top. The
-  shell puts them where the device's shape says: at the bottom on a tall screen (phone mode,
-  the Pre3's), at the top on a wide one (the TouchPad's). A spun-out card should do the same
-  (rule 0). How (estimate 2026-12-10, about a day and a half with device checks): not by
-  copying NotificationHost's build/wantNotificationsAtBottom/placeNotifications into
-  SpunOut's CardActivity, which already repeats the shell's drop-down, popup layer and
-  Notifications setup. Move that placement into one shared piece that owns a screen's
-  notification surfaces (the bar's drop-down and popups, or a NotificationArea along the
-  bottom), decides from that screen's own shape and moves them on a turn; the shell and each
-  spun-out card make one. It must also replace the process-wide `FormFactor.pre3Dashboards`,
-  which the shell sets from its own orientation, with a per-screen choice: a spun-out card can
-  face another way from the shell, or run with no shell. A dashboard moved between screens of
-  different kinds refetches its layout, as placeNotifications does. Check on the Nexus 5 both
-  ways, the Duo, a tablet (unchanged), and a turn with a dashboard open.
+- **Spun-out cards' notifications follow the shell's placement** (codepoet, 2026-12-10; done
+  2026-12-14 at codepoet's report that a spun-out card always kept them at the top): the
+  shell's placement moved into `NotificationPlacement`, which owns one screen's surfaces (the
+  bar's drop-down and popups, or a `NotificationArea` along the bottom), decides from that
+  screen's own orientation, and moves dashboards, alerts and banners on a turn. The shell
+  (`NotificationHost`) and each spun-out card (`CardActivity`, whose root now gives way to the
+  area as the shell's does, and whose area steps aside for the keyboard and a full-screen
+  card) make one. The process-wide `FormFactor.pre3Dashboards` is gone: each dashboard or
+  alert window carries its own (`AppWindow.pre3Dashboards`), set by the surface that takes it,
+  and passed to `AppServer.serve` per request; a move to the other kind refetches its layout
+  images. Checked on the Pixel Tablet in the phone layout (docked, so turned with a `wm size`
+  stand-in): a spun-out card upright has the area at the bottom, opens and closes it, and
+  hands it back to the bar on its side; the shell turns both ways as before. Still to see on a
+  real phone (Nexus 5, the Duo), and a Mojo app's dashboard moving between a spun-out card
+  and the shell of different kinds.
 - **Chat:** longevity on the devices; webOS CE's startup hang (PmLogLib's semaphore; take CE's
   fix if it lands in the transport); the Add Buddy invitation message, which the transport drops.
 - ~~**`com.palm.wifi` and `com.palm.audio/ringtone`**~~ done 2026-11-15 for 1.0 (architecture,

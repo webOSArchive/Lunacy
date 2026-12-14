@@ -215,6 +215,7 @@ class NotificationArea(context: Context, private val luna: Luna, private val onD
     }
 
     override fun add(w: AppWindow) {
+        w.placeDashboard(pre3 = true)
         rows.addView(DashboardRow(context, w, luna.px(BADGE_W), DISMISS_MS, rightOnly = false, onMoved = {}, onDismiss = onDismiss), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, luna.px(ROW_H)))
         // DashboardWindowContainer::addWindow: focused if the area is open, not if it isn't.
         w.sendFocus(isOpen)
@@ -255,6 +256,7 @@ class NotificationArea(context: Context, private val luna: Luna, private val onD
     override fun newest(): AppWindow? = alerts.keys.lastOrNull()
 
     override fun show(w: AppWindow, height: Int) {
+        w.placeDashboard(pre3 = true)
         if (isOpen) close()
         alerts[w] = height
         alertFrame.addView(w, LayoutParams(LayoutParams.MATCH_PARENT, luna.px(height)))

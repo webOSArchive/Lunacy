@@ -158,6 +158,21 @@ class AppServer(
      * An app origin's answer for [url], or null for a URL that isn't one (the real network). A
      * JPEG's EXIF orientation is the platform's to apply (AppServerAndroid.kt on Android).
      */
+    /**
+     * [serve] for a page that knows where its dashboards are: [pre3Dashboards] true for a
+     * window in a phone's area along the bottom (Mojo's dashboard boxes the Pre3's), false for
+     * one in the TouchPad's drop-down, null to ask [ServerHooks.pre3Dashboards]. Each screen
+     * places its own (a spun-out card can be upright while the shell is on its side), so the
+     * window asking says which, not the process.
+     */
+    fun serve(url: String, pre3Dashboards: Boolean?): Served? {
+        pre3ForRequest.set(pre3Dashboards)
+        try { return serve(url) } finally { pre3ForRequest.remove() }
+    }
+
+    /** The asking window's [pre3Dashboards], for this thread's request. */
+    private val pre3ForRequest = ThreadLocal<Boolean?>()
+
     fun serve(url: String): Served? {
         val uri = ServeUrl(url)
         val host = uri.host ?: return null
@@ -309,7 +324,7 @@ class AppServer(
         // Dashboards in a phone's bottom area wear the Pre3's boxes: the TouchPad's Mojo ships
         // these three transparent, its dashboards sitting in the drop-down (Docs/phone.md §7).
         // One rule for every app, by where the dashboards are, as the frameworks are served.
-        if (hooks.pre3Dashboards && path.startsWith(MOJO_IMAGES) && path.removePrefix(MOJO_IMAGES) in PRE3_MOJO_IMAGES) {
+        if ((pre3ForRequest.get() ?: hooks.pre3Dashboards) && path.startsWith(MOJO_IMAGES) && path.removePrefix(MOJO_IMAGES) in PRE3_MOJO_IMAGES) {
             path = "luna/images/pre3/mojo/" + path.removePrefix(MOJO_IMAGES)
         }
         val stream: InputStream = try { assets.open(path) } catch (e: IOException) { return null }

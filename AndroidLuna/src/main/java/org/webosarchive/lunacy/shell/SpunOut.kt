@@ -210,6 +210,7 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
             is CardActivity -> {
                 (w.parent as? ViewGroup)?.removeView(w)
                 rebase(w, to)
+                if (alert && to.notificationsAtBottom) to.closeDropDown()
                 if (alert) to.notifications.popups.show(w, w.attributes.optInt("height", DEFAULT_ALERT_HEIGHT))
                 else to.notifications.addDashboard(w, bannerIcon(w.attributes.optString("icon"), w.appId))
                 // As the shell's: a dashboard hears its focus with the drop-down's (DashboardMenu.add).
@@ -487,7 +488,7 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
     /** The spun-out card Android has in front, if it is one. */
     private fun frontCard(): CardActivity? = (system.foreground as? CardActivity)?.takeIf { !it.isFinishing }
 
-    private fun bannerIcon(url: String?, appId: String) = NotificationHost.icon(app, luna, system.server, system.registry, url, appId)
+    fun bannerIcon(url: String?, appId: String) = NotificationHost.icon(app, luna, system.server, system.registry, url, appId)
 
     /** Banner ids of the cards' own, apart from the shell's (NotificationHost counts from 1). */
     private val bannerIds = java.util.concurrent.atomic.AtomicInteger(1_000_000)
@@ -560,16 +561,26 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
     private lateinit var popups: PopupLayer
 
     /**
-     * Banners in [bar], the card's own queue (SpunOut.addBanner), and the dashboards and alerts
-     * SpunOut gives this card while it is in front.
+     * Where this card's notifications are, as the shell's (NotificationHost): in [bar] and its
+     * drop-down, or on a phone held upright in the Pre3's area along the bottom, decided from
+     * this card's own screen and moved on a turn.
      */
-    val notifications: Notifications by lazy {
-        Notifications(system.spunOut.luna, bar, dropDown, popups, onBannerTap = { b ->
+    private lateinit var placement: NotificationPlacement
+
+    /**
+     * Banners in [bar] or the area, the card's own queue (SpunOut.addBanner), and the dashboards
+     * and alerts SpunOut gives this card while it is in front.
+     */
+    val notifications: Notifications get() = placement.notifications
+    /** Whether the notifications are in the area along the bottom now. */
+    val notificationsAtBottom: Boolean get() = placement.atBottom
+
+    private fun newNotifications(bar: BannerSurface, menu: DashboardHost, popups: AlertHost) =
+        Notifications(system.spunOut.luna, bar, menu, popups, onBannerTap = { b ->
             closeDropDown()
             system.launch(b.appId, try { org.json.JSONObject(b.params) } catch (e: Exception) { null })
         }, onNoDashboards = { closeDropDown() },
             onBannerShown = { b -> system.sounds.play(b.appId, b.soundClass, b.soundFile, b.soundDuration) })
-    }
     /** The last "Selection Copied" banner, which the next one replaces. */
     var copied: Pair<AppWindow, Int>? = null
     /** The window this card shows. */
@@ -598,7 +609,11 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
         super.onCreate(savedInstanceState)
         system = LunaSystem.get(this)
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        // The screen: the card's [root], and on a phone the notification area along the bottom
+        // that the root gives way to, as the shell's (ShellChrome's screen and root).
+        val screen = FrameLayout(this).apply { setBackgroundColor(android.graphics.Color.BLACK) }
         root = FrameLayout(this).apply { setBackgroundColor(android.graphics.Color.BLACK) }
+        screen.addView(root, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         holder = FrameLayout(this)
         root.addView(holder, FrameLayout.LayoutParams(1, 1))
         val luna = system.spunOut.luna
@@ -618,13 +633,18 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
         root.addView(dropDown, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT).apply {
             topMargin = luna.px(StatusBar.HEIGHT); gravity = android.view.Gravity.TOP or android.view.Gravity.START
         })
+        val area = if (!luna.phone) null else NotificationPlacement.area(this, luna, screen, root) { w -> notifications.removeDashboard(w); system.lifecycle.windowClosed(w) }
+            .also { a -> a.onNotificationTap = { if (!notifications.tapBanner()) toggleDropDown() } }
+        placement = NotificationPlacement(this, bar, dropDown, popups, area,
+            iconOf = { system.spunOut.bannerIcon(it.attributes.optString("icon"), it.appId) },
+            alertHeight = { it.attributes.optInt("height", SpunOut.DEFAULT_ALERT_HEIGHT) }, make = ::newNotifications)
         bar.onNotificationTap = { if (!notifications.tapBanner()) toggleDropDown() }
         systemMenu = CardSystemMenu(this, luna, bar, system, ::askPermissions).also { it.build(root) }
         // Opening one of the bar's menus closes the other (StatusBar::slotMenuGroupActivated).
         val systemTap = bar.onSystemTap
         bar.onSystemTap = { closeDropDown(); systemTap() }
         root.addView(bar, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, luna.px(StatusBar.HEIGHT)))
-        setContentView(root)
+        setContentView(screen)
         goImmersive()
         root.viewTreeObserver.addOnGlobalLayoutListener(keyboardWatch)
         system.spunOut.arrived(this, intent.getIntExtra(EXTRA_WINDOW, -1), intent.getStringExtra(HomeScreenPins.EXTRA_APP), params(intent))
@@ -642,17 +662,21 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
     fun barFor(w: AppWindow) {
         val top = if (w.fullScreen) 0 else system.spunOut.luna.px(StatusBar.HEIGHT)
         bar.visibility = if (w.fullScreen) android.view.View.GONE else android.view.View.VISIBLE
+        // A full-screen card has the area take no space, as the shell's (StatusBar.onSlide).
+        placement.area?.fullScreen = w.fullScreen
         val lp = content.layoutParams as FrameLayout.LayoutParams
         if (lp.topMargin != top) { lp.topMargin = top; content.layoutParams = lp }
     }
 
     /** The bar's notifications tapped with no banner on show: the dashboards' drop-down opens or closes. */
-    private fun toggleDropDown() = if (dropDown.isOpen) closeDropDown() else openDropDown()
+    private fun toggleDropDown() = if (notifications.menu.isOpen) closeDropDown() else openDropDown()
 
     /** As the shell's (ShellChrome.openMenu): its right edge 15 px past the notification group's; not over an alert. */
     private fun openDropDown() {
         if (!notifications.hasDashboards || notifications.popups.showing) return
         if (systemMenu.isOpen) systemMenu.close()
+        // A phone's open over the bottom; a tap above them closes them (the soft dismiss).
+        if (notificationsAtBottom) { dropScrim.visibility = android.view.View.VISIBLE; notifications.menu.open(); return }
         val luna = system.spunOut.luna
         dropDown.measure(0, 0)
         (dropDown.layoutParams as FrameLayout.LayoutParams).leftMargin =
@@ -664,10 +688,10 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
     }
 
     fun closeDropDown() {
-        if (!::dropDown.isInitialized) return
+        if (!::placement.isInitialized) return
         dropScrim.visibility = android.view.View.GONE
         bar.menuOpen = false
-        dropDown.close()
+        notifications.menu.close()
     }
 
     /**
@@ -707,6 +731,8 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
         val h = (full - r.bottom).let { if (it > full / 6) it else 0 }
         if (h == keyboardHeight) return@OnGlobalLayoutListener
         keyboardHeight = h
+        // A phone's notification area steps aside for the keyboard and comes back after it.
+        placement.area?.suspended = h > 0
         val w = card
         val lp = content.layoutParams as FrameLayout.LayoutParams
         if (h > 0) {
@@ -767,6 +793,8 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
         system.spunOut.orientationChanged()
+        // This card's own shape decides where its notifications are, whatever the shell's.
+        placement.place(before = ::closeDropDown)
         goImmersive()
     }
 
@@ -786,7 +814,7 @@ class CardActivity : Activity(), LunaSystem.ForegroundUi {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (systemMenu.isOpen) { systemMenu.close(); return }
-        if (dropDown.isOpen) { closeDropDown(); return }
+        if (notifications.menu.isOpen) { closeDropDown(); return }
         if (EdgeSwipe.gestureNavigation(this) && edgeSwipeHome()) return goBehind()
         back()
     }

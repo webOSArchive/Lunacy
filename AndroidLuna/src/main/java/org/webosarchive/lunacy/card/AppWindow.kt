@@ -201,6 +201,25 @@ open class AppWindow(
     private val popupLock = Object()
     private var popupSince = 0L
     @Volatile private var destroyed = false
+    /**
+     * Whether this window, a dashboard or an alert, is in a phone's notification area along
+     * the bottom (the Pre3's), so Mojo's dashboard boxes are served to it as the Pre3's
+     * (AppServer.serve); false in the TouchPad's drop-down. Set by the surface that shows it
+     * (DashboardHost.add, AlertHost.show), which is per screen: the shell's, or a spun-out card's.
+     */
+    @Volatile var pre3Dashboards = false
+        private set
+
+    /**
+     * Moves the window to [pre3]'s boxes; a page already loaded under the other fetches its
+     * layout's images again, as after a fold (AppServer.REFETCH_LAYOUT_IMAGES).
+     */
+    fun placeDashboard(pre3: Boolean) {
+        if (pre3 == pre3Dashboards) return
+        pre3Dashboards = pre3
+        if (!destroyed && url != null) evaluateJavascript(AppServer.REFETCH_LAYOUT_IMAGES, null)
+    }
+
     /** [close] has begun: the page is going, and opens no window of its own any more (onCreateWindow). */
     @Volatile private var closing = false
     /** This page's open bus calls, by bridge token: subscriptions until they're cancelled. Main thread. */
@@ -325,7 +344,7 @@ open class AppWindow(
         }
         webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): WebResourceResponse? =
-                LocalNet.serve(req, profile.userAgent) ?: host.server.serve(req.url, ExifOrientation.isImageLoad(req))
+                LocalNet.serve(req, profile.userAgent) ?: host.server.serve(req.url, ExifOrientation.isImageLoad(req), pre3Dashboards)
             // A window's page goes nowhere but its own: Palm's WebKit handled only file: URLs in
             // an app's page (WebPage::shouldHandleScheme) and handed every other navigation to
             // applicationManager/open as the app (WebAppManager::mimeHandoffUrl), so a link to

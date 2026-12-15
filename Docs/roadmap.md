@@ -89,6 +89,21 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
 - **`com.palm.wifi`** has no network scan (`findnetworks`), by choice: nothing needs it since
   webOS Account 1.2.1, and a made-up list would break rule 2.
 
+### 1.3.2 (2026-12-15)
+
+1.3.2 brings three fixes for Android since 1.3.1, each tested by codepoet in daily use on the
+Surface Duo (release 915, 917) and the Pixel Tablet (debug 913 to 918) from 2026-12-12 to 12-15:
+- A closing page opens no windows: no blank Android dashboard stuck in the bar, and no
+  Android notifications lost after one (9c70aca).
+- Spun-out cards place their notifications as the shell does, one choice per screen (4de2a65).
+- Spun-out cards follow the shell to the other layout, e.g. the Duo folded from spanned (37b87ad).
+
+```
+Build under test:  1.3.2, build 920, commit 7c7f56f; release and debug, both ABIs and the keyboard
+Tier 2:            fresh-install.sh      A7 Lite: 49 passed / 0 failed     test-results/920/fresh-a7lite.txt
+Daily use:         Surface Duo release 917, Pixel Tablet debug 918 (same code as 920 but the version)
+```
+
 ### The 1.3.1 candidate's round (2026-12-12)
 
 1.3.1 brings three changes for Android since 1.3.0, and this round was the first for each:

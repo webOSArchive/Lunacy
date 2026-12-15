@@ -34,11 +34,16 @@ after 1.0.
 Before shipping 1.0, as for every release: the latest App Catalog bundled (6.4.0 since
 2026-12-09, codepoet's released package for 1.3.0; 6.3.3000 was 1.1.0's, 6.3.2931 1.0's).
 
-## Where things stand (2026-11-26)
+## Where things stand (2026-12-15)
 
-**Released:** Lunacy 1.2.0 (build 823, from commit 2e58435; the tag `1.2.0` and the GitHub
-release are codepoet's), 2026-11-26, and in the F-Droid feed (checked against the server, file
-by file). Everything is on `main`; `android-tv` was merged into it for 1.2.0.
+**Released:** Lunacy 1.3.2 (build 920, from commit 7c7f56f, tag `1.3.2`; the GitHub release
+"1.3.2 - Notification Fixes" is codepoet's), 2026-12-15, and in the F-Droid feed. Both checked
+against the servers: the GitHub assets' sha256 against `out/`, and all 91 files of the feed's
+`repo/` and `archive/` against the local copy (`config.yml` and `keystore.p12` give 404).
+codepoet is stepping away for the rest of the year. Releases since 1.2.0 (2026-11-26): 1.2.5 to
+1.2.7 (GitHub previews), 1.3.0, 1.3.1, 1.3.2; their rounds are below. Everything is on `main`.
+Next up: the open items below, first the new account's calendar events that need a restart
+(Duo, WebCal).
 
 **Lunacy is in maintenance from 1.2.0** (codepoet, 2026-11-26: stepping back to other projects
 for a while). Fixes and community pull requests keep it going; the first, alan-morford's
@@ -89,7 +94,7 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
 - **`com.palm.wifi`** has no network scan (`findnetworks`), by choice: nothing needs it since
   webOS Account 1.2.1, and a made-up list would break rule 2.
 
-### 1.3.2 (2026-12-15)
+### 1.3.2 (2026-12-15, released)
 
 1.3.2 brings three fixes for Android since 1.3.1, each tested by codepoet in daily use on the
 Surface Duo (release 915, 917) and the Pixel Tablet (debug 913 to 918) from 2026-12-12 to 12-15:

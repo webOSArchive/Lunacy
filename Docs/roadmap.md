@@ -965,6 +965,25 @@ Gathered from the dated notes this section replaced (git has them in full). Chec
 starting; some may have been settled since without a note. All of it comes after 1.0
 (codepoet, 2026-11-08), except what "Before 1.0" at the top lists.
 
+- **No notifications in spun-out cards after Use Android Cards is turned on while Lunacy
+  runs** (codepoet, 2026-12-15 on the Kyocera with 1.3.2 from F-Droid; in since 1.3.0's
+  Notifications in Cards; fix committed, NOT YET CHECKED ON A DEVICE). Lunacy restarted with
+  the F-Droid update while Use Android Cards was off, so the Android Notifications app started
+  in the shell's front, and a window keeps the front it was made in: every dashboard it opened
+  stayed in the shell's area along the bottom, and the spun-out card in front had none (a view
+  dump showed both dashboards in the shell, each card's area empty). It mends itself when
+  Lunacy restarts with the setting on, or when every Android dashboard is swiped away. The fix
+  (LunaSystem.notesFront): while Use Android Cards is on, every dashboard and alert goes to
+  the spun-out cards' placement whichever front opened it; those the shell shows move over
+  when the setting changes (notesSettingChanged); a shell window's banners go to the card in
+  front. **Before the next release:** check it on a device (setting off, two `cmd
+  notification post` notifications, setting on, open a card; dashboards in the card, phone
+  layout and tablet), and add that case to `device-test.sh`. **The lesson:** the 1.3.2 round
+  was a fresh install and codepoet's daily use, all with the setting already in place; no
+  pass ever changes a setting while Lunacy runs. Every setting that changes where things go
+  (Use Android Cards, Notifications in Cards, the layout) needs a check that flips it with
+  the system up and something already showing.
+
 - **A new account's calendar events don't reach Calendar until Lunacy restarts** (codepoet,
   2026-12-13; for the next update). Seen on the Surface Duo with 1.3.1 (909) and WebCal Sync
   0.2.3 subscribed to an Office 365 `.ics` feed; the TouchPad, set up the same way, showed the

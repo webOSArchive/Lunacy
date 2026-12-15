@@ -10,7 +10,8 @@ import android.content.Context
  * While it is on the shell gives the swipe up from the bottom edge to Android, whose own
  * gestures would otherwise compete with it; the edge swipe for home stays, in the shell and
  * in each spun-out card (codepoet, 2026-12-06). Windows already open keep the front they
- * were made in; only what opens next follows the setting.
+ * were made in; only what opens next follows the setting. Dashboards, alerts and banners are
+ * the exception: they go where the setting says whichever front opened them (LunaSystem.notesFront).
  */
 object SpunOutCards {
     private const val PREFS = "spunoutcards"

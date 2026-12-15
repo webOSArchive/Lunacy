@@ -552,11 +552,14 @@ class ShellActivity : Activity(), WindowHost, LunaSystem.ForegroundUi {
     override fun playSound(window: AppWindow, soundClass: String, soundFile: String, duration: Int) =
         sounds.play(window.appId, soundClass, soundFile, duration)
 
+    // A window of the shell's front, an app started before Use Android Cards was turned on,
+    // has its banners where the spun-out cards' go: the card in front, if one is (SpunOut).
     override fun addBanner(window: AppWindow, message: String, params: String, icon: String, soundClass: String, soundFile: String, duration: Int) =
-        notificationHost.addBanner(window, message, params, icon, soundClass, soundFile, duration)
+        sys.spunOut.bannerInFrontCard(window, message, params, icon, soundClass, soundFile, duration)
+            ?: notificationHost.addBanner(window, message, params, icon, soundClass, soundFile, duration)
     override fun copiedToClipboard(window: AppWindow) = notificationHost.copiedToClipboard(window)
-    override fun removeBanner(window: AppWindow, id: Int) = notificationHost.removeBanner(window, id)
-    override fun clearBanners(window: AppWindow) = notificationHost.clearBanners(window)
+    override fun removeBanner(window: AppWindow, id: Int) { sys.spunOut.removeCardBanner(window, id); notificationHost.removeBanner(window, id) }
+    override fun clearBanners(window: AppWindow) { sys.spunOut.clearCardBanners(window); notificationHost.clearBanners(window) }
     /** A banner from the system itself, e.g. the package manager. Tapping it launches appId. */
     fun systemBanner(appId: String, message: String, params: String = "") = notificationHost.systemBanner(appId, message, params)
     private fun notificationIconsChanged() = notificationHost.iconsChanged()

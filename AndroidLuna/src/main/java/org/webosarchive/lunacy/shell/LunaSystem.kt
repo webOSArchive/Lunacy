@@ -250,6 +250,32 @@ class LunaSystem private constructor(private val app: Application) {
         try { launch() } finally { target = was }
     }
 
+    /**
+     * Where a dashboard or popup alert shows: while Use Android Cards is on, the spun-out
+     * cards' placement (SpunOut: the card in front with Notifications in Cards, else lent to
+     * the shell), whichever front opened it. An app started before the setting was turned on
+     * keeps the shell's front for its pages, and its dashboards stayed in the shell, out of
+     * every card's sight (the Android Notifications app, the Kyocera, 2026-12-15).
+     */
+    private fun notesFront(w: AppWindow): Front = if (SpunOutCards.isOn(app)) spunOut else frontOf(w)
+
+    /**
+     * Use Android Cards or Notifications in Cards changed: the dashboards and alerts the
+     * shell shows as its own go to the spun-out cards' placement when it is on ([notesFront]);
+     * then all of theirs move to where they now belong (SpunOut.moveNotes).
+     */
+    fun notesSettingChanged() {
+        val f = shell?.front
+        if (f != null && SpunOutCards.isOn(app)) {
+            for ((w, alert) in f.notesShown) {
+                if (spunOut.holdsNote(w)) continue
+                f.takeBack(w)
+                if (alert) spunOut.showAlert(w) else spunOut.showDashboard(w)
+            }
+        }
+        spunOut.moveNotes()
+    }
+
     /** A window [parent] opened, [child], is in its parent's front. */
     fun windowOpened(parent: AppWindow, child: AppWindow) {
         owner[child] = frontOf(parent)
@@ -294,11 +320,11 @@ class LunaSystem private constructor(private val app: Application) {
         override fun showChildCard(w: AppWindow) = frontOf(w).showChildCard(w)
         override fun hide(w: AppWindow) = frontOf(w).hide(w)
         override fun isHidden(w: AppWindow) = frontOf(w).isHidden(w)
-        override fun showDashboard(w: AppWindow) = frontOf(w).showDashboard(w)
-        override fun showAlert(w: AppWindow) = frontOf(w).showAlert(w)
+        override fun showDashboard(w: AppWindow) = notesFront(w).showDashboard(w)
+        override fun showAlert(w: AppWindow) = notesFront(w).showAlert(w)
         override fun showInDock(w: AppWindow) = frontOf(w).showInDock(w)
-        override fun windowClosed(w: AppWindow) = frontOf(w).windowClosed(w)
-        override fun detach(w: AppWindow) = frontOf(w).detach(w)
+        override fun windowClosed(w: AppWindow) { if (!spunOut.dropNote(w)) frontOf(w).windowClosed(w) }
+        override fun detach(w: AppWindow) { if (!spunOut.dropNote(w)) frontOf(w).detach(w) }
         override val empty get() = (shell?.front?.empty ?: true) && spunOut.empty
         override val slideMs get() = front().slideMs
     }

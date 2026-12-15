@@ -59,6 +59,12 @@ class LifecyclePlatform(
 
     override fun showInDock(w: AppWindow) = shell.exhibitions.addDockWindow(w)
 
+    /** The dashboards (false) and popup alerts (true) the shell is showing now, oldest first. */
+    val notesShown: List<Pair<AppWindow, Boolean>> get() {
+        val notifications = shell.notificationHost.notifications
+        return notifications.dashboards.map { it to false } + notifications.popups.windows.map { it to true }
+    }
+
     /** A dashboard or popup alert the spun-out cards lent, taken back to show in a card (SpunOut); the window goes on. */
     fun takeBack(w: AppWindow) {
         val notifications = shell.notificationHost.notifications

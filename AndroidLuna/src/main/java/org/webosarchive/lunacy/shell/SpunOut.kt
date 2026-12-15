@@ -66,7 +66,7 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
 
     init {
         // Screen & Lock's Notifications in Cards (or Use Android Cards) changed: they move at once.
-        SpunOutCards.onNotificationsChanged = { moveNotes() }
+        SpunOutCards.onNotificationsChanged = { system.notesSettingChanged() }
     }
 
     /**
@@ -252,6 +252,15 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
             else -> (w.parent as? ViewGroup)?.removeView(w)
         }
     }
+
+    /** Whether [w] is a dashboard or alert of the spun-out cards' placement. */
+    fun holdsNote(w: AppWindow) = w in notes
+
+    /**
+     * Another front's window shown here as a note (LunaSystem.notesFront) has closed or
+     * detached: out of wherever it was shown. False when it wasn't one.
+     */
+    fun dropNote(w: AppWindow): Boolean = forgetNote(w)
 
     /** A dashboard or alert that has closed or is closing: out of wherever it was shown. */
     private fun forgetNote(w: AppWindow): Boolean {
@@ -469,23 +478,27 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
      * (codepoet, 2026-12-07).
      */
     override fun addBanner(window: AppWindow, message: String, params: String, icon: String, soundClass: String, soundFile: String, duration: Int): Int {
-        frontCard()?.let { a ->
-            val id = bannerIds.getAndIncrement()
-            a.notifications.addBanner(Banner(id, window, window.appId, message, bannerIcon(icon, window.appId), params, soundClass, soundFile, duration))
-            return id
-        }
+        bannerInFrontCard(window, message, params, icon, soundClass, soundFile, duration)?.let { return it }
         system.shell?.let { return it.addBanner(window, message, params, icon, soundClass, soundFile, duration) }
         Log.i(AppServer.TAG, "spun out: no shell for ${window.appId}'s banner \"$message\"")
         return 0
     }
-    override fun removeBanner(window: AppWindow, id: Int) {
-        cardOf.values.toSet().forEach { it.notifications.removeBanner(window, id) }
-        system.shell?.removeBanner(window, id)
+
+    /**
+     * [window]'s banner in the spun-out card in front, its id; null with no card in front.
+     * The shell's own windows' banners come here too while a card is in front (ShellActivity).
+     */
+    fun bannerInFrontCard(window: AppWindow, message: String, params: String, icon: String, soundClass: String, soundFile: String, duration: Int): Int? {
+        val a = frontCard() ?: return null
+        val id = bannerIds.getAndIncrement()
+        a.notifications.addBanner(Banner(id, window, window.appId, message, bannerIcon(icon, window.appId), params, soundClass, soundFile, duration))
+        return id
     }
-    override fun clearBanners(window: AppWindow) {
-        cardOf.values.toSet().forEach { it.notifications.clearBanners(window) }
-        system.shell?.clearBanners(window)
-    }
+    override fun removeBanner(window: AppWindow, id: Int) { removeCardBanner(window, id); system.shell?.removeBanner(window, id) }
+    override fun clearBanners(window: AppWindow) { clearCardBanners(window); system.shell?.clearBanners(window) }
+    /** [window]'s banner out of every card's queue. */
+    fun removeCardBanner(window: AppWindow, id: Int) = cardOf.values.toSet().forEach { it.notifications.removeBanner(window, id) }
+    fun clearCardBanners(window: AppWindow) = cardOf.values.toSet().forEach { it.notifications.clearBanners(window) }
     override fun copiedToClipboard(window: AppWindow) {
         val a = frontCard() ?: return run { system.shell?.copiedToClipboard(window) }
         a.copied?.let { (w, id) -> a.notifications.removeBanner(w, id) }

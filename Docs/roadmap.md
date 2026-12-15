@@ -965,6 +965,18 @@ Gathered from the dated notes this section replaced (git has them in full). Chec
 starting; some may have been settled since without a note. All of it comes after 1.0
 (codepoet, 2026-11-08), except what "Before 1.0" at the top lists.
 
+- **Each ABI its own versionCode, arm64 higher, from the next release** (codepoet,
+  2026-12-15). Both of a release's Lunacy APKs carry the same versionCode (the commit count),
+  so F-Droid has no reason to prefer 64-bit: on the Surface Duo (arm64, Android 15) it
+  updated 1.3.2 with the arm32 APK, and Android warned at start that the app "isn't
+  compatible with the latest version of Android". Every release since the feed began has
+  shipped pairs like this, so other 64-bit devices that update through F-Droid may be on
+  arm32 too. The plan: versionCode = commit count x 10 + 1 for arm32, + 2 for arm64 (the
+  keyboard + 0 or as decided), so numbers keep rising past 920 and F-Droid picks arm64
+  wherever it can. To settle when it is built: what `build.sh`, `SHA256SUMS`, the test
+  scripts and the docs call "the build number"; that a debug build still installs over the
+  same ABI's release only with a wipe; and the release notes saying so once.
+
 - **No notifications in spun-out cards after Use Android Cards is turned on while Lunacy
   runs** (codepoet, 2026-12-15 on the Kyocera with 1.3.2 from F-Droid; in since 1.3.0's
   Notifications in Cards; fix committed, NOT YET CHECKED ON A DEVICE). Lunacy restarted with

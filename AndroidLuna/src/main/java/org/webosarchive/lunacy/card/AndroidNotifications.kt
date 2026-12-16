@@ -252,7 +252,20 @@ object AndroidNotifications {
      */
     fun dismiss(keys: List<String>) {
         val l = listener
-        val gone = synchronized(entries) { keys.mapNotNull { entries.remove(it) } }
+        val gone = synchronized(entries) {
+            val removed = keys.mapNotNull { entries.remove(it) }.toMutableList()
+            // A group's summary is never shown beside its children (list()), so nothing in
+            // webOS dismisses it; once its last child goes it goes too, or it stays in Android's
+            // shade after the owner has dismissed everything here (codepoet, 2026-12-07).
+            val emptied = removed.filter { it.group != null && !it.summary }.map { it.pkg to it.group }.toSet()
+                .filter { (pkg, group) -> entries.values.none { it.pkg == pkg && it.group == group && !it.summary } }
+            for ((pkg, group) in emptied) {
+                val summaries = entries.values.filter { it.pkg == pkg && it.group == group && it.summary }
+                summaries.forEach { entries.remove(it.key) }
+                removed += summaries
+            }
+            removed
+        }
         if (l == null && gone.isNotEmpty()) Log.w(TAG, "dismissed with no listener connected: ${gone.size} left in Android")
         for (e in gone) runCatching { l?.cancelNotification(e.key) }.onFailure { Log.w(TAG, "Android refused to clear ${e.key}: $it") }
         if (gone.isNotEmpty()) changed()

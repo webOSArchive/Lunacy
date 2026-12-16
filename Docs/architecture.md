@@ -357,6 +357,12 @@ product; being "close enough" is not the goal.
   - *Media with an empty source.* On the TouchPad, `audio.src = ""` left the element empty
     with no event; Chromium fires `error`. `enyo.Sound` does that to every new sound, so
     setting `""` removes the attribute instead.
+  - *Buffered time in one span.* After a seek ahead, the TouchPad's audio reported one
+    buffered range from 0 to the furthest point loaded (`[0, 3149]`); Chromium keeps one per
+    stretch it holds (`[0, 94], [3150, 3359]`). drPodder draws its loaded bar from
+    `buffered.end(0)`, and its progress row came apart, so `buffered` gives the TouchPad's
+    shape: no range, or one from 0 to Chromium's furthest end (`Workbench/probe`
+    bufferprobe, 2026-12-08). Engines below Chromium 43 keep their own.
   - *No service workers.* The TouchPad's WebKit had none. Apps written to run on the web too
     register one when `navigator.serviceWorker` exists, and it can't work on Lunacy's served
     origins, so the compat layer removes it.
@@ -382,6 +388,12 @@ product; being "close enough" is not the goal.
       `/media/internal` media stays on the app origin, since the loopback `MediaServer` is
       out of reach there too. Plex's thumbnails and its transcoded video play again. Older
       engines are unchanged. CSS `url(http://...)` images are not covered.
+      A player holds its stream open while paused, and a server stops sending on a connection
+      left that long without closing it (podcasts.webosarchive.org, measured 2026-12-08: after
+      1 to 15 minutes alike). So a stream reconnects where it stopped, with a range request and
+      If-Range, when a read fails, stalls 15 s, ends short, or comes after 30 s unread, as
+      Chromium's own loader does; without that, drPodder resumed after a long pause played its
+      buffer and stopped with a network error, and its Play did nothing after.
     - **How.** `net.js` replaces `XMLHttpRequest` in every page. Requests to the page's own
       origin, other app origins and non-HTTP schemes go to the real XHR unchanged. Any other
       `http`/`https` request goes to `NetShim.kt` and `Http.kt`: asynchronously as a queued
@@ -641,7 +653,11 @@ Following LunaCE's tablet mode (Docs/luna-shell-reference.md §4 and §5):
     banner's parameters.
 - **Window types.**
   - Enyo and Mojo open windows with `window.open(url, name, "attributes={…}")`, and
-    `attributes.window` is `card`, `dashboard` or `popupalert`.
+    `attributes.window` is `card`, `dashboard`, `popupalert`, `dockMode` or `childcard`.
+  - A `childcard` is a Mojo cross-app scene's stage. It shows over the page of the card
+    whose window its `parentidentifier` names (`appId pid`, PalmSystem.identifier), at that
+    page's size, and takes the card's input until it closes. The card stays the parent's
+    ([luna-deltas](luna-deltas.md), "Child cards").
   - Android's `onCreateWindow` never sees the features string, so the bridge wraps
     `window.open`: it hands the attributes to native just before the real open.
 - **Dashboards.**
@@ -914,6 +930,15 @@ what webOS's media index holds and shows the thumbnails the service makes.
   a delta in luna-deltas A16), an album's `modifiedTime` off by the
   timezone as filenotifyd's was. A file's record is kept while the file is unchanged, since
   EXIF and movie headers are slow to read.
+- **The media cache's `generate`** (`com.palm.service.mediacache`, in `MediaIndex.kt`) gives a
+  picture with no thumbnail of its own one at the size asked. Palm's photos library asks for
+  it (Mojo's file picker's album list). On webOS the service made a JPEG in
+  `/var/file-cache/mediathumbnail` and set the record's thumbnails' `cacheEntry`. Lunacy
+  makes nothing ahead and keeps no file cache or index (codepoet, 2026-12-04). The
+  `cacheEntry`'s `pathName` is the `extractfs` path for that picture at that size, so the
+  picture is made from the file when the page loads it. The entries are held in memory and
+  put on the records as db8 makes them from the files. The reply is db8's merge result, as
+  the TouchPad's was.
 - **`Db8.mirror`** grew what these need: properties the source sets only on a new record
   (`appCacheComplete`, which the service then owns; `showAlbum`; a video's
   `playbackPosition`), records the source doesn't speak for (an account's synced albums),

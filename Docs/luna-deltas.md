@@ -375,9 +375,11 @@ reports `none` when it hasn't, and `pin` or `password` (whichever was last set t
 
 ### A31. Android apps in webOS cards
 
-**A deliberate delta (2026-11-23).** webOS ran only its own apps, so there is nothing on the TouchPad to measure this against. On Android 14 and later, an Android app opens live in a card (`card/AndroidTaskWindow.kt`), on a display made by a helper running as the shell user (or root) in Shizuku-Next, a fork of Shizuku that the owner installs and starts (`card/ShizukuCards.kt`). The card shows that display's windows themselves, composed once with the rest of the screen, so Night Light and Android's other colour transforms change an app in a card exactly as they change everything else (2026-11-27; before, a picture of the display took them twice). First Use has a page for it, from Android 14 only, that says the one step left and opens the place it is done; with Shizuku-Next already running, the page is only a checkbox. Screen & Lock's Android Apps switch turns them on and off, and opens that page while they aren't set up. The card holds the app's launcher icon as webOS's startup card did (`CardSplash`) until the app draws, or for 5 s, and its status-bar title is the app's name. The card view, maximize, minimize and swipe-off are the shell's own. The webOS back gesture is Android's Back key, sent to the app; Android's Back key itself stays the TouchPad's home button. If the app can't start in the card, or Shizuku-Next isn't running, Android opens the app as it does without cards. An app opened over the shell on Android's own display by anything but Lunacy - a notification tapped in Android's shade or in Lunacy's dashboards, another app - moves into its card, opened or brought forward: Android's own opening shows for a moment first (a frame of its splash screen), then the card opens as webOS's did. A notification of an app already in a card opens in it, and the card comes forward. Over the lock screen, where a card couldn't be seen, the app stays on Android's display. The keyboard is Android's, as for webOS apps: a field tapped in the card puts it up at the bottom of the screen, and the card shrinks above it as a webOS app's card does. Android gives the keyboard only to the display with the focus, so a touch on the card lends its display the focus, which comes back to the shell 0.6 s after the finger is lifted (time for a tapped field to ask for the keyboard), or once the keyboard has gone: Android's Back key closes the app's keyboard while it is up, and is the home button again after.
+**A deliberate delta (2026-11-23).** webOS ran only its own apps, so there is nothing on the TouchPad to measure this against. On Android 14 and later, an Android app opens live in a card (`card/AndroidTaskWindow.kt`), on a display made by a helper running as the shell user (or root) in Shizuku-Next, a fork of Shizuku that the owner installs and starts (`card/ShizukuCards.kt`). The card shows that display's windows themselves, composed once with the rest of the screen, so Night Light and Android's other colour transforms change an app in a card exactly as they change everything else (2026-11-27; before, a picture of the display took them twice). First Use has a page for it, from Android 14 only, that says the one step left and opens the place it is done; with Shizuku-Next already running, the page is only a checkbox. Screen & Lock's Cards setting (below) turns them on and off, and opens that page while they aren't set up. The card holds the app's launcher icon as webOS's startup card did (`CardSplash`) until the app draws, or for 5 s, and its status-bar title is the app's name. The card view, maximize, minimize and swipe-off are the shell's own. The webOS back gesture is Android's Back key, sent to the app; Android's own Back follows B15's one rule, as over any card: the TouchPad's home with Edge Swipe for Home on, the app's back gesture with it off. Android doesn't say whether an app used the key, so it counts as used, as for a PDK game, and never goes on to the card view. If the app can't start in the card, or Shizuku-Next isn't running, Android opens the app as it does without cards. An app opened over the shell on Android's own display by anything but Lunacy - a notification tapped in Android's shade or in Lunacy's dashboards, another app - moves into its card, opened or brought forward: Android's own opening shows for a moment first (a frame of its splash screen), then the card opens as webOS's did. A notification of an app already in a card opens in it, and the card comes forward. Over the lock screen, where a card couldn't be seen, the app stays on Android's display. The keyboard is Android's, as for webOS apps: a field tapped in the card puts it up at the bottom of the screen, and the card shrinks above it as a webOS app's card does. Android gives the keyboard only to the display with the focus, so a touch on the card lends its display the focus, which comes back to the shell 0.6 s after the finger is lifted (time for a tapped field to ask for the keyboard), or once the keyboard has gone: Android's Back key closes the app's keyboard while it is up, and is the home button again after.
 
 **A deliberate delta (2026-11-28).** A card held to be reordered, 80 % opaque, shows an Android card under it dark rather than through it, as the apps' windows are in a layer under Lunacy's window, where the held app's covers the other's. Measured on a phone, Fossify Gallery held over Fossify Clock: the held app at 0.878 over black, where the shell's drawing gives 0.8 of it over 0.2 of the dimmed card and the shadow under it; over the wallpaper and over webOS cards, 0.80 exactly.
+
+**One choice with spun-out cards (B26), 2026-12-16.** The two are opposites: here Android's apps come into webOS's card view, there webOS's apps go into Android's recent apps, and both on would have each kind in the other's switcher. Screen & Lock's Multitasking group has one Cards setting for them: webOS Cards, webOS Cards + Android Apps (from Android 14) and Android Cards. It stands in place of this entry's own switch and B26's "Use Android Cards". Turning either on turns the other off, wherever it is done, First Use's page included (`AndroidCards.set`, `SpunOutCards.setOn`). Changing from webOS Cards + Android Apps closes the Android apps' cards, as turning them off always did; spun-out cards already open stay until closed, and an Android app that opens over one stays on Android's display (`CardShell.lookAtTasks`), as it isn't over the shell.
 
 ## B. The shell
 
@@ -445,7 +447,7 @@ behaviours hang off that. Do them in this order; each is independent of the next
 
 **Done 2026-09-22, the system menu only begun** (date, battery and brightness rows, as codepoet asked; Wi-Fi, VPN, Bluetooth, airplane, rotation lock and mute rows still to come). Corrections from the source and the device: info icons right to left are Bluetooth *then* Wi-Fi (the reference's "[BT][wifi]" had them reversed); dashboard icons are painted newest-*leftmost*; the title group's separator fades with its ▾, so the card view has none; and the invisible search group takes **no** space next to the notification group (measured: the notification group sits against the system separator on the device). Not yet compared: the system menu against the device's, which needs a tap on the TouchPad.
 
-**The rest of the system menu, 2026-11-03** (`SystemMenu`, `SystemControls`), read from the device's QML and `SystemMenu.cpp`: the Wi-Fi and Bluetooth drawers (header with the network or device name, or ON/OFF, in 13 px #AAA capitals; Wi-Fi's spinner while it lists; Turn on/off, the list, Preferences; 350 ms OutCubic), Airplane Mode, Rotation Lock and Mute with their icons, the pressed-row gradient (`-last` for the bottom row), the 410 px cap (or the room under the bar plus 10) with the Flickable's scroll-fade masks and arrows, and the close timers (250 ms after a toggle, 300 ms after Turn off or Preferences, 1 s after a network the menu joined comes up). A toggle's new text shows only once the menu has gone (`delayUpdate`). Each setting is Android's own, read and written live. Where Android keeps it from apps, the menu hands over to Android's screen, as webOS handed over to its preferences app, codepoet's choice: **Airplane Mode** always opens Android's airplane settings; a **Wi-Fi network** that is secured and unknown opens Android's Wi-Fi screen for its password (a known or open one is joined in place); a **Bluetooth device** opens Android's Bluetooth screen, since an app can't connect one. **Turn on Wi-Fi or Bluetooth while airplane mode is on** opens Android's Wi-Fi or Bluetooth panel too: Android lets only Settings switch those radios then (`WifiServiceImpl.setWifiEnabled` refuses unprivileged callers from Android 8.1; Bluetooth's `enable()` refuses on most versions unless the radio is in `AIRPLANE_MODE_TOGGLEABLE_RADIOS`), so the refusal falls through to the same handover (`SystemControls.setWifi`/`setBluetooth`, which log "Android refused"). Expected behaviour, not a bug; seen by codepoet 2026-11-12, panel opened. **VPN's drawer is left out**, as webOS left it out on a device without VPN: Android gives apps no VPN list. Rotation Lock holds the way the screen is turned now (`USER_ROTATION`, then `ACCELEROMETER_ROTATION` 0), as LunaSysMgr locked to the current orientation. Mute is the ringer, as the status bar's icon already read it: vibrate on a device with a vibrator, else silent, which from Android 7 needs Do Not Disturb access (Android's screen for it opens the first time; untested, every device to hand has a vibrator). The Wi-Fi list needs location access, asked for the first time the drawer opens (codepoet's choice). **The brightness slider** sets the screen at once, as the TouchPad's did: while it moves the shell's window holds its value as a brightness override (Android's fast ramp), because with adaptive brightness on Android ramps a written setting down at about 0.02 a second (measured on the Fold3); the override goes 3 s after the finger lifts. It also goes through Android's own slider curve (HLG, Android 9 on). **The ▾'s tab and separator** cross-fade with the menu, one 200 ms linear value as StatusBarItemGroup's `overlayOpacity` (the notification group's too); the tab used to go at once while the menu faded, which read as abrupt (codepoet). Turn off Wi-Fi or Bluetooth closes the menu after 300 ms, as the device's QML does; codepoet remembered it staying up and chose the QML's close with the fade. Checked on the Fold3 and the A7 Lite; not yet against the TouchPad's menu side by side.
+**The rest of the system menu, 2026-11-03** (`SystemMenu`, `SystemControls`), read from the device's QML and `SystemMenu.cpp`: the Wi-Fi and Bluetooth drawers (header with the network or device name, or ON/OFF, in 13 px #AAA capitals; Wi-Fi's spinner while it lists; Turn on/off, the list, Preferences; 350 ms OutCubic), Airplane Mode, Rotation Lock and Mute with their icons, the pressed-row gradient (`-last` for the bottom row), the 410 px cap (or the room under the bar plus 10) with the Flickable's scroll-fade masks and arrows, and the close timers (250 ms after a toggle, 300 ms after Turn off or Preferences, 1 s after a network the menu joined comes up). A toggle's new text shows only once the menu has gone (`delayUpdate`). Each setting is Android's own, read and written live. Where Android keeps it from apps, the menu hands over to Android's screen, as webOS handed over to its preferences app, codepoet's choice: **Airplane Mode** always opens Android's airplane settings; a **Wi-Fi network** that is secured and unknown opens Android's Wi-Fi screen for its password (a known or open one is joined in place); a **Bluetooth device** opens Android's Bluetooth screen, since an app can't connect one. **Turn on Wi-Fi or Bluetooth while airplane mode is on** opens Android's Wi-Fi or Bluetooth panel too: Android lets only Settings switch those radios then (`WifiServiceImpl.setWifiEnabled` refuses unprivileged callers from Android 8.1; Bluetooth's `enable()` refuses on most versions unless the radio is in `AIRPLANE_MODE_TOGGLEABLE_RADIOS`), so the refusal falls through to the same handover (`SystemControls.setWifi`/`setBluetooth`, which log "Android refused"). Expected behaviour, not a bug; seen by codepoet 2026-11-12, panel opened. **VPN's drawer is left out**, as webOS left it out on a device without VPN: Android gives apps no VPN list. Rotation Lock holds the way the screen is turned now (`USER_ROTATION`, then `ACCELEROMETER_ROTATION` 0), as LunaSysMgr locked to the current orientation. Mute is the ringer, as the status bar's icon already read it: vibrate on a device with a vibrator, else silent, which from Android 7 needs Do Not Disturb access (Android's screen for it opens the first time; untested, every device to hand has a vibrator). The Wi-Fi list needs location access, asked for the first time the drawer opens (codepoet's choice). **The brightness slider** sets the screen at once, as the TouchPad's did: with adaptive brightness off, while it moves the shell's window holds its value as a brightness override, which goes 3 s after the finger lifts. With adaptive brightness on it writes Android's setting alone, as Android's slider does, so Android learns the value and keeps it (2026-12-09, `MenuBrightness`): the override, used there from 2026-11-03 because Android ramped a written setting down at about 0.02 a second (measured on the Fold3), turns adaptive brightness off, and the value was overruled a couple of seconds after the finger lifted (codepoet). On the Surface Duo (Android 15) the screen follows the setting in about a second; the Fold3 and the Pixel Tablet are to be measured again. It also goes through Android's own slider curve (HLG, Android 9 on). **The ▾'s tab and separator** cross-fade with the menu, one 200 ms linear value as StatusBarItemGroup's `overlayOpacity` (the notification group's too); the tab used to go at once while the menu faded, which read as abrupt (codepoet). Turn off Wi-Fi or Bluetooth closes the menu after 300 ms, as the device's QML does; codepoet remembered it staying up and chose the QML's close with the fade. Checked on the Fold3 and the A7 Lite; not yet against the TouchPad's menu side by side.
 
 Lunacy's `StatusBar` draws the right things at the right sizes but changes instantly where the
 device animates, and is missing a few states.
@@ -615,7 +617,7 @@ never opens one (the Clock's alarm relaunch doesn't).
 - **The open area's most is measured, not the source's:** 513 of the Pre3's 800 px over Calculator, where 3.0's MaximumNegativeSpaceHeightRatio of 0.55 gives 440. Lunacy uses the Pre3's proportion of the screen.
 - **The keyboard:** the area steps aside while Android's keyboard is up (the Pre3 had a hardware one).
 - **Mojo's dashboard boxes** are served per layout: the TouchPad's Mojo has `dashboard-container.png`, `-active` and `-sprite` transparent, the Pre3's translucent; a phone gets the Pre3's (`AppServer.asset`, one rule for every app; the three images and a NOTICE are in `assets/luna/images/pre3/`).
-- **On its side a phone's notifications are a tablet's** (codepoet, 2026-10-16): the Pre3 kept the area along the bottom in landscape, but a phone on its side is short, so turning it moves the dashboards, alerts and banners to the status bar and the TouchPad's drop-down, and turning it back brings them down again (`ShellActivity.placeNotifications`). Mojo's boxes follow where the dashboards are (`FormFactor.pre3Dashboards`), fetched again by the open pages as they move.
+- **On its side a phone's notifications are a tablet's** (codepoet, 2026-10-16): the Pre3 kept the area along the bottom in landscape, but a phone on its side is short, so turning it moves the dashboards, alerts and banners to the status bar and the TouchPad's drop-down, and turning it back brings them down again (`NotificationPlacement.place`). Each screen decides for itself: the shell, and each spun-out card from its own shape (2026-12-14). Mojo's boxes follow where each dashboard is (`AppWindow.pre3Dashboards`, set by the surface that shows it), fetched again by its page as it moves.
 - **Not yet done:** the Pre3's rounded card corners above the area.
 
 ### B13. Notification icons, colour or grey
@@ -652,7 +654,83 @@ error from `Bus`; these are the ones apps and frameworks call.
 **An addition, codepoet's decision, 2026-10-19.** With Android's three-button navigation nothing turned a swipe in from a side edge into anything: the TouchPad's side edges did nothing by default (`sysUiEnableAppSwitchGestures` off), and Lunacy's dead zone kept those touches from the app. With Android's gesture navigation, Android takes the side edges for its back gesture, and Lunacy's Back is the TouchPad's Home, so the same swipe cards an app there.
 
 - **The gesture.** Over a maximized card, a touch that starts in the dead zone's left or right band and moves inward 15 px, more across than up or down (LunaCE's BezelGestureRecognizer side edges), does what Back does (`ShellActivity.homePressed`): closes what Lunacy has open on top, else cards the app. At once, not following the finger. In the card view and the launcher the side edges keep their swipes. The bottom swipe is unchanged.
-- **The setting.** Palm's Advanced Gestures toggle in Screen & Lock, relabelled "Edge swipe for home" with a line saying what it does (marked `[Lunacy]`, recorded in its NOTICE). It keeps its key, `sysUiEnableNextPrevGestures`, on by default as on the reference TouchPad. With Android's gesture navigation on (`navigation_mode` 2, Android 10 and later) the toggle is greyed out and the line says Android's back gesture already does it (`system/getEnvironment` reports `navigationMode`).
+- **The setting.** Palm's Advanced Gestures toggle in Screen & Lock, relabelled "Edge swipe for home" with a line saying what it does (marked `[Lunacy]`, recorded in its NOTICE). It keeps its key, `sysUiEnableNextPrevGestures`, on by default as on the reference TouchPad. With Android's gesture navigation on (`navigation_mode` 2, Android 10 and later) Android has the side edges for its back gesture, and the line says the setting takes effect with three-button navigation (`system/getEnvironment` reports `navigationMode`); the toggle stays free, so it can be set ahead (greyed out until codepoet freed it, 2026-12-07).
+- **Android's back gesture as the app's** (codepoet, 2026-12-09). With gesture navigation on and
+  Edge swipe for home off, Android's Back over a maximized card with nothing open on top goes
+  to the app first as webOS's back gesture, as a webOS phone's card had it; an app that doesn't
+  use it (most TouchPad apps never listened for it) is carded as before
+  (`ShellChrome.backPressed`). Web goes back a page, then to its start page, then is carded.
+- **One rule for the edges** (codepoet, 2026-12-10, replacing "don't overload the edge
+  gestures"): a swipe in from a side edge is webOS's Home with Edge Swipe for Home on and
+  webOS's back gesture with it off, whichever navigation Android has and in the shell or a
+  spun-out card alike (`shell/EdgeSwipe.kt`). With gesture navigation that swipe is Android's
+  back gesture; with three-button navigation it is Lunacy's side bands, which now always take
+  the touch. Three-button navigation's Back button follows the same switch in the shell, and is
+  webOS's back gesture in a spun-out card either way. Screen & Lock's line under the setting says which navigation is on
+  and what the swipe does.
+
+| Where | Android navigation | Edge Swipe for Home | Side-edge swipe | Back button |
+|---|---|---|---|---|
+| Shell | Gesture | On | Home | (none) |
+| Shell | Gesture | Off | webOS back; unused, card view | (none) |
+| Shell | Three-button | On | Home | Home |
+| Shell | Three-button | Off | webOS back; unused, card view | webOS back; unused, card view |
+| Spun-out card | Gesture | On | Home: the card goes behind | (none) |
+| Spun-out card | Gesture | Off | webOS back; unused, the card goes behind | (none) |
+| Spun-out card | Three-button | On | Home: the card goes behind | webOS back; unused, the card goes behind |
+| Spun-out card | Three-button | Off | webOS back; unused, the card goes behind | webOS back; unused, the card goes behind |
+
+### B26. Spun-out cards (Use Android Cards)
+
+**An opt-in mode, codepoet's decision, 2026-12-06; in Lunacy since 1.2.5.**
+webOS had one card view; with Screen & Lock's "Use Android Cards" on (a Multitasking group,
+marked `[Lunacy]`, off by default; "Spun-out Cards" in 1.2.5, renamed by codepoet as plainer) each app's card opens as an Android task of its own
+(`CardActivity`), shown in Android's recent apps instead of the card view, from the launcher,
+the dock, Just Type and pins on Android's home screen alike. The shell stays as the launcher.
+Windows already open keep where they are; only what opens next follows the setting.
+Since 2026-12-16 the switch is the Android Cards choice of one Cards setting, with Android's
+apps in webOS cards (A31) its opposite.
+
+- **Gestures.** The shell leaves the swipe up from the bottom edge, and the bottom band of its
+  dead zone, to Android, whose own gestures would otherwise compete with it. The edge swipe for
+  home (B15) stays, in the shell and in each spun-out card, where it sends the card's task
+  behind, to Android. Android's Back, button or gesture, is webOS's back gesture in a spun-out
+  card (except Android's back gesture with Edge Swipe for Home on, which is Home: B15's one rule, 2026-12-10), as on a webOS phone: the app goes back a step, and a back it doesn't use (Mojo's stage
+  and Enyo's panes say when they used one) sends the card behind, as an Android app's Back does
+  (codepoet, 2026-12-07). A PDK game gets Escape and nothing more. In the shell, Back stays the
+  TouchPad's Home.
+- **The status bar.** A spun-out card has webOS's status bar over its page, as a maximized
+  card has in the shell: the app's title and colour, whose ▾ opens the app menu, and the clock,
+  battery and radios; none for a full-screen card. Android's bars are hidden as the shell hides
+  them (sticky immersive). A swipe down over the title toggles the app menu, from the bar or from
+  the screen's top edge, where Android also shows its own bars over the webOS one for a few
+  seconds (measured on the Surface Duo, 2026-12-07). A tap on the clock and radios opens the
+  system menu, the shell's own, closed by a tap beside it or Android's Back (codepoet,
+  2026-12-07). The bar has no notifications: those are the shell's.
+- **The launcher stays open** when it launches a webOS app into its own card, as it does for an
+  Android app: Android's back to Lunacy finds it as it was left (codepoet, 2026-12-07).
+- **Exhibition** is the shell's: Start Exhibition in a spun-out Exhibition card brings the shell
+  forward, and Exhibition starts there (codepoet, 2026-12-07).
+- **Banners** show in the status bar of the spun-out card in front, any app's, as webOS's one
+  status bar showed them whichever app was up (an app's own banners were webOS's toasts); with
+  no card in front they go to the shell's bar (codepoet, 2026-12-07).
+- **Dashboards and popup alerts** show in the spun-out card in front too, with Screen &
+  Lock's Notifications in Cards, on by default under Use Android Cards (codepoet,
+  2026-12-09): each card's bar has the shell's notification group, drop-down and alert
+  layer, and they move to whichever screen comes to the front, a card or the shell, as
+  webOS's one status bar had them whichever app was up. Android apps' notifications come
+  with them. Turned off, they are the shell's, as before; a card shows banners either way.
+- **A card in the background goes on running**, as a webOS card did. Chromium stops a page
+  it thinks hidden a few minutes on unless it plays sound, and a spun-out card's activity
+  behind another puts its window off the screen: drPodder, paused with screen-saver Exhibition
+  up, took Play from its dashboard 20 minutes later and stayed silent (Pixel Tablet,
+  2026-12-08). Every webOS window (`AppWindow`) tells Chromium its window is showing, so no
+  page is stopped for being out of sight: not a spun-out card, a headless page, nor the
+  shell's cards while Lunacy is behind an Android app. Apps still hear `stageDeactivate`.
+- **Not yet decided:** whether the card view shows spun-out cards. (Dashboards and alerts
+  with no shell up show in the card in front; with no screen up at all they run out of sight
+  until one comes.)
+
 ### C1. `com.palm.applicationManager`
 
 | Method | What it does | Pointer | Who calls it | Lunacy step |
@@ -751,9 +829,20 @@ checked on the Pixel Tablet.
 - **`editorFocused`, `hasAlphaHole`, `printFrame`, `runAnimationLoop`,
   `hideSpellingWidget`, `getDeviceKeys`.** Plugins, PDK, printing, the phone's keyboard.
 - **Scene and cross-app transitions** (`prepareSceneTransition`, `runSceneTransition`,
-  `runCrossAppTransition`, child cards). The TouchPad's Mojo (submission 506) doesn't call
-  them - `grep -c prepareSceneTransition Workbench/vendor/touchpad/mojo/mojo.js` is 0 - and
-  Enyo's cross-app UI is an iframe, which works. Leave logged.
+  `runCrossAppTransition`). Lunacy cuts a Mojo scene change rather than animating it, and a
+  cross-app scene cuts the same way. (An earlier note here said the TouchPad's Mojo never
+  calls these. It does: Simple Chat 1.9.2 on the reference TouchPad reaches them through
+  submission 506's builtins, which `mojo/mojo.js` doesn't contain.) Enyo's cross-app UI is
+  an iframe, which works.
+- **Child cards** (`StageType.stackedCard`, `window: "childcard"`): done 2026-12-04. A Mojo
+  cross-app scene's target (`Mojo.FilePicker`, through `com.palm.mojo-systemui`) opens its
+  stage as a child card. LunaCE's `CardWebApp` drew it into the parent's card at the
+  parent's size and gave it the parent's input. Lunacy lays it over the parent's page in
+  the same card (`Card.attachChild`), at the page's size, emulated or not as the parent is.
+  The status bar keeps the parent's title; measured on the reference TouchPad, Simple Chat's
+  picker filled its card under "SimpleChat". `cancelCrossAppScene` closes the child, and
+  `crossAppSceneActive` is a no-op because the child takes the card's focus when it is
+  placed.
 - **Modal child cards** (`launchModalApp`). Only Palm's Accounts app; when the settings apps
   reach it, the spec is `CardWebApp.cpp#L136` (320×480, no status bar) and
   [CardWindow.cpp#L1626](https://github.com/webOSArchive/LunaCE/blob/master/Src/lunaui/cards/CardWindow.cpp#L1626)
@@ -906,3 +995,32 @@ whole webOS system until it is opened again. What a person sees instead:
   foreground service (`shell/BackgroundWork.kt`), which is what Android keeps running. None as
   the home app, none without mail. Android hides it if Lunacy may not post notifications, and
   the service runs the same. Swiping Lunacy out of the recent apps ends it all, as before.
+
+### B25. A password field's Show/Hide control
+
+**A deliberate delta, codepoet's decision, 2026-12-04: Lunacy leads, and a future webOS release
+takes the change.** LuneOS added an opt-in Show/Hide control to Enyo's `PasswordInput`
+([webOS-ports/enyo-1.0@4efd9b9](https://github.com/webOS-ports/enyo-1.0/commit/4efd9b9332a7cd00319b23ddf5adbc427d07c417));
+Lunacy takes it whole as Enyo patch 0018 ([CHANGES.md](../LunaRuntimes/enyo-1.0/CHANGES.md)),
+with the sign-in fields that LuneOS turned it on in: the accounts library's credentials view
+(also enyo-accounts 0002, for CE's copy), Wi-Fi's join password, authlib's set-password dialog
+and the captive portal. Where a TouchPad shows a plain masked field, those show a "SHOW" label
+at the field's right end in the theme's label style, which reads "HIDE" while the password is
+shown. An app's own `PasswordInput` is unchanged unless it asks for `revealable`, which no
+TouchPad app does. The fields also hold autocorrect, spell checking and word completion off
+whatever the app asks; that changes nothing a person sees. Measured on the Pixel Tablet:
+the keyboard stays up through Show and Hide, and Gboard neither suggests nor learns while the
+password is shown.
+
+### B27. Calendar's Pop-up Alerts switch
+
+**An addition, codepoet's decision, 2026-12-09: Lunacy builds it, and webOS CE takes it.**
+A TouchPad's Calendar opens a pop-up alert over whatever is on the screen for every reminder,
+with no way to keep it in the notification area: codepoet's "zen of Palm" call. Calendar's
+Preferences has a Pop-up Alerts switch under Event Reminders, on by default, which is the
+TouchPad's behaviour. Off, no reminder opens a pop-up; each goes straight to Calendar's
+dashboard, the one a TouchPad shows for reminders waiting behind the pop-up, and tapping or
+swiping it there works as it does on a TouchPad. The switch covers every calendar. It is an
+app setting saved with Calendar's other preferences (`reminderPopups` in its prefs record;
+a record without it keeps pop-ups). The edits are marked `[Lunacy]` in
+`app/shared/ReminderManager.js` and `app/prefs/PreferencesView.js`, recorded in Calendar's NOTICE.

@@ -1,0 +1,659 @@
+/*
+ * Global Styles
+ * Copyright 2009 Palm, Inc.  All rights reserved.
+ */
+
+.palm-menu-icon.fp-image { background-image: url(../images/menu-icon-fp-image.png); }
+.palm-menu-icon.fp-audio { background-image: url(../images/menu-icon-fp-audio.png); }
+.palm-menu-icon.fp-other { background-image: url(../images/menu-icon-fp-other.png); }
+.palm-menu-icon.fp-video { background-image: url(../images/menu-icon-fp-video.png); }
+.palm-menu-icon.camera { background-image: url(../images/menu-icon-camera.png); }
+.palm-menu-icon.add-ringtone { background-image: url(../images/menu-icon-add-ringtone.png); }
+.palm-menu-icon.back { background-image: url(../images/menu-icon-back.png); }
+
+.palm-row.selected .title * {
+	color: white;
+}
+
+body.palm-default.file-picker {
+	background: #e4e4e2;
+}
+
+/* This is where we style the grouped buttons */
+                                    
+.file-picker-command-menu .palm-menu-button {
+	max-width: none;
+	text-align: center;
+}
+
+.file-picker-command-menu .palm-menu-icon {  
+	position: static;
+	margin: 9px auto 0 -2px;
+}
+
+/*TODO: This should be revisited because the framework doesn't align the last icon properly.*/
+
+.file-picker-command-menu .palm-menu-button:last-child .palm-menu-icon {
+	margin-left: -6px;
+}
+
+.single-item-hidden,
+.image-name-hidden { 
+	display: none; 
+}
+
+.fp-image-camera {
+	z-index: 100;
+	position: fixed;
+	top: 0px;
+	left: 0px;
+	width: 320px;
+	height: 160px;
+}
+
+
+/* 
+ * Styles for Album View 
+ */
+
+#camera_button {
+  text-align: left;
+  font-weight: normal;
+}
+
+.take-picture-icon {
+	width: 32px;
+	height: 32px;
+	background: url(../images/fp-image-list/take-picture-icon.png) no-repeat;
+	float: left;
+	margin: 10px 10px 0px 0px;
+}
+
+#video_button {
+	text-align: left;
+  	font-weight: normal;
+}
+
+.take-video-icon {
+	width: 32px;
+	height: 32px;
+	background: url(../images/fp-image-list/take-video-icon.png) no-repeat;
+	float: left;
+	margin: 10px 10px 0px 0px;
+}
+
+.albums-view-row {
+	padding: 0px;
+	height: 85px; 
+}
+
+.albums-view-row .title.album-name-title {
+	padding: 0px 0px 0px 10px;
+	position: absolute;
+	clip: rect(0px auto 80px 0px);
+}
+
+.albums-view-row .album-name {
+	height: 85px;
+	display: table-cell;
+	vertical-align: middle;
+	word-wrap: break-word;	
+	padding-right: 150px;
+}
+
+.fp-image-list .album-thumbnails {
+	height: 80px;
+	width: 140px;
+	float: right;
+	margin-right: 5px;
+	padding-top: 5px;
+}
+.fp-image-list .album-thumbnails .album-thumb-overlay {
+	width: 80px;
+	height: 80px;
+	background: url(../images/fp-image-list/image-overlay.png) no-repeat;
+	position: absolute;
+	margin-top: 0px;
+}
+/*.album-thumbnails img {
+	width: 65px;
+	height: 65px;
+	z-index: -1;
+	padding: 2px 0px 0px 3px;
+}*/
+.album-thumb-one {
+	position: absolute;
+	right: 9px;
+	z-index: 0;
+}
+.album-thumb-two {
+	position: absolute;
+	right: 30px;
+	z-index: 1;
+}
+.album-thumb-three {
+	position: absolute;
+	right: 58px;
+	z-index: 2;
+}
+
+.album-count-container {
+  height: 26px;
+  border-width: 0px 11px;
+  -webkit-border-image: url(../images/fp-image-list/album-count-9tile.png) 0 11 0 11 repeat repeat;
+  -webkit-box-sizing: border-box;
+  position: absolute;
+  z-index: 3;
+  right: 108px;
+  margin-top: 5px;
+  text-align: center;
+}              
+
+.album-count-wrapper {  
+  font-size: 16px;
+  margin: 1px -2px 0px -2px;
+  color: #FFFFFF;
+}
+
+.album-thumbnails-overlay {
+	height: 79px;
+	width: 120px;
+	background: url(../images/fp-image-album/thumbnails-overlay-set1-show3.png) center center no-repeat;
+	position: absolute;
+	right: 9px;
+	z-index: 2;
+	margin-top: 5px;
+}
+
+.angle-set-0.show-thumb-1 .album-thumbnails-overlay {
+	background: url(../images/fp-image-album/thumbnails-overlay-set0-show1.png) center center no-repeat;
+}
+.angle-set-0.show-thumb-2 .album-thumbnails-overlay {
+	background: url(../images/fp-image-album/thumbnails-overlay-set0-show2.png) center center no-repeat;
+}
+.angle-set-0.show-thumb-3 .album-thumbnails-overlay {
+	background: url(../images/fp-image-album/thumbnails-overlay-set0-show3.png) center center no-repeat;
+}
+
+.angle-set-1.show-thumb-1 .album-thumbnails-overlay,
+.angle-set-3.show-thumb-1 .album-thumbnails-overlay {
+	background: url(../images/fp-image-album/thumbnails-overlay-set1-show1.png) center center no-repeat;
+}
+.angle-set-1.show-thumb-2 .album-thumbnails-overlay,
+.angle-set-3.show-thumb-2 .album-thumbnails-overlay {
+	background: url(../images/fp-image-album/thumbnails-overlay-set1-show2.png) center center no-repeat;
+}
+.angle-set-1.show-thumb-3 .album-thumbnails-overlay,
+.angle-set-3.show-thumb-3 .album-thumbnails-overlay {
+	background: url(../images/fp-image-album/thumbnails-overlay-set1-show3.png) center center no-repeat;
+}
+
+.angle-set-2.show-thumb-1 .album-thumbnails-overlay {
+	background: url(../images/fp-image-album/thumbnails-overlay-set2-show1.png) center center no-repeat;
+}
+.angle-set-2.show-thumb-2 .album-thumbnails-overlay {
+	background: url(../images/fp-image-album/thumbnails-overlay-set2-show2.png) center center no-repeat;
+}
+.angle-set-2.show-thumb-3 .album-thumbnails-overlay {
+	background: url(../images/fp-image-album/thumbnails-overlay-set2-show3.png) center center no-repeat;
+}
+
+.album-thumbnails img { 
+	width: 63px;
+	height: 63px;
+	z-index: 1;
+	padding: 2px 0px 0px 3px;
+	position: absolute;
+	margin-top: 10px;
+}
+
+.album-thumbnails img:nth-child(2) {
+	right: 10px;
+}
+.album-thumbnails img:nth-child(3) {
+	right: 50px;
+}
+.album-thumbnails img:nth-child(4) {
+	right: 70px;
+}
+
+.angle-set-0.show-thumb-2 img:nth-child(3),
+.angle-set-0.show-thumb-3 img:nth-child(3) {
+	margin: 5px 0px 0px 0px;
+	right: 37px;
+}
+.angle-set-0.show-thumb-3 img:nth-child(4) {
+	right: 60px;
+	margin-top: 12px;
+	-webkit-transform: rotate(8deg);
+}
+
+.angle-set-1.show-thumb-2 img:nth-child(3),
+.angle-set-1.show-thumb-3 img:nth-child(3),
+.angle-set-3.show-thumb-2 img:nth-child(3),
+.angle-set-3.show-thumb-3 img:nth-child(3) {
+	margin: 15px 0px 0px 0px;
+	right: 37px;
+}
+.angle-set-1.show-thumb-3 img:nth-child(4),
+.angle-set-3.show-thumb-3 img:nth-child(4) {
+	right: 64px;
+	margin-top: 6px;
+}
+
+.angle-set-2 img {
+	right: 10px;
+	margin-top: 8px;
+}
+.angle-set-2.show-thumb-2 img:nth-child(3),
+.angle-set-2.show-thumb-3 img:nth-child(3) {
+	margin: 14px 0px 0px 0px;
+	right: 38px;
+}
+.angle-set-2.show-thumb-3 img:nth-child(4) {
+	right: 61px;
+	margin-top: 10px;
+	-webkit-transform: rotate(-8deg);	
+}
+
+/* 
+ * Styles for Thumbnail View 
+ */
+
+.fp-image-thumbnail .filter-field {
+    padding-bottom: 50px;
+}
+
+.fp-image-thumbnail .thumbnail-grid .palm-list .row {
+    border: none;
+    background: none;
+    padding: 0px;
+}
+
+.fp-image-thumbnail .thumbnail-grid .single-item {
+    width: 93px;
+    min-height: 100px;
+    display: inline-block;
+    padding: 4px 4px 0px 4px;
+}
+
+.fp-image-thumbnail .thumbnail-grid .single-item .image-thumb {
+    width: 100px;
+    height: 101px;
+    background: url(../images/fp-image-thumbnail/image-overlay.png) no-repeat;
+}
+
+.fp-image-thumbnail .thumbnail-grid .single-item .image-thumb .image-overlay {
+    width: 100px;
+    height: 101px;
+    background: url(../images/fp-image-thumbnail/image-overlay.png) no-repeat;
+    position: absolute;
+}
+
+.fp-image-thumbnail .thumbnail-grid .single-item .image-thumb .image-mask {
+    width: 90px;
+    height: 90px;
+    overflow: hidden;
+    padding-left: 6px;
+    padding-top: 4px;
+}
+
+.fp-image-thumbnail .thumbnail-grid .single-item .image-thumb .image-mask img {
+    width: 90px;
+    height: 90px;
+    left: 0px;
+    top: 0px;
+}
+
+.fp-image-thumbnail .thumbnail-grid .single-item img {
+    /* intentionally left blank */
+}
+
+.fp-image-thumbnail .thumbnail-grid .single-item .image-name {
+    font-size: 14px;
+    /*display: none;*/
+    height: 23px;
+    width: 100px;
+    text-align: center;
+    color: #77787b;
+}
+
+/* Styles for Full Image View */
+
+.fp-image-full {
+	width: 100%;
+}
+
+.palm-filepicker-attach-icon {
+    top: 50%;
+    position: absolute;
+    margin-top: -16px; /* Half the height of the icon to vertically center */
+  	width: 32px;
+  	height: 32px;
+    background: url(../images/fp-image-full/attach-icon.png) no-repeat;
+}
+
+.fp-image-full .scrolling-contents {
+    position: fixed;
+    top: 0px;
+    left: 0px;
+    z-index: -1;
+}
+
+.fp-image-full .scrolling-contents img.landscape {
+    height: 480px;
+}
+
+.fp-image-full .scrollng-contents img.portrait {
+    width: 320px;
+}
+
+.palm-image-cropper.palm-button {
+  z-index: 10000;               
+  left: 0px;
+  top: 0px;
+  right: 0px;                                                                                 
+  position: absolute;
+  max-width:310px;                                                      
+}
+
+/*
+ * Empty Library Styles
+ */
+.files-scene, .palm-filepicker-files, .empty-folder-main,
+.video-scene, .fp-video-list, .fp-video-album-list, .fp-audio-list, .audio-scene, #audioPlayer,
+.fp-image-list, .ringtone-scene {
+	height: 100%;
+}
+
+.empty-folder-main .large-icon.images { background: url(../images/empty-folder-images.png) bottom center no-repeat;}
+.empty-folder-main .large-icon.audio { background: url(../images/empty-folder-audio.png) bottom center no-repeat;}
+.empty-folder-main .large-icon.videos { background: url(../images/empty-folder-videos.png) center center no-repeat;}
+.empty-folder-main .large-icon.other { background: url(../images/empty-folder-other.png) center center no-repeat;} 
+
+/*
+ * Audio Library Styles
+ */
+
+.fp-audio-list .palm-row {
+	height: 67px;
+}
+
+.palm-row.active .progress-bar-background {
+	position: absolute;
+	width: 232px;
+	height: 65px;
+  margin-top: -70px;
+	border-width: 7px 1px 3px 5px;
+	-webkit-border-image: url(../images/download-background-new.png) 7 1 3 5;
+	-webkit-box-sizing: border-box;
+  z-index: -2;
+}
+
+.palm-row.active .progress-bar {
+  position: absolute;
+	width: 0px;
+	height: 65px;
+  margin-top: -70px;
+	border-width: 3px 6px 3px 1px;
+	-webkit-border-image: url(../images/download-progress-new.png) 3 6 3 1;
+	-webkit-box-sizing: border-box;
+  z-index: -1;
+}
+
+.audio-list-artwork {
+	width: 82px;
+	height: 65px;
+	background: url(../images/album-art-shadow.png) top left repeat-y;
+	float: right;
+	margin-right: 10px;
+	margin-top: 0px;	
+}
+
+.audio-list-artwork img {
+	width: 77px;
+	height: 65px;
+	padding-left: 4px;
+}
+
+.audio-list-song-name {
+  margin-top: -5px;
+}
+
+.audio-list-song-artist {
+	font-size: 16px;
+    color: #4d4d4f;
+    text-indent: -4px;
+}
+
+.music-preview-play,
+.music-preview-stop {
+  width: 64px;
+  height: 64px;
+  background: url(../images/music-preview-stop.png) center center no-repeat;  
+  background: url(../images/music-preview-play.png) center center no-repeat;
+  position: absolute;
+  right: 20px;
+  -webkit-palm-mouse-target: ignore;
+}
+
+.music-preview-stop {
+  background: url(../images/music-preview-stop.png) center center no-repeat;
+}
+
+
+/*
+ * Video Library Styles
+ */
+
+.fp-video-list .palm-row {
+  height: 92px;
+}
+
+.video-name {
+  margin-top: -4px;
+  line-height: 27px;
+}
+
+.no-message .video-name {
+    margin-top: 7px;
+}
+
+.video-duration,
+.video-size,
+.video-edit {
+    color: #4d4d4f;
+    font-size: 17px;
+    line-height: 22px;
+}
+
+.disabled .video-duration,
+.disabled .video-size,
+.disabled .video-edit {
+    color: inherit;
+}
+
+.video-duration,
+.video-size {
+    max-width: 50%;
+}
+
+.video-duration {
+    float: left;
+}
+
+.video-size {
+    float: right;
+}
+
+.video-edit {
+    clear: right;
+}
+
+.no-message .video-edit {
+    display: none;
+}
+
+.video-artwork-frame {
+    background: url(../images/video-list-thumbnail.png) 0px 0px no-repeat;
+    height: 90px;
+    width: 116px;
+	position: absolute;
+}
+
+.video-artwork-frame.selected { background-position: 0px -90px; }
+.disabled .video-artwork-frame { background-position: 0px -180px; }
+
+.video-artwork {
+    margin: 7px 16px 0px 8px;
+    float: left;
+}
+
+.palm-row.disabled {
+	color: #898989;
+}
+
+/*
+ * Copied from Video player
+ */
+.fp-video-album-list .palm-row {
+	height: 95px;
+}
+
+.fp-video-album-list .palm-row .title.album-name-title {
+    line-height: 63px;
+}
+
+.fp-video-album-list .thumbnail-previews {
+    position: relative;
+    top: 3px;
+	width: 144px;
+	height: 86px;
+	float: right;
+}
+
+.thumbnail-overlay {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    height: 100%;
+    width: 100%;
+	background: url(../images/fp-image-list/thumbnails-overlay.png) left top no-repeat;
+}
+
+.two .album-count-container { margin-top: 15px; right: 101px; }
+.three .album-count-container { right: 111px; }
+
+.one .thumbnail-overlay { background-position: 0px 0px; }
+.two .thumbnail-overlay { background-position: 0px -86px; }
+.three .thumbnail-overlay { background-position: 0px -172px; }
+
+.thumb-left {position:absolute; display:none; left: 9px; top: 8px; }
+.thumb-center {position:absolute; display:none; left: 29px; top: 13px; }
+.thumb-right {position:absolute; display:none; left: 49px; top: 4px; }
+.one .thumb-right {top: 10px;}
+
+/*
+ * Other Files Styles
+ */
+
+.palm-filepicker-files .palm-row {
+  height: 64px;
+}
+
+.palm-filepicker-files .title {
+  line-height: 40px;
+} 
+
+.files-file-name {
+  display: inline-block;
+	padding-left: 16px;
+	max-width: 200px;
+}
+
+.files-file-ext {
+  display: inline-block;
+	color: #8f8f90;
+	margin-left: -4px;
+}
+
+.files-file-date,
+.files-file-size {
+  color: #4d4d4f;
+	font-size: 14px;
+	line-height: 14px;
+	height: 14px !important;
+	margin: -15px 0px 0px 58px;
+	position: absolute;
+}
+
+.files-file-size {
+  left: 101px;
+}
+
+.filepicker-file-icon  {
+  margin: 7px 0px 0px 2px;
+}
+
+/* 
+ * Ringtone Picker Styles 
+ */
+ 
+.ringtone-picker-scene .filter-field-container-height {
+  height: 96px;
+} 
+
+.ringtone-picker-scene .palm-row .title.truncating-text.ringtone-name {
+  padding-top: 19px;
+  margin-left: 10px;
+}
+
+.current-ringtone {
+  width: 31px;
+  height: 64px;
+  background: url(../images/ringtone-current-checkmark.png) center center no-repeat;
+  float: right;
+}
+
+.selected-ringtone {
+  display: block;
+}
+
+.not-selected-ringtone {
+  display: none;
+}
+
+.ringtone-picker-scene .palm-row.active .progress-bar-background {
+  margin-top: -59px;
+}
+
+.ringtone-picker-scene .palm-row.active .progress-bar {
+  margin-top: -59px;
+}
+ 
+.bottom-page-fade {
+	height: 38px;
+	width: 100%;
+	background: url(../images/bottom-page-fade.png) repeat-x;
+	position: fixed;
+	bottom: 0px;
+	left: 0px;
+	z-index: 999;        	
+	-webkit-palm-mouse-target: ignore;
+}
+
+.top-page-fade {
+	height: 38px;
+	width: 100%;
+	background: url(../images/top-page-fade.png) repeat-x;
+	position: fixed;
+	top: 0px;
+	left: 0px;
+	z-index: 999;       
+	-webkit-palm-mouse-target: ignore;
+}
+
+.ringtone-list-spacer {
+  height: 50px;
+  width: 100%;
+}

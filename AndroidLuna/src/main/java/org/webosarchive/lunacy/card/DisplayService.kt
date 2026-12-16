@@ -133,7 +133,7 @@ class DisplayService(private val context: Context) {
      * backlight value SCREEN_BRIGHTNESS holds, so half way along is a raw 22 of 255, not 128.
      * Written linearly, the menu's whole right half was the top eighth of Android's slider.
      * Before Android 9 the system's slider was linear, and so is this. (The screen following
-     * the slider at once is ShellActivity.setMenuBrightness's.)
+     * the slider at once is MenuBrightness's.)
      */
     private fun rawFromPercent(percent: Int): Int {
         val p = percent.coerceIn(1, 100) / 100.0
@@ -184,6 +184,11 @@ class DisplayService(private val context: Context) {
      * webOS's Auto Dim, which is a systemservice preference (enableALS) that the display
      * owner acts on. Android's equivalent is the screen's brightness mode.
      */
+    /** Whether Android's adaptive brightness is on (Auto Dim). */
+    fun automaticBrightness(): Boolean =
+        Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS_MODE,
+            Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL) == Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC
+
     fun setAutomaticBrightness(on: Boolean) {
         write(Settings.System.SCREEN_BRIGHTNESS_MODE,
             if (on) Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC else Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)

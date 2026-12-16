@@ -25,7 +25,9 @@ import java.util.Locale
  * - what Lunacy can see of Android's media folders, counts only (UserFiles.diagnose);
  * - Lunacy's own lines from Android's log (`logcat -d`: since Android 4.1 an app reads only its
  *   own), which carry the bus, the services and every app page's console;
- * - webOS's /var/log/messages, what `palm-log` reads.
+ * - webOS's /var/log/messages, what `palm-log` reads;
+ * - why Lunacy last stopped, from Android's own record (Android 11 and later), and the Java
+ *   crashes Lunacy wrote down itself ([CrashLog]).
  *
  * Both logs were already written to leave out what isn't Lunacy's to pass on: the bus blanks
  * passwords and tokens and gives Contacts', Calendar's and their services' calls only as a
@@ -47,6 +49,10 @@ class LogExport(private val context: Context, private val webosRoot: File) {
                 // Written now: the index logs only when its result changes, and that line may
                 // have left Android's log by the time a log is saved.
                 section(w, "Media folders") { w.write(AndroidFolders.diagnose(context)) }
+                // Before Android's log: a crash from a while ago has rolled off it, and a native
+                // crash or a kill for memory was never in Lunacy's lines of it (CrashLog).
+                section(w, "Why Lunacy last stopped (Android's record)") { CrashLog.writeExitReasons(context, w) }
+                section(w, "Crashes Lunacy wrote down") { CrashLog.writeRecorded(context, w) }
                 section(w, "Android log (Lunacy's own lines)") { logcat(w) }
                 section(w, "webOS log (/var/log/messages)") {
                     for (f in listOf(File(webosRoot, "var/log/messages.0"), File(webosRoot, "var/log/messages")))

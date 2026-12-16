@@ -35,6 +35,14 @@ run [webos-sdk-redux](https://github.com/webOSArchive/webos-sdk-redux)'s
 `update-frameworks.sh` (it applies this series to the TouchPad's tree) and commit the result
 there. Every patch here goes into the SDK too (codepoet, 2026-10-05).
 
+It runs the other way as well. There is one modernized SDK for every project, and none keeps a
+splinter of it: a fix another project makes to the frameworks is one every project takes,
+Lunacy included (codepoet, 2026-12-10). Such a fix reaches Lunacy as a patch in the SDK's
+`lunacy-pending/<runtime>/`, named as it will be here; `fetch-assets.sh` ends by listing any
+that Lunacy doesn't carry yet, from the SDK checkout beside this one (or `LUNACY_SDK`). Take
+one by copying it into this series with an entry below, after the usual rule 0 check against
+the TouchPad, then run `update-frameworks.sh`, which reports the pending copy as now redundant.
+
 A patch in a series has to be a diff against the tree with the
 *earlier* patches applied, not against stock, or applying them in order fails; the script
 builds that base itself so it can't be got wrong by hand.
@@ -471,6 +479,107 @@ The box is empty, so it draws nothing either way; outside a Lunacy card (the ifr
 0002) the transform stays.
 
 Files: `framework/source/palm/controls/BasicWebView.js`, `framework/build/enyo-build.js`.
+
+### 0018-password-input-reveal.patch
+
+`enyo.PasswordInput` can show what was typed: LuneOS's opt-in Show/Hide control,
+[webOS-ports/enyo-1.0@4efd9b9](https://github.com/webOS-ports/enyo-1.0/commit/4efd9b9332a7cd00319b23ddf5adbc427d07c417)
+(2026-12-03), made into a patch in this series on the SDK side
+([webos-sdk-redux](https://github.com/webOSArchive/webos-sdk-redux)'s `lunacy-pending`).
+
+`{kind: "PasswordInput", revealable: true}` puts a "Show" label at the right end of the field
+(the theme's `.enyo-label`). A tap switches the `<input>` between `password` and `text` on the
+node, without re-rendering, so the focus, text and caret stay. The field re-masks when its
+value is set to `""`, when it is hidden and when `revealable` is switched off; a disabled field
+can be masked but not revealed. A PasswordInput now holds autocorrect, spell checking and word
+completion off, and capitals lowercase, whatever the app asks for, and sets
+`autocomplete="off"` while revealed. Off by default; an older Enyo ignores the property.
+
+The libraries' sign-in fields turn it on, as LuneOS did: `lib/wifi/wifi.js`,
+`lib/accounts/source/credentials.js`, `lib/authlib/source/SetPasswordDialog.js` and
+`lib/captiveportal/CaptivePortalControl.js`. That is a visible difference from the TouchPad,
+taken on codepoet's decision (2026-12-04): Lunacy leads here, and a future webOS release takes
+the change ([luna-deltas.md](../../Docs/luna-deltas.md) B25). Lunacy serves webOS CE's accounts
+library, copied over this tree after the series, so the `credentials.js` hunk reaches only the
+SDK; Lunacy's own copy gets the same line from
+[enyo-accounts 0002](../enyo-accounts/CHANGES.md). No account template Lunacy bundles reaches
+that view (each brings its own UI through `validator.customUI`); a catalog connector without one
+does.
+
+"Show" and "Hide" are added to the framework's string tables (de, es, fr, it), which LuneOS's
+commit lacked. Only in `source/resources`: on the device `build/resources` is a symlink to it.
+The SDK's first form of the patch also patched `build/resources`, which applied in the SDK's
+dereferenced copy and failed here (the second hunk found the file already patched). The built
+file's half replaces the old kind in place rather than appending an override, as the SDK made it.
+
+Checked: [checks/0018-check.html](checks/0018-check.html) (29 checks, from the build and from
+`source/` with `?debug=1`) passes in headless Chromium against this tree. On the Pixel Tablet
+(Android 17, WebView 157, Gboard), 2026-12-04, with a revealable field rendered in the Accounts
+card: Show and Hide with the keyboard up keep the keyboard, focus, text and caret. Masked,
+Gboard is given `inputType` `0xe1` (`TYPE_TEXT_VARIATION_WEB_PASSWORD`); revealed, `0x91`
+(`TYPE_TEXT_VARIATION_VISIBLE_PASSWORD`, Chromium remembering the field was a password), so
+Gboard shows no suggestions there. A made-up word typed revealed was not offered when its first
+letters were typed in a plain field, which did get ordinary suggestions (`0x20c0a1`).
+LunaKeyboard assists neither variation (`KeyboardService.assisted`). Not yet measured: what
+Chromium 37 (Android 5) reports for the revealed field. The label's hit area is its text plus
+8 px on the left, 52 x 18 CSS px.
+
+Files: `framework/source/palm/controls/input/PasswordInput.js`,
+`framework/source/palm/themes/Onyx/css/PasswordInput.css` (new),
+`framework/source/palm/themes/Onyx/depends.js`, `framework/source/resources/{de,es,fr,it}.json`,
+`framework/build/enyo-build.js`, `framework/build/enyo-build.css`, and the four library files
+above.
+
+### 0019-duplicate-taps.patch
+
+One tap is one tap again in a desktop or mobile browser. From Papyrus (the webOS Archive ePub
+reader), made into a patch on the SDK side
+([webos-sdk-redux](https://github.com/webOSArchive/webos-sdk-redux)'s `lunacy-pending`).
+
+Off a webOS device Enyo turns touches into mouse events itself
+(`compatibility/webkitGesture.js`), listening with `document.ontouchstart`. Current engines
+(Chrome 56, iOS Safari 15.4) make that listener passive, so its `preventDefault()` no longer
+stops the browser's own mousedown, mouseup and click after the tap, and Enyo got every tap
+twice: a popup opened and closed at once, a ToggleButton flipped on and straight back off. The
+patch stamps the time once a synthesized tap's mouseup and click have been handled (so a
+handler that takes a while does not use up the window; in a `finally`, so one that throws
+still stamps), and drops a trusted mousedown, mouseup or click within 500 ms of it, as the
+dispatcher's first feature. The clock is `performance.now()` where there is one. dblclick is
+let through: nothing synthesizes one, and SizeableImage (ImageView) zooms on the browser's.
+A mouse never synthesizes a tap, so mouse clicks are untouched.
+
+Nothing changes in Lunacy: `window.PalmSystem` is set, and this code runs only without it. It
+is in the series so that Lunacy's Enyo and the SDK's stay one framework (above). Checked in the
+SDK, in headless Chrome with real touch input through the DevTools protocol (three taps on a
+ToggleButton: six changes before, three after; a Menu opened from a Button stays open), and in
+Node against the filter with a 900 ms click handler: the browser's mousedown, mouseup and click
+are dropped, its dblclick and a later mouse click are not.
+
+Files: `framework/source/compatibility/webkitGesture.js`, `framework/build/enyo-build.js`.
+
+### 0020-border-image-needs-style.patch
+
+Border images draw in a current engine without Lunacy's help: `AppServer.borderImageNeedsStyle`,
+made once in the framework's files. From Papyrus, by way of the SDK's `lunacy-pending`.
+
+2011 WebKit drew `-webkit-border-image` whatever the `border-style`; a current engine computes
+the border width to 0 when the style is `none`, so Onyx's buttons, toggles, radio groups, row
+groups and popups came out as flat boxes in a plain browser. Every rule that sets
+`-webkit-border-image` to an image also gets `border-style: solid; border-color: transparent`:
+559 rules in 77 stylesheets (`build/`, `source/` and `lib/`), made by script with
+`borderImageNeedsStyle`'s own two regular expressions.
+
+Nothing changes in Lunacy, which still rewrites every stylesheet it serves the same way: a
+framework rule now carries the two declarations twice, with the same values, and an app's own
+stylesheets still depend on the rewrite. Checked in the SDK: in Chrome a page drawn from the
+patched files matches one drawn through Lunacy's rewrite pixel for pixel. The stylesheets are
+the TouchPad's apart from these declarations, so rule 0 is unaffected.
+
+Files: `framework/build/enyo-build.css`, the Onyx and Heritage theme stylesheets under
+`framework/source/palm/themes/` and `framework/build/palm/themes/`, both copies of
+`palm/system/dashboard-window/dashboard.css`, and `lib/authlib/styles.css`,
+`lib/authlib/dialpadwidget/dialpad.css`, `lib/contactsui/css/contactsui.css`,
+`lib/telephony/dialpad/dialpad.css`.
 
 ## Added
 

@@ -136,7 +136,10 @@ class ExhibitionController(private val activity: Activity, private val host: Hos
     fun startDreamExhibition() {
         // Where to go back to when it ends: out of sight again if the screen saver is what
         // brought the shell forward, and nowhere if its owner was already using it.
-        dreamFromBackground = !host.inFront
+        // Not when Lunacy is Android's home: behind the home there is nothing to go back to, and on
+        // the Pixel Tablet (Android 17) the launcher's empty fallback Recents was left on screen
+        // until a swipe (codepoet, 2026-12-07).
+        dreamFromBackground = !host.inFront && !isHome()
         dreamExhibition = true
         // A dream shows over the lock screen, and so did a TouchPad in its dock. The keyguard
         // is not dismissed with it: leaving exhibition puts the shell back where it came from,
@@ -178,6 +181,13 @@ class ExhibitionController(private val activity: Activity, private val host: Hos
             awake?.let { if (it.isHeld) it.release() }
             awake = null
         }
+    }
+
+    /** Whether Lunacy is Android's home app. */
+    private fun isHome(): Boolean {
+        val home = android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME)
+        return activity.packageManager.resolveActivity(home, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+            ?.activityInfo?.packageName == activity.packageName
     }
 
     private fun endDreamExhibition() {

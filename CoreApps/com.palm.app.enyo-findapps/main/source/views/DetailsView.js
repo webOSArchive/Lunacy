@@ -48,14 +48,11 @@ enyo.kind({
             findApps.ViewLibrary.popViewsFromHistory(2);
         }
         this.source = null;
-        // Check if this is the only view (this will be the case when App Catalog is launched directly by clicking
-        // on some promo code link)
-        if (findApps.ViewLibrary._container.isFirstPage()) {
-            this.$.backBar.hide();
-        } else {
-            this.$.backBar.reset();
-            this.$.backBar.show();
-        }
+        // Always offer Back. HP hid it when Details was the only view (the App Catalog launched by a promo
+        // code link), but a share link opens an app the same way, and hiding it left no way to the catalog.
+        // AppCatalogWindow.goBack sends that case to the catalog's home view.
+        this.$.backBar.reset();
+        this.$.backBar.show();
         // This is to ensure that the reviews list shows up correctly when user comes back to Details page
         this.$.appDetails.refreshLists();
     },
@@ -73,7 +70,7 @@ enyo.kind({
     ,
     getAppMenuOptions: function() {
     	return {
-    		accountOption: {disabled: false, show: true},
+    		aboutOption: {disabled: false, show: true},
     		softwareManager: {disabled: false, show: true},
     		helpMenu: {disabled: false, show: true}
 		}

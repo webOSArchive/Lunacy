@@ -351,27 +351,9 @@ class ShellChrome(
         menu.open()
     }
 
-    /**
-     * The system menu's slider, which on the TouchPad set the backlight at once. Android's
-     * setting alone can't: with adaptive brightness on, Android ramps a lower value in at its
-     * slow rate, about 0.02 a second (measured on the Fold3, the Pixel Tablet too by codepoet),
-     * so the screen took most of a minute to follow a drag down. Android's own slider avoids
-     * that with a call only the system may make. A window's brightness override is ramped at
-     * the fast rate, so the shell's window holds the slider's value while it moves, the setting
-     * takes the same value (Android's slider agrees, and it lasts outside Lunacy), and the
-     * override goes a moment after the finger lifts, when adaptive brightness's target is that
-     * value already.
-     */
-    private val releaseBrightness = Runnable {
-        activity.window.attributes = activity.window.attributes.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE }
-    }
-    private fun setMenuBrightness(percent: Int, done: Boolean) {
-        val displayService = host.displayService
-        displayService.setBrightnessPercent(percent)
-        handler.removeCallbacks(releaseBrightness)
-        activity.window.attributes = activity.window.attributes.apply { screenBrightness = displayService.overrideFromPercent(percent) }
-        if (done) handler.postDelayed(releaseBrightness, BRIGHTNESS_HOLD_MS)
-    }
+    /** The system menu's slider: the screen at once, Android's setting after (MenuBrightness). */
+    private val menuBrightness by lazy { MenuBrightness(activity) { host.displayService } }
+    private fun setMenuBrightness(percent: Int, done: Boolean) = menuBrightness.set(percent, done)
 
     /** SystemMenu.qml's closeMenuTimer. A menu closed and opened again meanwhile stays. */
     private var systemMenuCloser: Runnable? = null
@@ -712,12 +694,12 @@ class ShellChrome(
         fade(justType, false); showDock(false)
         // Not a headless app's root behind its launching card: a TouchPad never activates that
         // page, and Enyo's app menu goes to the first active window it finds, which would be it.
-        if (!card.awaitingWindow) card.window.setStageActive(true)
-        cards.cards.filter { it != card }.forEach { it.window.setStageActive(false) }
+        if (!card.awaitingWindow) card.windows.forEach { it.setStageActive(true) }
+        cards.cards.filter { it != card }.forEach { c -> c.windows.forEach { it.setStageActive(false) } }
         // The active card's page holds the focus, as webOS's did. Without it document.hasFocus()
         // is false, and Chromium then sets activeElement without dispatching focus or focusin -
         // so an app that focuses a field itself is invisible to the bridge and gets no keyboard.
-        card.window.requestFocus()
+        card.input.requestFocus()
     }
 
     /**
@@ -739,22 +721,22 @@ class ShellChrome(
         applyOrientation(null)
         if (!launcherOpen) fade(justType, true)
         showDock(true)
-        cards.cards.forEach { it.window.setStageActive(false) }
+        cards.cards.forEach { c -> c.windows.forEach { it.setStageActive(false) } }
     }
 
     /** SystemUiController::enterOrExitCardReorder: the dock fades while a card is being reordered. */
     override fun onReorder(active: Boolean) = showDock(!active)
 
     /**
-     * Lunacy's "Edge swipe for home" (Screen & Lock): a swipe in from a side edge does what
-     * Android's Back does, the TouchPad's Home. For Android's three-button navigation, which
-     * has no edge gesture; with gesture navigation Android takes those edges itself. The
-     * setting is the toggle's own key, sysUiEnableNextPrevGestures, on by default as on the
-     * reference TouchPad. A delta: the TouchPad's side edges did nothing (luna-deltas.md B15).
+     * A swipe in from a side band of a maximized card (CardLayer's dead zone): Android's
+     * three-button navigation has no edge gesture, so the edges are Lunacy's. [EdgeSwipe]'s
+     * rule: Screen & Lock's Edge Swipe for Home on, the TouchPad's Home; off, webOS's back
+     * gesture. Only with three-button navigation: with gesture navigation CardLayer doesn't
+     * watch for the swipe, which is Android's back gesture ([backPressed]).
+     * A delta: the TouchPad's side edges did nothing (luna-deltas.md B15).
      */
-    override fun onSideSwipe() {
-        if (host.systemService.get("sysUiEnableNextPrevGestures") != false) homePressed()
-    }
+    override fun onSideSwipe() =
+        homePressed(back = !EdgeSwipe.isHome(host.systemService.get("sysUiEnableNextPrevGestures")))
 
     override fun onThrownAway(card: Card) {
         card.window.evaluateJavascript("try{window.close()}catch(e){}", null)
@@ -767,7 +749,19 @@ class ShellChrome(
      * (dashboard, alert, menu, launcher, search), else minimize a maximized card, else
      * toggle the launcher.
      */
-    fun homePressed() {
+    fun homePressed() = homePressed(back = false)
+
+    /**
+     * Android's Back, its button or its gesture, follows [EdgeSwipe]'s rule (codepoet,
+     * 2026-12-10): with Edge Swipe for Home on, the TouchPad's Home ([homePressed]); off, a
+     * maximized card with nothing over it gets it first as webOS's back gesture, as a webOS
+     * phone's card did, and one its app doesn't use goes to the card view (codepoet,
+     * 2026-12-09). Most TouchPad apps never listened for the gesture, so for them nothing
+     * changes.
+     */
+    fun backPressed() = homePressed(back = !EdgeSwipe.isHome(host.systemService.get("sysUiEnableNextPrevGestures")))
+
+    private fun homePressed(back: Boolean) {
         if (exhibitions.menuOpen) { exhibitions.closeExhibitionMenu(); return }
         if (exhibitions.exhibitionOn) { exhibitions.setExhibition(false); return }
         if (notifications.menu.isOpen || systemMenu.isOpen) { closeMenu(); return }
@@ -778,7 +772,11 @@ class ShellChrome(
         if (launcher.editing || quickLaunch.editing) { exitEditMode(); return }
         if (launcherOpen) { closeLauncher(); return }
         val max = cards.maximized
-        if (max != null) { cards.showCardView(); return }
+        if (max != null) {
+            if (back) max.input.sendBack { used -> if (!used && cards.maximized === max) cards.showCardView() }
+            else cards.showCardView()
+            return
+        }
         toggleLauncher()
     }
 
@@ -882,11 +880,15 @@ class ShellChrome(
      * An app tapped in the launcher (or an open group). A webOS app's card comes up and the
      * launcher closes. An Android app opens over Lunacy and the launcher stays as it is, its
      * tab, scroll and open group kept: Home from the Android app comes back to it as it was
-     * left, as webOS's Home came back to the launcher (codepoet, 2026-11-08).
+     * left, as webOS's Home came back to the launcher (codepoet, 2026-11-08). So does a webOS
+     * app that opens in its own Android task (Use Android Cards): closing here would only play
+     * once Lunacy came back, the launcher there and then going (codepoet, 2026-12-07).
      */
     private fun launchFromLauncher(app: AppInfo) {
         lifecycle.launch(app.id)
-        if (app.androidComponent == null || lifecycle.isRunning(app.id)) closeLauncher()
+        // Open behind whatever Android opens; closed for a card in the shell's own card view.
+        val stays = if (app.androidComponent == null) SpunOutCards.isOn(activity) else !lifecycle.isRunning(app.id)
+        if (!stays) closeLauncher()
     }
 
     fun closeLauncher() {
@@ -982,7 +984,6 @@ class ShellChrome(
 
     companion object {
         /** How long the slider's override outlasts the finger: the fast ramp (0.7 a second) crossing the whole range, and some. */
-        const val BRIGHTNESS_HOLD_MS = 3000L
         /** The launcher's launch point title, com.palm.launcher's on the reference TouchPad. */
         const val LAUNCHER_TITLE = "Launcher"
         /** An unreported rounded corner's radius on a screen with a cutout, as a part of its short side (fitCutout). */

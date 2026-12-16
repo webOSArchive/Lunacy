@@ -301,6 +301,10 @@ path.existsSync = (p) => fs.existsSync(p);
 // webOS's node took these from the service launcher.
 process.setArgs = function () {};
 process.setName = function () {};
+// Node has no user ids on Windows, and the service launcher asks whether it runs as root
+// (bootstrap-node.js: only root pushes the bus roles). Not root, as on Android and a Mac.
+if (typeof process.getuid !== "function") { process.getuid = function () { return 1000; }; }
+if (typeof process.getgid !== "function") { process.getgid = function () { return 1000; }; }
 
 // ---- palmbus: the bus, over stdin/stdout ----
 

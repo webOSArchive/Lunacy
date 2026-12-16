@@ -168,6 +168,58 @@ If you prefer to use a different Launcher, webOS apps can be pinned to that Laun
 
 To pin a webOS app to an alternate Android Launcher, use **Software Manager**, find the webOS app, and tap the "Pin" button. 
 
+#### Android Cards
+
+If you'd rather multi-task the Android way, set **Cards** to **Android Cards** in **Screen & Lock**. Each webOS app then opens as its own card in Android's recent apps, instead of in webOS's card view, whether it's launched from Lunacy's launcher, Just Type or a pinned icon on another launcher.
+
+- Each card keeps the webOS status bar at the top: tap (or swipe down on) the app's title to open its App Menu.
+- Android's Back button works like webOS's back gesture: it goes back within the app, and leaves the app from its first screen.
+- The swipe up from the bottom of the screen is left to Android. The side edge swipe follows **Edge Swipe for Home** (see the table below).
+- Lunacy itself stays as the launcher, and Exhibition still starts in Lunacy.
+
+**Caveat:** the setting applies to apps as they open. An app that was already running when you turned it on (including apps that run in the background, like Email, Calendar and Contacts) keeps opening in webOS's card view until it's closed, or Lunacy restarts. If it seems like the setting didn't take, close those apps' cards, or restart Lunacy.
+
+The other way round works too: on Android 14 and later, set **Cards** to **webOS Cards + Android Apps**, and Android apps open in webOS's card view beside webOS apps. It needs [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next), and Lunacy walks you through setting that up.
+
+#### Edge Swipes and Back
+
+The combination of edge gestures between the Android host environment and the webOS environment can be confusing. The table below shows the combination of potential settings, and their results.
+While you can tweak as you see fit, depending on your intended use, consider these common configs:
+
+**I want to use my device primarily for modern (TouchPad or later) webOS apps and simulation**
+- Set Lunacy as your default Launcher
+- Turn 3-button navigation on in Android
+- Set Cards to webOS Cards in webOS
+- Turn Edge Swipe for Home on in webOS
+- Use the left or right edge of your screen for webOS task switching, use the bottom edge of your screen to access Android
+
+**I want to use my device primarily for legacy (Mojo or phone) webOS apps and simulation**
+- Set Lunacy as your default Launcher
+- Turn 3-button navigation on in Android
+- Set Cards to webOS Cards in webOS
+- Turn Edge Swipe for Home off in webOS
+- Use the left or right edge of your screen to go back in an app, or invoke the webOS task manager, use the bottom edge of your screen to access Android
+
+**I want to mix webOS and Android apps**
+- Set Lunacy as your default Launcher, if you prefer -- OR pin your favorite webOS apps to your Android Launcher
+- Turn Gesture navigation on in Android
+- Set Cards to Android Cards in webOS
+- Turn Edge Swipe for Home on in webOS
+- Use the left or right edge of your screen to go back in an app, or invoke the webOS task manager, use the bottom edge of your screen to access Android
+
+**All configuration options**
+
+| Android Cards | Android navigation | Edge Swipe for Home | Edge swipe | Back button |
+|---|---|---|---|---|
+| Off | Gesture | On | Home (card view) | — |
+| Off | Gesture | Off | webOS Back | — |
+| Off | 3-button | On | Home (card view) | Home (card view) |
+| Off | 3-button | Off | webOS Back | webOS Back |
+| On | Gesture | On | Home (the card goes behind, to Android) | — |
+| On | Gesture | Off | webOS Back | — |
+| On | 3-button | On | Home (the card goes behind, to Android) | webOS Back |
+| On | 3-button | Off | webOS Back | webOS Back |
+
 #### Android Notifications (including Media Controls)
 
 Android Notifications can be connected both ways: webOS media apps show up in Android media controls; Android media apps show a webOS Dashboard for controls. This feature requires that you grant the permission in Android Settings (Apps > Special Access > Notifications)
@@ -178,7 +230,6 @@ https://github.com/user-attachments/assets/072e5bc7-b3dd-403b-9d75-74835698484d
 #### Other Integrations
 
 - **Android notification light:** if your device has a notification light, webOS notifications can pulse the light. You can disable this in **Screen & Lock** if you prefer.
-- **Multi-tasking:** Android and webOS both compete for edge swipes, experiment with Gesture and Button controls in Android, and toggling (side) Edge swipe in **Screen & Lock** to find what works best for your device.
 - **Calendar and Contact Mirroring:** Android PIM data can be mirrored to webOS, if enabled and with your permission. Add this feature as a new "Account" in the webOS Calendar and Contacts apps.
 - **Exhibition:** webOS's Exhibition is Android's screen saver (step 4 under "Using it").
 - **Wi-Fi, Bluetooth and the ringer:** webOS apps that switch them (Night Moves, on a schedule) switch Android's own.
@@ -189,6 +240,17 @@ https://github.com/user-attachments/assets/072e5bc7-b3dd-403b-9d75-74835698484d
 ## Building
 
 Building from source is [BUILDING.md](BUILDING.md).
+
+You need a `local.properties` file at the top of the repo, next to `build.sh`, with one line
+that points at your Android SDK:
+
+```
+sdk.dir=/path/to/Android/Sdk
+```
+
+It's specific to each machine, so git ignores it and you won't find it in the source. Android
+Studio writes it when it opens the project. Otherwise create it yourself before running
+`./build.sh`, which stops if the file is missing.
 
 ## Contributing
 

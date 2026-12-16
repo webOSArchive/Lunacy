@@ -1,0 +1,23 @@
+[INFO] sample of 200 from 7 other PDK apps: com.apkenv.tinydeathstar com.apkenv.templerun2 com.namconetworks.fc.en com.kuuasema.supersonichd com.apkenv.robocop com.apkenv.deadspace com.apkenv.pvzhd 
+[PASS] org.scummvm.scummvm: started (.lunacy.start through libbusybox.so and libenosys.so and libld-linux.s), still running after 16 s
+[SKIP] com.ea.app.worms.pre.na.efigs: not installed on this device
+[PASS] com.cmdrkeen.game: started (clonekeen through libenosys.so and libld-linux.so), still running after 16 s
+[PASS] com.subatomicstudios.fieldrunners: started (fieldrunners through libenosys.so and libld-linux.so), still running after 16 s
+[PASS] com.bigfishgames.app.atlantisskypatrolhd: started (atlantisskypatrolhd through libenosys.so and libld-linux.so), still running after 16 s
+[SKIP] com.hyperdevbox.exzeus: not installed on this device
+[SKIP] com.explusalpha.snes9x: not installed on this device
+[SKIP] com.apkenv.wheresmywater: not installed on this device
+[SKIP] com.apkenv.fruitninja: not installed on this device
+[SKIP] com.glu.app.ghero5: not installed on this device
+[SKIP] com.gameloft.app.hawx: not installed on this device
+[PASS] com.gameloft.app.asphalt6: started (Asphalt6 through libenosys.so and libld-linux.so), still running after 16 s
+[PASS] com.binkynomics.vvvvvvebos: started (VVVVVV through libenosys.so and libld-linux.so), still running after 16 s
+[SKIP] com.quickoffice.webos: not installed on this device
+[PASS] com.apkenv.tinydeathstar: started (apkenv through libenosys.so and libld-linux.so), still running after 16 s
+[PASS] com.apkenv.templerun2: started (apkenv through libenosys.so and libld-linux.so), still running after 16 s
+[PASS] com.namconetworks.fc.en: started (fc through libenosys.so and libld-linux.so), still running after 16 s
+[PASS] com.kuuasema.supersonichd: started (Supersonic_HD through libenosys.so and libld-linux.so), still running after 16 s
+[FAIL] com.apkenv.robocop: started, then within 16 s: pdk [com.apkenv.robocop]: exited 1
+[PASS] com.apkenv.deadspace: started (apkenv through libenosys.so and libld-linux.so), still running after 16 s
+[PASS] com.apkenv.pvzhd: started (apkenv through libenosys.so and libld-linux.so), still running after 16 s
+===== 12 started, 1 failed, 8 not installed; judge the screenshots in Workbench/results/pdk-909-duo against pdk-scenarios.txt =====

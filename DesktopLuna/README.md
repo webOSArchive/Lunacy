@@ -116,7 +116,8 @@ AndroidLuna/fetch-assets.sh --desktop      # applies Lunacy's patches: Luna DE's
 ```
 
 The first reads the device (and the webOS CE project's public repository for CE's own files)
-into `Workbench/vendor/`; the second needs GNU coreutils and GNU patch, which a Mac gets with
+into `Workbench/vendor/`, and keeps what it read whole in `Workbench/vendor/touchpad-device.tgz`:
+run again, it lays its files out from that, with no TouchPad (`--refresh` reads the device again); the second needs GNU coreutils and GNU patch, which a Mac gets with
 `brew install coreutils gpatch`. Run the second again whenever `LunaRuntimes/` changes; the
 build refuses assets older than the checkout's patches. (Lunacy's development machine runs
 `fetch-assets.sh` without `--desktop`, which makes the Android build's native parts too.)

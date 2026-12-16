@@ -179,6 +179,39 @@ window.__lunacyWatchProgress = (function () {
 	});
 })();
 
+// A player's buffered time is one span from the start. Jumped ahead to 52:30 in a 71-minute
+// episode, the TouchPad's audio reported buffered [0, 3149] and then [0, 3375] - one range up
+// to the furthest point loaded, the skipped part included (Workbench/probe bufferprobe,
+// CE 3.2.0, 2026-12-08). Chromium keeps a range per stretch it holds: [0, 94], [3150, 3359]
+// (Pixel Tablet, the same file). drPodder draws its loaded bar from buffered.end(0), which
+// then ended behind the playhead, and its progress row came apart. So buffered gives the
+// TouchPad's shape: none, or one range from 0 to Chromium's furthest end. Engines whose
+// media attributes aren't on the prototype (Chromium below 43) keep their own.
+(function () {
+	var P = window.HTMLMediaElement && HTMLMediaElement.prototype;
+	var d = P && Object.getOwnPropertyDescriptor(P, "buffered");
+	if (!d || !d.get) { return; }
+	// Out of range throws the engine's own IndexSizeError, from an empty element's ranges.
+	function index(i, n) {
+		if (i >= 0 && i < n) { return; }
+		d.get.call(document.createElement("audio")).start(i);
+		throw new RangeError("Index " + i + " is out of range");
+	}
+	Object.defineProperty(P, "buffered", {
+		configurable: true, enumerable: d.enumerable,
+		get: function () {
+			var r = d.get.call(this), end = 0, n = r.length;
+			for (var i = 0; i < n; i++) { end = Math.max(end, r.end(i)); }
+			n = n ? 1 : 0;
+			return {
+				length: n,
+				start: function (i) { index(i, n); return 0; },
+				end: function (i) { index(i, n); return end; }
+			};
+		}
+	});
+})();
+
 // Markup gets the same: an http:// image or player that a framework writes as HTML (Enyo
 // renders its controls as markup) is pointed at /__lunacy/net as it arrives. The engine has
 // already refused the first request by then; this asks again where it will be answered.

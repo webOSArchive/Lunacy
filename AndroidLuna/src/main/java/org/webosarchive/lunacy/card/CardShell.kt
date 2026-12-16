@@ -26,6 +26,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.Surface
 import android.view.SurfaceControl
+import org.webosarchive.lunacy.shell.CardActivity
 import rikka.shizuku.ShizukuApiConstants
 
 /**
@@ -43,8 +44,8 @@ import rikka.shizuku.ShizukuApiConstants
  * would be private, and SystemUI can't see a private display: Motorola's crashed on the first
  * task opened there (FluidResizeTaskPositioner, Android 15).
  *
- * The focus stays with Lunacy's display, so Android's Back key is still the TouchPad's home
- * button, except while the app has the keyboard: Android gives the keyboard only to the top
+ * The focus stays with Lunacy's display, so Android's Back key is still the shell's
+ * (ShellChrome.backPressed), except while the app has the keyboard: Android gives the keyboard only to the top
  * focused display. A touch on the card makes its display the top focused one, as a touch on
  * any display does; Lunacy takes the focus back when the keyboard isn't wanted (FOCUS_SHELL).
  *
@@ -431,7 +432,7 @@ class CardShell(context: Context) : Binder() {
      * What Android's tasks did that Lunacy answers ([lunacy]): a card's display that took the
      * focus (CARD_FOCUSED), which Lunacy takes back unless a finger or the keyboard wants it
      * there; and the task on top of Android's own display (TASK_OUTSIDE), if it is an app's
-     * ordinary full-screen task opened over Lunacy (Lunacy's task right behind it), and not by
+     * ordinary full-screen task opened over the shell (its task right behind it), and not by
      * Lunacy itself.
      */
     private val lookAtTasks = Runnable {
@@ -447,9 +448,12 @@ class CardShell(context: Context) : Binder() {
         val id = info.getField("taskId").getInt(top)
         if (id == lastOutside) return@Runnable
         lastOutside = id
-        fun pkg(t: Any?) = t?.let { (info.getField("topActivity").get(it) as? ComponentName)?.packageName }
-        val pkg = pkg(top) ?: return@Runnable
-        if (pkg == lunacyPackage || pkg(roots.getOrNull(1)) != lunacyPackage) return@Runnable
+        fun activity(t: Any?) = t?.let { info.getField("topActivity").get(it) as? ComponentName }
+        val pkg = activity(top)?.packageName ?: return@Runnable
+        val behind = activity(roots.getOrNull(1)) ?: return@Runnable
+        // A webOS app's card in a task of its own (CardActivity) is Lunacy's too, but has no card
+        // view: what opens over it is Android's.
+        if (pkg == lunacyPackage || behind.packageName != lunacyPackage || behind.className == CardActivity::class.java.name) return@Runnable
         val ordinary = runCatching {
             info.getMethod("getActivityType").invoke(top) == ACTIVITY_TYPE_STANDARD &&
                 info.getMethod("getWindowingMode").invoke(top) == WINDOWING_MODE_FULLSCREEN

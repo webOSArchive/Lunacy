@@ -1,0 +1,10 @@
+Palm's Mojo SystemUI (com.palm.mojo-systemui), as shipped on HP webOS 3.0.5 for the TouchPad
+(Nova-HP-Topaz build 86) at /usr/palm/applications/mojo-systemui, with webOS CE's appinfo.json
+(the same but for its vendor line). It holds the scenes of Mojo's file picker, which a Mojo app
+opens with Mojo.FilePicker.pickFile: Mojo pushes them as a cross-app scene from this app.
+
+Copyright Palm, Inc. / Hewlett-Packard. Never released under an open licence; distributed by
+Lunacy as abandonware, like Mojo, the Prelude fonts and the TouchPad wallpapers: no owner has
+asserted rights since webOS was discontinued.
+
+Unchanged.

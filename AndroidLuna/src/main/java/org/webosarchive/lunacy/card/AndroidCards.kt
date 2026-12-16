@@ -7,12 +7,14 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Parcel
 import org.json.JSONObject
+import org.webosarchive.lunacy.shell.SpunOutCards
 
 /**
  * Android apps in webOS cards (AndroidTaskWindow), on Android 14 and later, through Shizuku-Next
  * (ShizukuCards). The owner sets them up on First Use's page and turns them on and off in
  * Screen & Lock, and they stay as left across restarts. Until Shizuku-Next is running and has
- * allowed Lunacy, an Android app opens as it always has.
+ * allowed Lunacy, an Android app opens as it always has. Never on together with webOS apps as
+ * Android's cards (SpunOutCards), the opposite: turning either on turns the other off.
  */
 object AndroidCards {
     const val TAG = "LunacyCard"
@@ -54,13 +56,14 @@ object AndroidCards {
         }
     } }
 
-    /** As the owner left them, at the shell's start. */
+    /** As the owner left them, at the system's start. */
     fun restore(context: Context) {
         if (supported && prefs(context).getBoolean("on", false)) set(context, true)
     }
 
     /** On or off, kept across restarts. Main thread. */
     fun set(context: Context, on: Boolean) {
+        if (on) SpunOutCards.setOn(context, false)
         prefs(context).edit().putBoolean("on", on).apply()
         this.on = on
         if (on) ShizukuCards.start(context) else ShizukuCards.stop()

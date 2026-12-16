@@ -45,7 +45,7 @@ enyo.kind({
     ,
     getAppMenuOptions: function() {
     	return {
-    		accountOption: {disabled: false, show: true},
+    		aboutOption: {disabled: false, show: true},
     		softwareManager: {disabled: false, show: true},
     		helpMenu: {disabled: false, show: true}
 		}

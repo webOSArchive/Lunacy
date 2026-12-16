@@ -70,7 +70,7 @@ import kotlin.math.sqrt
  * the card closes and Android opens the app as usual.
  *
  * The keyboard: Android gives it only to the top focused display, and the focus stays with
- * Lunacy's so that Android's Back key is still the TouchPad's home button. A touch on the card
+ * Lunacy's so that Android's Back key is still the shell's (ShellChrome.backPressed). A touch on the card
  * makes the card's display the top focused one for as long as the finger is down; if the app
  * puts up the keyboard then, the card keeps the focus until the keyboard goes, and the shell
  * shrinks the card above it as it does a webOS app's (ShellChrome.watchKeyboard). Otherwise,
@@ -488,6 +488,9 @@ class AndroidTaskWindow(
     override fun sendBack() {
         helper?.let { CardShellLink.back(it, displayId) }
     }
+
+    /** Android doesn't say whether the app used the key, so it is taken as used, as a PDK app's is (PdkWindow). */
+    override fun sendBack(used: (Boolean) -> Unit) { sendBack(); used(true) }
 
     /** The app's keyboard has come up or gone (ShellChrome.watchKeyboard); gone, the focus goes back to Lunacy. */
     fun keyboardShown(up: Boolean) {

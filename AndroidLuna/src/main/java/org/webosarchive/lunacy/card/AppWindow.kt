@@ -56,6 +56,18 @@ interface WindowLifecycle {
     fun stageFocused(window: AppWindow, focused: Boolean) {}
     /** A hybrid app's plugins for this window (Docs/pdk.md, "Hybrid apps"); null where there is no PDK runtime. */
     fun hybridPlugins(window: AppWindow): HybridPlugins? = null
+    /**
+     * Whether the window [identifier] names (PalmSystem.identifier: its app id and process
+     * id) is in an emulated card; null if no card holds it. A Mojo child card is laid out at
+     * its parent's size (LunaCE's CardWebApp::attach), whatever its own app is.
+     */
+    fun childCardEmulated(identifier: String): Boolean? = null
+    /**
+     * PalmSystem.cancelCrossAppScene: [window]'s cross-app scene ended before its target
+     * answered (Mojo's CrossAppSourceAssistant.cleanup), so the child card over it closes, as
+     * LunaCE's CardWebApp closed its child.
+     */
+    fun cancelCrossAppScene(window: AppWindow) {}
 }
 
 /** What a page shows through the shell rather than in its card: banners, their sounds, the clipboard. */
@@ -136,11 +148,26 @@ open class AppWindow(
         return drawn
     }
 
+    /**
+     * Chromium is always told this window's window is on the screen. A webOS card went on
+     * running in the background, minimized or behind another (it heard stageDeactivate, nothing
+     * more); a page Chromium thinks hidden has its task queues stopped a few minutes on unless
+     * it is playing sound. drPodder, paused while Exhibition was up as the screen saver, took
+     * Play from its dashboard 20 minutes later and stayed silent: play() ran, but nothing after
+     * it - no fetch, no events, no timers (Pixel Tablet, 2026-12-08). A spun-out card's activity
+     * in the background, and the whole shell when Lunacy is, put a page's window off the
+     * screen. What is drawn doesn't change: Android draws nothing for a window it isn't showing.
+     */
+    override fun onWindowVisibilityChanged(visibility: Int) = super.onWindowVisibilityChanged(VISIBLE)
+
     private val main = Handler(Looper.getMainLooper())
     /** Counts the pages this window has loaded; see [Native.call]. Main thread. */
     /** Which page is loaded: a new page counts on, and the network and WebSQL shims drop an earlier one's answers. */
     @Volatile private var page = 0
     var stageReady = false
+        private set
+    /** The page has put a frame on the screen at least once (pageDrawn). */
+    var drawnOnce = false
         private set
     /** webOS window attributes from window.open: "window" is card, dashboard, popupalert or dockMode. */
     var attributes = JSONObject()
@@ -174,6 +201,27 @@ open class AppWindow(
     private val popupLock = Object()
     private var popupSince = 0L
     @Volatile private var destroyed = false
+    /**
+     * Whether this window, a dashboard or an alert, is in a phone's notification area along
+     * the bottom (the Pre3's), so Mojo's dashboard boxes are served to it as the Pre3's
+     * (AppServer.serve); false in the TouchPad's drop-down. Set by the surface that shows it
+     * (DashboardHost.add, AlertHost.show), which is per screen: the shell's, or a spun-out card's.
+     */
+    @Volatile var pre3Dashboards = false
+        private set
+
+    /**
+     * Moves the window to [pre3]'s boxes; a page already loaded under the other fetches its
+     * layout's images again, as after a fold (AppServer.REFETCH_LAYOUT_IMAGES).
+     */
+    fun placeDashboard(pre3: Boolean) {
+        if (pre3 == pre3Dashboards) return
+        pre3Dashboards = pre3
+        if (!destroyed && url != null) evaluateJavascript(AppServer.REFETCH_LAYOUT_IMAGES, null)
+    }
+
+    /** [close] has begun: the page is going, and opens no window of its own any more (onCreateWindow). */
+    @Volatile private var closing = false
     /** This page's open bus calls, by bridge token: subscriptions until they're cancelled. Main thread. */
     private val calls = HashMap<Int, Bus.Call>()
     /**
@@ -258,8 +306,27 @@ open class AppWindow(
                 return true
             }
             override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
-                val child = AppWindow(context, appId, host, emulated)
-                child.attributes = pendingAttributes.poll() ?: JSONObject()
+                val attrs = pendingAttributes.poll() ?: JSONObject()
+                // A page that is closing opens nothing. Its window.open ran in the moment
+                // between the page asking to close and Lunacy taking it down, and the window
+                // would arrive after the page and its unload handlers had gone: never
+                // navigated (its opener had gone), closed by nobody, and keeping its app
+                // "running" so the shell never started it again. Android Notifications did
+                // this when an app took its notification away and posted again at once
+                // (BlueBubbles, 2026-12-13): a blank dashboard stuck in the bar, and no Android
+                // notification shown after it.
+                if (closing || destroyed) {
+                    Log.i(AppServer.TAG, "[$appId] a window opened while the page closes: refused")
+                    main.post { synchronized(popupLock) { popupSince = 0L; popupLock.notifyAll() } }
+                    return false
+                }
+                val parentEmulated = if (WindowType.named(attrs.optString("window")) != WindowType.CHILD_CARD) null
+                    else host.childCardEmulated(attrs.optString("parentidentifier"))
+                // A window made on a MutableContextWrapper (a spun-out card's, shell/SpunOut.kt)
+                // gets a wrapper of its own, so its own activity can become its base.
+                val ctx = (context as? android.content.MutableContextWrapper)?.let { android.content.MutableContextWrapper(it.baseContext) } ?: context
+                val child = AppWindow(ctx, appId, host, parentEmulated ?: emulated)
+                child.attributes = attrs
                 // Dashboards and popup alerts draw over Luna's dark frames: transparent pages.
                 if (child.type == WindowType.DASHBOARD || child.type == WindowType.POPUP_ALERT) child.setBackgroundColor(android.graphics.Color.TRANSPARENT)
                 (resultMsg.obj as WebViewTransport).webView = child
@@ -277,7 +344,7 @@ open class AppWindow(
         }
         webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, req: WebResourceRequest): WebResourceResponse? =
-                LocalNet.serve(req, profile.userAgent) ?: host.server.serve(req.url, ExifOrientation.isImageLoad(req))
+                LocalNet.serve(req, profile.userAgent) ?: host.server.serve(req.url, ExifOrientation.isImageLoad(req), pre3Dashboards)
             // A window's page goes nowhere but its own: Palm's WebKit handled only file: URLs in
             // an app's page (WebPage::shouldHandleScheme) and handed every other navigation to
             // applicationManager/open as the app (WebAppManager::mimeHandoffUrl), so a link to
@@ -375,6 +442,7 @@ open class AppWindow(
      */
     override fun close() {
         if (destroyed) return
+        closing = true
         var done = false
         val finish = { if (!done) { done = true; destroy() } }
         evaluateJavascript("try{${PageHooks.call(PageHooks.UNLOAD)}}catch(e){}") { finish() }
@@ -519,8 +587,16 @@ open class AppWindow(
     }
 
     /** The webOS back gesture: an ESC key event, which Enyo and Mojo turn into "back". */
-    open fun sendBack() = evaluateJavascript(
-        "(function(){function k(t){var e=document.createEvent('Events');e.initEvent(t,true,true);e.keyCode=27;e.which=27;(document.activeElement||document).dispatchEvent(e);}k('keydown');k('keyup');})()", null)
+    open fun sendBack() = sendBack {}
+
+    /**
+     * The back gesture, and then whether the app used it: Mojo stops the key when it pops a
+     * scene or closes a dialog (StageController.handleCommand), and Enyo's "back" carries the
+     * key's preventDefault, which a Pane with somewhere to go back to calls. Neither stops it
+     * at an app's first scene with nothing open.
+     */
+    open fun sendBack(used: (Boolean) -> Unit) = evaluateJavascript(
+        "(function(){var u=false;function k(t){var e=document.createEvent('Events');e.initEvent(t,true,true);e.keyCode=27;e.which=27;(document.activeElement||document).dispatchEvent(e);if(e.defaultPrevented)u=true;}k('keydown');k('keyup');return u;})()") { used(it == "true") }
 
     /**
      * The shell's scale has changed under the page (a foldable folded or opened, and the shell
@@ -647,7 +723,7 @@ open class AppWindow(
         fun stageReady() { main.post { stageReady = true; host.onStageReady(this@AppWindow); onPageReady() } }
 
         /** The compat layer, once the page has actually produced a frame. */
-        @JavascriptInterface fun pageDrawn() { main.post { host.onPageDrawn(this@AppWindow); onPageReady() } }
+        @JavascriptInterface fun pageDrawn() { main.post { drawnOnce = true; host.onPageDrawn(this@AppWindow); onPageReady() } }
 
         /** The network shim (assets/lunacy/net.js): cross-origin XHRs, sent natively. */
         @JavascriptInterface fun netSend(id: Int, request: String) = net.send(id, request)
@@ -715,6 +791,7 @@ open class AppWindow(
         @JavascriptInterface fun keyboardResizes(resize: Boolean) { keyboardResizes = resize }
         @JavascriptInterface
         fun blockScreenTimeout(block: Boolean) { main.post { host.blockScreenTimeout(this@AppWindow, block) } }
+        @JavascriptInterface fun cancelCrossAppScene() { main.post { host.cancelCrossAppScene(this@AppWindow) } }
         @JavascriptInterface
         fun fullScreen(on: Boolean) { main.post { if (fullScreen != on) { fullScreen = on; host.fullScreen(this@AppWindow) } } }
         @JavascriptInterface fun statusBarColor(rgb: Int) { statusBarColor = rgb and 0xFFFFFF }

@@ -124,6 +124,11 @@ enyo.kind({
                     }]
                 }]
             },
+            // Which devices the app runs on
+            {
+                kind: "findApps.DeviceSupport",
+                name: "deviceSupport"
+            },
             // Save and Download buttons
             {
                 layoutKind: "HFlexLayout",
@@ -160,12 +165,6 @@ enyo.kind({
                     width: "320px",
                     style: "border-right:1px solid #B8B8B8",
                     components: [
-                    // Average Rating Kind
-                    {
-                        kind: "findApps.AverageRating",
-                        name: "averageRatings",
-                        className: "averageRating"
-                    },
                     // App. Info summary
                     {
                         kind: "findApps.AppSummary",
@@ -197,6 +196,16 @@ enyo.kind({
                             className: "linkButton",
                             name: "reportProblemButton"
                         }]
+                    },
+                    // Rule between the buttons and the rating summary, as under the app info
+                    {
+                        style: "margin: 5px 20px 0; border-top: 1px solid #cdcdcd;"
+                    },
+                    // Average Rating Kind: below the app info and buttons, so those come first
+                    {
+                        kind: "findApps.AverageRating",
+                        name: "averageRatings",
+                        className: "averageRating"
                     }]
                 },
                 // Right pane of the body: Description, Review section, Review Lists
@@ -416,6 +425,7 @@ enyo.kind({
         this.$.detailHeaderImage.setSrc(this.appItem.appIcon);
         this.$.detailHeaderTitle.setContent(this.appItem.title);
         this.$.detailHeaderCreater.setContent(this.appItem.author);
+        this.$.deviceSupport.setDevices(this.appItem.devices || null);
         this.$.averageRatings.reset();
         this.$.downloadsavebutton.setAppItem({
             appId: this.appItem.publicApplicationId
@@ -472,9 +482,9 @@ enyo.kind({
     },
     changeOrientation: function(orientation) {
         if (orientation && orientation == "landscape") {
-            this.$.detailHeaderTitle.applyStyle("width","735px");
+            this.$.detailHeaderTitle.applyStyle("max-width","530px");
         } else {
-            this.$.detailHeaderTitle.applyStyle("width","475px");
+            this.$.detailHeaderTitle.applyStyle("max-width","270px");
         }
     },
     // Method invoked by Container when user session is received
@@ -518,6 +528,7 @@ enyo.kind({
             this.$.detailHeaderImage.setSrc(appIconUri);
             this.$.detailHeaderTitle.setContent(appDetail.title);
             this.$.detailHeaderCreater.setContent(appDetail.creator);
+            this.$.deviceSupport.setDevices(appDetail.devices || (this.appItem && this.appItem.devices) || null);
             // If images block is empty and appScaledImage[1-5] have values. {
             var imageArray = appDetail.images ? appDetail.images.slice() : [];
             for(var i = 1; i <= 5; i++) {

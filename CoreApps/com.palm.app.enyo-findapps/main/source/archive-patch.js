@@ -219,6 +219,17 @@
         return _imageBase + relPath.toLowerCase();
     }
 
+    // Which devices an app runs on, from the flags the catalog API sends on list rows
+    // and (since the details call gained them) on the details response too. Null when
+    // the flags are absent, so the details page hides the row instead of greying it all.
+    function deviceSupport(src) {
+        if (!src || typeof src.TouchPad === "undefined") { return null; }
+        return {
+            Pre: !!src.Pre, Pixi: !!src.Pixi, Pre2: !!src.Pre2, Veer: !!src.Veer,
+            Pre3: !!src.Pre3, TouchPad: !!src.TouchPad, LuneOS: !!src.LuneOS
+        };
+    }
+
     function transformApp(app) {
         var iconUri = makeIconUrl(app.appIcon);
         var summary = {
@@ -242,7 +253,8 @@
                 {imageKey: "icon/48x48", uri: iconUri}
             ],
             badges: (app.TouchPad && !app.Pre && !app.Pixi && !app.Pre2 && !app.Pre3 && !app.Veer)
-                    ? ["touchpad_exclusive"] : []
+                    ? ["touchpad_exclusive"] : [],
+            devices:             deviceSupport(app)
         };
         _cache[String(app.id)] = summary;
         return summary;
@@ -504,6 +516,9 @@
                         // appLocation is read by appdownload.js as packageUrl, passed through
                         // our _install override to Preware for the actual on-device installation.
                         appLocation:         appLocation,
+                        // Device silhouettes in the details header; the list row's flags
+                        // cover a server that doesn't send them on the details call yet.
+                        devices:             deviceSupport(raw) || cached.devices || null,
                         // and .connectors without guarding; provide a safe stub.
                         attributes: {provides: {noApp: false, services: null, dockMode: false, universalSearch: false, connectors: null}}
                     }}});

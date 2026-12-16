@@ -2,6 +2,7 @@ enyo.depends(
 "../UserSession.js",
 "build.css",
 "build.js",
+"source/details/DeviceSupport.js",
 "source/archive-patch.js",
 "source/ipk-inspect.js",
 "source/direct-install.js",

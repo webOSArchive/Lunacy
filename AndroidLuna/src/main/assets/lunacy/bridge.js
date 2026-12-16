@@ -487,8 +487,14 @@
 		return document.execCommand("insertText", false, text);
 	};
 
-	["deactivate", "addNewContentIndicator", "removeNewContentIndicator", "cancelCrossAppScene",
-	 "cancelSceneTransition", "crossAppSceneActive", "editorFocused", "hideSpellingWidget",
+	// A Mojo cross-app scene (Mojo.FilePicker and the like). Its target's stage is a child card
+	// over the caller's page (WindowType.CHILD_CARD); the caller ending the scene early closes it,
+	// as LunaCE's CardWebApp did. The child takes the card's focus as the shell puts it there, so
+	// crossAppSceneActive, which told LunaSysMgr to, has nothing left to do.
+	define(PalmSystem, "cancelCrossAppScene", function () { N.cancelCrossAppScene(); });
+	define(PalmSystem, "crossAppSceneActive", function () {});
+	["deactivate", "addNewContentIndicator", "removeNewContentIndicator",
+	 "cancelSceneTransition", "editorFocused", "hideSpellingWidget",
 	 "prepareSceneTransition", "printFrame", "runAnimationLoop", "runCrossAppTransition",
 	 "runSceneTransition", "stagePreparing"].forEach(function (name) {
 		if (!PalmSystem[name]) {

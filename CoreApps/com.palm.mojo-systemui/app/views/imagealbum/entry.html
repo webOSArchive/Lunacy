@@ -1,0 +1,18 @@
+<div class="albums-view-row palm-row" x-mojo-tap-highlight="momentary">
+		<div class="palm-row-wrapper">
+			<div class="album-thumbnails right thumb-container">
+				<div class="album-count-container count" style="display:#{countDisplay};">
+					<div class="album-count-wrapper">#{total.images}</div>
+				</div>
+				<div class="show-thumb-#{thumbnails.length} angle-set-#{angle} image-holder">
+					<div class="album-thumbnails-overlay"></div>
+					<img src="#{thumbnails.0.src}"/>
+					<img src="#{thumbnails.1.src}" style="display:#{thumbTwoDisplay};"/>
+					<img src="#{thumbnails.2.src}" style="display:#{thumbThreeDisplay};"/>
+				</div>	
+			</div>
+			<div class="title album-name-title">
+				<div class="album-name">#{name}</div>
+			</div>
+		</div>
+</div>

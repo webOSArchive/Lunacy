@@ -31,14 +31,19 @@ after 1.0.
 - ~~**Exhibition:** a button in its settings that opens Android's Screen Saver settings~~ done
   2026-11-08 (luna-deltas B24).
 
-Before shipping 1.0, as for every release: the latest App Catalog bundled (6.3.3000 since
-2026-11-19, codepoet's package for 1.1.0; 6.3.2931 was 1.0's).
+Before shipping 1.0, as for every release: the latest App Catalog bundled (6.4.0 since
+2026-12-09, codepoet's released package for 1.3.0; 6.3.3000 was 1.1.0's, 6.3.2931 1.0's).
 
-## Where things stand (2026-11-26)
+## Where things stand (2026-12-15)
 
-**Released:** Lunacy 1.2.0 (build 823, from commit 2e58435; the tag `1.2.0` and the GitHub
-release are codepoet's), 2026-11-26, and in the F-Droid feed (checked against the server, file
-by file). Everything is on `main`; `android-tv` was merged into it for 1.2.0.
+**Released:** Lunacy 1.3.2 (build 920, from commit 7c7f56f, tag `1.3.2`; the GitHub release
+"1.3.2 - Notification Fixes" is codepoet's), 2026-12-15, and in the F-Droid feed. Both checked
+against the servers: the GitHub assets' sha256 against `out/`, and all 91 files of the feed's
+`repo/` and `archive/` against the local copy (`config.yml` and `keystore.p12` give 404).
+codepoet is stepping away for the rest of the year. Releases since 1.2.0 (2026-11-26): 1.2.5 to
+1.2.7 (GitHub previews), 1.3.0, 1.3.1, 1.3.2; their rounds are below. Everything is on `main`.
+Next up: the open items below, first the new account's calendar events that need a restart
+(Duo, WebCal).
 
 **Lunacy is in maintenance from 1.2.0** (codepoet, 2026-11-26: stepping back to other projects
 for a while). Fixes and community pull requests keep it going; the first, alan-morford's
@@ -50,7 +55,7 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
   `SHA256SUMS`); a round as [test-plan.md](test-plan.md) says, one build on every device and
   one fresh install among them; then `Meta/fdroid/update-repo.sh` and an upload of the feed's
   `repo/` and `archive/` only (never the folder: it holds the key), checked against the server.
-  Before each release, the newest App Catalog bundled (6.3.3000 since 1.1.0).
+  Before each release, the newest App Catalog bundled (6.4.0 since 1.3.0).
 - **Where fixes are recorded:** [fix-log.md](fix-log.md) (each fix and the layer it landed
   in), `LunaRuntimes/*/CHANGES.md` (each framework patch; Enyo and Mojo patches go into
   webos-sdk-redux too), [luna-deltas.md](luna-deltas.md) (every difference from webOS), and
@@ -88,6 +93,87 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
 - **webOS CE 3.2.0's time zone table** wasn't taken: Lunacy follows Android's rules (codepoet).
 - **`com.palm.wifi`** has no network scan (`findnetworks`), by choice: nothing needs it since
   webOS Account 1.2.1, and a made-up list would break rule 2.
+
+### 1.3.2 (2026-12-15, released)
+
+1.3.2 brings three fixes for Android since 1.3.1, each tested by codepoet in daily use on the
+Surface Duo (release 915, 917) and the Pixel Tablet (debug 913 to 918) from 2026-12-12 to 12-15:
+- A closing page opens no windows: no blank Android dashboard stuck in the bar, and no
+  Android notifications lost after one (9c70aca).
+- Spun-out cards place their notifications as the shell does, one choice per screen (4de2a65).
+- Spun-out cards follow the shell to the other layout, e.g. the Duo folded from spanned (37b87ad).
+
+```
+Build under test:  1.3.2, build 920, commit 7c7f56f; release and debug, both ABIs and the keyboard
+Tier 2:            fresh-install.sh      A7 Lite: 49 passed / 0 failed     test-results/920/fresh-a7lite.txt
+Daily use:         Surface Duo release 917, Pixel Tablet debug 918 (same code as 920 but the version)
+```
+
+### The 1.3.1 candidate's round (2026-12-12)
+
+1.3.1 brings three changes for Android since 1.3.0, and this round was the first for each:
+- VVVVVV 2.4.5's TouchPad port (`com.binkynomics.vvvvvvebos`) plays. It needed
+  `libasound.so.2`, and its own SDL 2 read the `SDL_VIDEODRIVER=lunacy` meant for SDL 1.2
+  ([pdk.md](pdk.md) 6m). The SDL 1.2 change touches every PDK app, so the sweeps took every
+  installed PDK app, not a sample. codepoet played VVVVVV on the Pixel Tablet ("played great").
+- A file Android won't let Lunacy read is missing, not a crash (f760493; a ringtone in
+  Notifications on an install without storage permission). Checked by hand on the Duo on
+  2026-12-10 only; no pass of this round tries it.
+- Enyo 0019 (one tap is one tap) and 0020 (border images drawn by the framework), Papyrus's
+  fixes taken from the SDK's `lunacy-pending` (4eb8cb6). The passes open every bundled app and
+  look for broken images; none counts taps.
+
+Also since 1.3.0, nothing for Android: Luna DE 0.6.0 and its App Catalog update, the services
+host's `getuid`/`getgid` guard for Windows, `fetch-assets.sh` listing the SDK's pending fixes,
+`get-assets-from-touchpad.sh`.
+
+```
+Build under test:  1.3.1, build 909, commit 720dd86; release and debug, both ABIs and the keyboard
+Tier 2:            fresh-install.sh      A7 Lite: 48 passed / 1 failed (the stale check below)    test-results/909/fresh-a7lite.txt
+                   device-test.sh        in place, data kept: Pixel Tablet 54/0 (rerun with the check fixed),
+                                         Nexus 5 46/2 (the stale check; Search Preferences' card past 25 s, the
+                                         phone's slowness), Surface Duo 37/0 (signed release: in-page checks skip)
+                   pdk-sweep.sh          scenarios and every other installed PDK app: Pixel Tablet 23/23,
+                                         Nexus 5 7/7 + VVVVVV alone (the relay's installed check missed it),
+                                         A7 Lite 1/1 (VVVVVV; its other games went with the fresh install),
+                                         Duo 12 started / 1 exited (RoboCop, as in 844 and 887)
+VVVVVV:            started on all four: native arm32 (Nexus 5, A7 Lite, Duo) and qemu (Pixel Tablet);
+                   language screen or title in every screenshot; its AudioTrack at 44100 Hz stereo
+Every device:      Lunacy 909 (versionCode read on each before the passes)
+```
+
+- **The stale check:** device-test looked for "Edge swipe for home"; codepoet's reorganised
+  Screen & Lock (1.3.0) says "Edge Swipe for Home". The test is fixed, and passed on the Pixel.
+- **pdk-sweep.sh** ended every sweep with `svc power stayon false`, which turned the Duo's own
+  "stay awake" setting (15) off; it was put back by hand, and the sweep now restores the value it
+  found. The other three read 0 after the round; what they had before wasn't recorded.
+
+### The 1.2.5 candidate's round (2026-12-06)
+
+1.2.5 is a preview, released to GitHub only (codepoet): spun-out cards (opt-in, Screen &
+Lock's Spun-out Cards, luna-deltas B26), the launcher's "games" tab name kept, and the fixes
+on main since 1.2.0 (Enyo 0018, Mojo's file picker, mediacache/generate). If the developer
+community finds no issues, a later release goes to F-Droid. codepoet called the round good
+enough for a preview before the PDK sweeps finished.
+
+```
+Build under test:  1.2.5, build 844, commit 7494aa0; release and debug, both ABIs and the keyboard
+Tier 2:            fresh-install.sh      A7 Lite: 49 passed / 0 failed                  test-results/844/fresh-a7lite.txt
+                   device-test.sh        in place, data kept: HP 10 G2 47/0, Nexus 5 48/0, Pixel Tablet 54/0,
+                                         Surface Duo 37/0 (the signed release: the in-page checks skip)
+                   pdk-sweep.sh          scenarios and a sample, stopped early: Pixel Tablet 17/17, HP 10 G2 12/12,
+                                         Nexus 5 11/11, Duo 8 started / 1 exited (RoboCop, below); the A7 Lite's
+                                         ran after the fresh install had erased its games (none installed)
+Spun-out cards:    HP 10 G2 by hand: launched from the shell and from a pin, each its own task with its
+                   splash; the edge swipe puts a card's task behind
+Every device:      Lunacy and LunaKeyboard 844 (the Duo Lunacy only; the Pixel Tablet's keyboard the signed one)
+```
+
+- **Surface Duo:** RoboCop (sampled) crashed in its own libc (signal 11) after setting up its
+  audio. Not investigated, not holding the preview (codepoet).
+- **Open with spun-out cards:** the shell's edge swipe failed once on the A7 Lite (unexplained);
+  with no shell up, banners, dashboards and alerts run headless; on Android 5 a second window's
+  task shows Lunacy's icon.
 
 ### The 1.2.0 candidate's round (2026-11-26)
 
@@ -879,6 +965,84 @@ Gathered from the dated notes this section replaced (git has them in full). Chec
 starting; some may have been settled since without a note. All of it comes after 1.0
 (codepoet, 2026-11-08), except what "Before 1.0" at the top lists.
 
+- **Each ABI its own versionCode, arm64 higher, from the next release** (codepoet,
+  2026-12-15). Both of a release's Lunacy APKs carry the same versionCode (the commit count),
+  so F-Droid has no reason to prefer 64-bit: on the Surface Duo (arm64, Android 15) it
+  updated 1.3.2 with the arm32 APK, and Android warned at start that the app "isn't
+  compatible with the latest version of Android". Every release since the feed began has
+  shipped pairs like this, so other 64-bit devices that update through F-Droid may be on
+  arm32 too. The plan: versionCode = commit count x 10 + 1 for arm32, + 2 for arm64 (the
+  keyboard + 0 or as decided), so numbers keep rising past 920 and F-Droid picks arm64
+  wherever it can. To settle when it is built: what `build.sh`, `SHA256SUMS`, the test
+  scripts and the docs call "the build number"; that a debug build still installs over the
+  same ABI's release only with a wipe; and the release notes saying so once.
+
+- **No notifications in spun-out cards after Use Android Cards is turned on while Lunacy
+  runs** (codepoet, 2026-12-15 on the Kyocera with 1.3.2 from F-Droid; in since 1.3.0's
+  Notifications in Cards; fix committed, NOT YET CHECKED ON A DEVICE). Lunacy restarted with
+  the F-Droid update while Use Android Cards was off, so the Android Notifications app started
+  in the shell's front, and a window keeps the front it was made in: every dashboard it opened
+  stayed in the shell's area along the bottom, and the spun-out card in front had none (a view
+  dump showed both dashboards in the shell, each card's area empty). It mends itself when
+  Lunacy restarts with the setting on, or when every Android dashboard is swiped away. The fix
+  (LunaSystem.notesFront): while Use Android Cards is on, every dashboard and alert goes to
+  the spun-out cards' placement whichever front opened it; those the shell shows move over
+  when the setting changes (notesSettingChanged); a shell window's banners go to the card in
+  front. **Before the next release:** check it on a device (setting off, two `cmd
+  notification post` notifications, setting on, open a card; dashboards in the card, phone
+  layout and tablet), and add that case to `device-test.sh`. **The lesson:** the 1.3.2 round
+  was a fresh install and codepoet's daily use, all with the setting already in place; no
+  pass ever changes a setting while Lunacy runs. Every setting that changes where things go
+  (Use Android Cards, Notifications in Cards, the layout) needs a check that flips it with
+  the system up and something already showing.
+
+- **A new account's calendar events don't reach Calendar until Lunacy restarts** (codepoet,
+  2026-12-13; for the next update). Seen on the Surface Duo with 1.3.1 (909) and WebCal Sync
+  0.2.3 subscribed to an Office 365 `.ics` feed; the TouchPad, set up the same way, showed the
+  events at once. On the Duo the sync was right: all 146 of the feed's events were in db8
+  (`org.webosarchive.webcal.calendarevent:1`) with the right accountId and calendarId, and the
+  calendar was listed and checked in Calendar, yet it showed none of them from the account's
+  creation until Lunacy was force-stopped; after the restart they were there. So some watch or
+  subscription on the Calendar side (the app's or com.palm.service.calendar's) never told it
+  about a calendar or events that arrived while it ran: rule 2. Not yet reproduced with logs
+  (logcat had rotated, and the restart cleared it): to chase it, add a fresh WebCal account and
+  calendar with logcat running and Calendar open, and see which notification never fires.
+  WebCal's own log is `media/internal/.org.webosarchive.webcal.service.log` in the webOS root,
+  readable over the novacom relay; Lunacy keeps its console out of logcat (`handlesPeople`).
+
+- **A blank Android dashboard stuck in the bar, and no Android notification after it**
+  (codepoet, 2026-12-12 on the Surface Duo with Discord, 2026-12-14 on the Pixel Tablet with
+  BlueBubbles; fixed for the next update). The Android Notifications app closes itself when
+  the last notification goes. When an app took its notification away and posted again at once
+  (BlueBubbles does), the next reply reached the closing page before Lunacy took it down, and
+  the page opened a dashboard for it. That window arrived after its opener and its unload
+  handlers had gone: never navigated (DevTools showed a page with no URL that ran no script),
+  closed by nobody, and holding the app "running", so `androidNotificationsChanged` never
+  started it again and every later Android notification was dropped until the row was swiped
+  away. Reproduced on the Pixel Tablet by calling `window.close()` then `window.open()` from the
+  app's root. Fixed in the shell (`AppWindow`): a page that has begun closing opens no windows,
+  for every app. Not caused by a layout change: seven layout-switch rounds on the Duo left
+  nothing behind.
+
+- **Spun-out cards' notifications follow the shell's placement** (codepoet, 2026-12-10; done
+  2026-12-14 at codepoet's report that a spun-out card always kept them at the top): the
+  shell's placement moved into `NotificationPlacement`, which owns one screen's surfaces (the
+  bar's drop-down and popups, or a `NotificationArea` along the bottom), decides from that
+  screen's own orientation, and moves dashboards, alerts and banners on a turn. The shell
+  (`NotificationHost`) and each spun-out card (`CardActivity`, whose root now gives way to the
+  area as the shell's does, and whose area steps aside for the keyboard and a full-screen
+  card) make one. The process-wide `FormFactor.pre3Dashboards` is gone: each dashboard or
+  alert window carries its own (`AppWindow.pre3Dashboards`), set by the surface that takes it,
+  and passed to `AppServer.serve` per request; a move to the other kind refetches its layout
+  images. Checked on the Pixel Tablet in the phone layout (docked, so turned with a `wm size`
+  stand-in): a spun-out card upright has the area at the bottom, opens and closes it, and
+  hands it back to the bar on its side; the shell turns both ways as before. On the Duo, 915 still
+  showed them at the top: the cards' Luna was made once, in the layout of the moment, and a
+  Duo started spanned (tablet) then folded to one screen (phone) kept the tablet's. Since
+  37b87ad the cards follow the shell's reshell (SpunOut.layoutChanged builds each card's bar
+  and notifications again); codepoet checked 917 on the Duo, folded with an app open. Still
+  to see on the Nexus 5, and a Mojo app's dashboard moving between a spun-out card and the
+  shell of different kinds.
 - **Chat:** longevity on the devices; webOS CE's startup hang (PmLogLib's semaphore; take CE's
   fix if it lands in the transport); the Add Buddy invitation message, which the transport drops.
 - ~~**`com.palm.wifi` and `com.palm.audio/ringtone`**~~ done 2026-11-15 for 1.0 (architecture,
@@ -1237,7 +1401,8 @@ corpus survey says how many apps this phase can reach, and whether it is worth d
     a helper running as the shell user in Shizuku-Next, which First Use sets up
     (`card/AndroidCards.kt`; [luna-deltas.md](luna-deltas.md), A31), with Android's keyboard,
     and apps opened over Lunacy by notifications or other apps moving into cards
-    (2026-11-27). Not yet Android 5 to 13.
+    (2026-11-27). Not yet Android 5 to 13. The other way round, webOS apps in Android's
+    Recents, is B26; Screen & Lock's Cards chooses one (2026-12-16).
   - **Android apps are listed whether or not Lunacy is the home screen**, and the favorites
     page is renamed "android" for everyone. Decide whether both should follow being the
     default home screen.

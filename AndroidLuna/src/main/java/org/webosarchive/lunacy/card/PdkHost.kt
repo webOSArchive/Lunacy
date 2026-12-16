@@ -206,7 +206,9 @@ class PdkHost(
         env["LUNACY_PDK_EXE"] = s.binary.path
         env["LUNACY_PDK_ROOT"] = File(context.filesDir, "webos").path
         env.apply {
-            put("SDL_VIDEODRIVER", "lunacy"); put("SDL_AUDIODRIVER", "lunacy")
+            // No SDL_VIDEODRIVER/SDL_AUDIODRIVER: Lunacy's SDL 1.2 has only its own drivers, and
+            // an app with an SDL 2 inside (VVVVVV's port) reads the same variables and has no
+            // "lunacy" driver (Docs/pdk.md, 6m).
             put("LUNACY_PDK_SOCKET", socketName); put("LUNACY_PDK_FB", fbFile.path)
             put("LUNACY_PDK_APP_DIR", appDir.path); put("LUNACY_PDK_DATA_DIR", s.dataDir.path)
             put("LUNACY_PDK_SCREEN_W", runtime.screenWidth.toString()); put("LUNACY_PDK_SCREEN_H", runtime.screenHeight.toString())

@@ -59,6 +59,7 @@ class MediaIndex(private val webosRoot: File) {
     fun attach(db: Db8, bus: Bus) {
         db.configure(listOf(typesKind()), listOf(permissions(TYPES)))
         db.mirror(albumKind(), permissions(ALBUM), initial = setOf("showAlbum"), owns = ::local) { albums() }
+        bus.register(MEDIA_CACHE, "generate", Bus.CallHandler { generate(db, it) })
         val added = { cacheThumbnails(bus); Unit }
         db.mirror(imageKind(), permissions(IMAGE), initial = setOf("appCacheComplete"), owns = ::local, added = added) { files(db, "image") }
         db.mirror(videoKind(), permissions(VIDEO), initial = setOf("appCacheComplete", "playbackPosition"), owns = ::local, added = added) {
@@ -124,11 +125,88 @@ class MediaIndex(private val webosRoot: File) {
 
     private fun local(o: JSONObject) = o.optString("type") == "local"
 
+    /**
+     * The media cache's thumbnails, by record: an album's under its folder, a picture's under
+     * its own path; in each, the cacheEntry for each thumbnail's picture. In memory only: what
+     * [generate] was last asked for, put on the records as they are made from the files.
+     */
+    private val cacheEntries = java.util.concurrent.ConcurrentHashMap<String, Map<String, JSONObject>>()
+
+    /** The cacheEntry [generate] gave the thumbnails of [kind]'s record at [path], put on them. */
+    private fun withCacheEntries(kind: String, path: String, thumbnails: JSONArray): JSONArray {
+        val entries = cacheEntries["$kind $path"] ?: return thumbnails
+        for (i in 0 until thumbnails.length()) {
+            val t = thumbnails.getJSONObject(i)
+            entries[t.optJSONObject("data")?.optString("path")]?.let { t.put("cacheEntry", JSONObject(it.toString())) }
+        }
+        return thumbnails
+    }
+
+    /**
+     * `palm://com.palm.service.mediacache/generate`: thumbnails for pictures with none of their
+     * own, which Palm's photos library asks for (its MediaCacheDecorator; Mojo's file picker's
+     * album list). webOS's service (generate-assistant.js on the reference TouchPad, 3.0.5)
+     * made each one into /var/file-cache/mediathumbnail and set the record's thumbnails'
+     * cacheEntry, `{pathName, aspect, width, height}`, from that one request (a thumbnail it
+     * wasn't asked for lost its own), and the page's watch then showed it. Here nothing is
+     * made ahead: pathName is the extractfs path for the picture at that size, as Palm's
+     * imagethumbnail framework builds it, so the picture is made from the file when the page
+     * loads it, and the entries live in memory and go on the records as db8 makes them from
+     * the files ([withCacheEntries]). No index, no file cache (codepoet, 2026-12-04).
+     *
+     * Measured on the reference TouchPad (2026-12-04): the answer is db8's merge's,
+     * `{"returnValue":true,"results":[{"id":"<record>","rev":<rev>}]}`; `{}` and a request
+     * without resources are refused with `"errorCode":-9999,"errorText":"MojoService: no
+     * errorCode supplied generate requires resources"` (then model, then the output).
+     */
+    private fun generate(db: Db8, call: Bus.Call) {
+        val p = call.params
+        fun refuse(text: String) = call.reply(JSONObject().put("returnValue", false).put("errorCode", -9999)
+            .put("errorText", "MojoService: no errorCode supplied $text").toString())
+        val resources = p.optJSONArray("resources") ?: return refuse("generate requires resources")
+        val model = p.optJSONObject("model") ?: return refuse("generate requires model")
+        val output = p.optJSONObject("output") ?: p.optJSONObject("outputParameters") ?: return refuse("Must specify outputParameters")
+        val aspect = output.optString("aspect")
+        val crop = mapOf("inside" to 3, "outside" to 4)[aspect] ?: return refuse("Invalid output aspect used.")
+        val format = mapOf("jpeg" to 1, "bitmap" to 0)[output.optString("format", "jpeg")] ?: return refuse("Invalid output format used.")
+        val w = output.optInt("width"); val h = output.optInt("height")
+        if (w <= 0 || h <= 0) return refuse("Invalid output size used.")
+        val kind = model.optString("_kind")
+        if (kind != ALBUM && kind != IMAGE) return refuse("$kind not supported")
+        val entries = HashMap<String, JSONObject>()
+        for (i in 0 until resources.length()) {
+            val thumb = resources.optJSONObject(i)?.optJSONObject("thumbnail") ?: return refuse("Must be thumbnail object")
+            if (!thumb.has("_id")) return refuse("Only thumbs arrays supported")
+            val data = thumb.optJSONObject("data") ?: return refuse("Must be thumbnail object")
+            val file = data.optString("path")
+            if (!file.startsWith("/")) return refuse("Must specify a source file that is local.")
+            val pathName = "/var/luna/data/extractfs" + listOf(java.net.URLEncoder.encode(file, "UTF-8").replace("+", "%20"),
+                ":3", 0, 0, 0, 0, format, data.optInt("offset"), data.optInt("length"), w, h, crop).joinToString(":")
+            entries[file] = JSONObject().put("pathName", pathName).put("aspect", aspect).put("width", w).put("height", h)
+        }
+        val first = resources.optJSONObject(0)?.optJSONObject("thumbnail")?.optJSONObject("data")?.optString("path")
+        val record = when {
+            first == null -> null
+            kind == ALBUM -> albumPath(first)
+            else -> first
+        }
+        if (record != null) cacheEntries["$kind $record"] = entries
+        val missing = if (kind == ALBUM) "Image album missing" else "Image file missing"
+        db.mirrorNow(kind, model.optString("_id")) { o ->
+            if (o == null) refuse(missing)
+            else call.reply(JSONObject().put("returnValue", true).put("results", JSONArray().put(
+                JSONObject().put("id", o.getString("_id")).put("rev", o.opt("_rev")))).toString())
+        }
+    }
+
     /** The images or videos, each with its album's id. Runs on db8's mirror thread (Db8.mirror). */
     private fun files(db: Db8, type: String): List<JSONObject> {
         val albums = db.mirrorIds(ALBUM)
         return scan().filter { it.optString("mediaType") == type }.map { r ->
-            JSONObject(r.toString()).apply { albums[r.optString("albumPath")]?.let { put("albumId", it) } }
+            JSONObject(r.toString()).apply {
+                albums[r.optString("albumPath")]?.let { put("albumId", it) }
+                if (type == "image") withCacheEntries(IMAGE, r.optString("path"), getJSONArray("thumbnails"))
+            }
         }
     }
 
@@ -139,8 +217,8 @@ class MediaIndex(private val webosRoot: File) {
         JSONObject().put("name", name).put("sortKey", "${priority}_$name").put("searchKey", name)
             .put("path", path).put("type", "local").put("showAlbum", true)
             .put("total", JSONObject().put("images", images.size).put("videos", items.size - images.size))
-            .put("thumbnails", JSONArray(images.sortedByDescending { it.optDouble("createdTime") }.take(3)
-                .map { JSONObject(it.getJSONArray("thumbnails").getJSONObject(0).toString()) }))
+            .put("thumbnails", withCacheEntries(ALBUM, path, JSONArray(images.sortedByDescending { it.optDouble("createdTime") }.take(3)
+                .map { JSONObject(it.getJSONArray("thumbnails").getJSONObject(0).toString()) })))
             .put("modifiedTime", albumTime(path))
     }
 
@@ -341,6 +419,8 @@ class MediaIndex(private val webosRoot: File) {
                 .put("thumbnails", JSONArray()).put("serviced", false).put("hasResizedThumbnails", false)
         }
 
+        /** webOS's media cache, whose generate makes thumbnails ([generate]). */
+        const val MEDIA_CACHE = "com.palm.service.mediacache"
         const val TYPES = "com.palm.media.types:1"
         const val ALBUM = "com.palm.media.image.album:1"
         const val IMAGE = "com.palm.media.image.file:1"

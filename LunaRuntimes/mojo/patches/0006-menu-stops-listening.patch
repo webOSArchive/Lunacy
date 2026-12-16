@@ -1,0 +1,17 @@
+--- a/builtins/palmInitFramework506.js
++++ b/builtins/palmInitFramework506.js
+@@ -14530,8 +14530,12 @@
+ }
+ if(this.commandModel.items){
+ this.controller.stopListening(this.cmdDiv,Mojo.Event.tap,this.cmdTapHandler);
+-this.controller.stopListening(this.document,Mojo.Event.activate,this.handleDocumentActivation,false);
+-this.controller.stopListening(this.document,Mojo.Event.deactivate,this.handleDocumentActivation,false);
++// Lunacy: the events it listens for (setup above). Palm's cleanup named activate and
++// deactivate, so a closed scene's menu went on hearing its card come and go, and on the next
++// activation showed its command menu again on a scene whose scroller was gone: "Cannot read
++// properties of undefined (reading 'style')" (drPodder's episode scene, 2026-12-09).
++this.controller.stopListening(this.document,Mojo.Event.stageActivate,this.handleDocumentActivation,false);
++this.controller.stopListening(this.document,Mojo.Event.stageDeactivate,this.handleDocumentActivation,false);
+ }
+ 
+ this.controller.stopListening(this.window,'resize',this.handleWindowResize,false);

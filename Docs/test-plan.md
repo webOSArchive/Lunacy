@@ -329,7 +329,15 @@ libSDL_cinema, and a hybrid's plug-in. No app in the corpus uses SDL 2: the PDK 
       settings. Then an Android app from the launcher opens live in a card and takes taps, the
       back gesture and Home. Restart the device: the app opens in a card again without touching
       anything. With Shizuku-Next running, the page is only its checkbox; Screen & Lock's
-      switch off, and Android opens the app as before.
+      Cards on webOS Cards, and Android opens the app as before.
+- [ ] Screen & Lock's Cards, on the same device: webOS Cards + Android Apps, then Android Cards,
+      and back. With Android Cards, a webOS app opens in Android's recent apps, an Android app
+      opens in Android, and no Shizuku card shell runs; with Android Apps, both open in the card
+      view. Leave a webOS app's Android card open, choose webOS Cards + Android Apps, and open an
+      Android app from Android's shade over that card: it stays in Android. Below Android 14 the
+      setting has only webOS Cards and Android Cards.
+- [ ] Android's Back over a maximized Android app's card: Edge Swipe for Home on, the card view;
+      off, the app goes back.
 - [ ] Android cards' colours, on the same device, with Night Light on: an app in a card is
       the same colour as Lunacy around it and as the app opened outside Lunacy, maximized
       and in the card view; a screenshot (which leaves Night Light out) shows a white in the

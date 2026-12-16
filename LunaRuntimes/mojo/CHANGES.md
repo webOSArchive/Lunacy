@@ -178,3 +178,24 @@ File: `submissions/506/stylesheets/global-notifications.css`. Mojo 2 (submission
 same rule but is served unpatched; no Mojo 2 app with a count badge has been seen.
 
 SDK: applies as it is (`update-frameworks.sh` applies it to the SDK's copy of the stylesheet).
+
+### 0006-menu-stops-listening.patch
+
+A closed scene's menu stops listening for its card. A scene with a command menu hides that
+menu when its card loses focus and shows it again when the card gets it back: the menu
+assistant listens on the document for `Mojo.Event.stageActivate` and `stageDeactivate`. Its
+`cleanup` stopped listening for `Mojo.Event.activate` and `deactivate` instead, events it never
+listened for, so every scene that had closed went on hearing its card come and go. On the next
+activation it showed its command menu again on a scene whose scroller was gone, and threw
+"Cannot read properties of undefined (reading 'style')" from `Scroller.handleEdgeVisibility`.
+Seen in drPodder: its episode scene (player controls) closed, then the card came back to the
+front (Pixel Tablet, 2026-12-09). Harmless to the scene on screen - each listener runs on its
+own - but the closed scenes stayed reachable, and the error was logged each time.
+
+The same wrong names are in the TouchPad's builtins and in the SDK's desktop
+`widget_menu.js`, so a TouchPad threw the same error unnoticed. `cleanup` now names the events
+it listened for. Nothing on screen changes.
+
+File: `builtins/palmInitFramework506.js`.
+
+SDK: desktop form in `sdk-patches/0006-menu-stops-listening.patch` (`javascripts/widget_menu.js`).

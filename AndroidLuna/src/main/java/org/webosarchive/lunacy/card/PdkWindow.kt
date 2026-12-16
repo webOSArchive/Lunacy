@@ -333,6 +333,9 @@ class PdkWindow(
     /** The back gesture: Palm's SDL gave a PDK app the gesture as an Escape key. */
     override fun sendBack() { host.key(true, PdkHost.SDLK_ESCAPE); host.key(false, PdkHost.SDLK_ESCAPE) }
 
+    /** A game can't say whether it used the Escape, so it is taken as used. */
+    override fun sendBack(used: (Boolean) -> Unit) { sendBack(); used(true) }
+
     /**
      * What the app was last told, null before its card was first focused. SDL starts an app
      * active, so a card still waiting in the card view for its first frame has nothing to

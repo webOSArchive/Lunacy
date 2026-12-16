@@ -71,13 +71,46 @@ class Card(
 
     /**
      * Takes the page out of the card, for a card of the rebuilt shell's to hold
-     * (ShellActivity.reshell): the page runs on, and only its frame is drawn again.
+     * (ShellActivity.reshell): the page runs on, and only its frame is drawn again. A child
+     * card goes with it ([releaseChild]).
      */
     fun release(): AppWindow {
         removeView(window)
         window.scaleX = 1f; window.scaleY = 1f
         return window
     }
+
+    /**
+     * A Mojo cross-app scene's window over the page (LunaCE's child card, which drew into its
+     * parent's card and took its input), or null. It is laid out as the page is, so the scene
+     * fills the card the app was in: measured on the reference TouchPad, Simple Chat's photo
+     * picker filled Simple Chat's card, its title still on the status bar.
+     */
+    var child: AppWindow? = null
+        private set
+    /** The window that takes the card's input: its child card while one is up, else its page. */
+    val input: AppWindow get() = child ?: window
+    /** Both of the card's windows, page first. */
+    val windows: List<AppWindow> get() = listOfNotNull(window, child)
+
+    fun attachChild(w: AppWindow) {
+        child?.let { removeView(it) }
+        child = w
+        val lp = window.layoutParams as LayoutParams
+        addView(w, indexOfChild(window) + 1, LayoutParams(lp.width, lp.height, lp.gravity))
+        w.scaleX = window.scaleX; w.scaleY = window.scaleY
+    }
+
+    /** The child card [w] goes; false if it isn't this card's. */
+    fun detachChild(w: AppWindow): Boolean {
+        if (child != w) return false
+        removeView(w)
+        child = null
+        return true
+    }
+
+    /** The child card out of the card, for the rebuilt shell's card to take with the page ([release]). */
+    fun releaseChild(): AppWindow? = child?.also { removeView(it); it.scaleX = 1f; it.scaleY = 1f; child = null }
 
     /** What a tap on an emulated card's chrome asks for. */
     enum class ChromeAction { APP_MENU, BACK, KEYBOARD }
@@ -106,6 +139,7 @@ class Card(
     fun setPageScale(k: Float) {
         if (window.scaleX == k) return
         window.scaleX = k; window.scaleY = k
+        child?.let { it.scaleX = k; it.scaleY = k }
         splash?.let { it.scaleX = k; it.scaleY = k }
         invalidate()
     }
@@ -1145,7 +1179,10 @@ class CardLayer(context: Context, private val luna: Luna, private val listener: 
         // Maximized: only a swipe up from the bottom edge is ours; everything else goes to the app.
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                drag = if (e.y > height - luna.px(Params.EDGE)) Drag.UNDECIDED else Drag.NONE
+                // With Use Android Cards on, the swipe up from the bottom is Android's, and so is
+                // the bottom band: only the side bands stay ours, for the edge swipe (SpunOutCards).
+                val bottom = !SpunOutCards.isOn(context)
+                drag = if (bottom && e.y > height - luna.px(Params.EDGE)) Drag.UNDECIDED else Drag.NONE
                 downX = e.x; downY = e.y; lastX = e.x; lastY = e.y
                 ignoring = false
                 side = 0
@@ -1155,10 +1192,13 @@ class CardLayer(context: Context, private val luna: Luna, private val listener: 
                 // below the status bar, never reaches the app, so a swipe up can't press a
                 // toolbar button on its way.
                 val edge = luna.px(Params.EDGE)
-                if (e.y >= height - 1 - edge || (e.y > inset && (e.x <= edge || e.x >= width - 1 - edge))) {
+                if ((bottom && e.y >= height - 1 - edge) || (e.y > inset && (e.x <= edge || e.x >= width - 1 - edge))) {
                     dragCard = max
-                    // A side band's touch, not the bottom's: the way in from that edge.
-                    if (drag == Drag.NONE) side = if (e.x <= edge) 1 else -1
+                    // A side band's touch, not the bottom's: the way in from that edge, watched only
+                    // with three-button navigation. With gesture navigation the swipe is Android's
+                    // back gesture, which decides later than our trigger; watching it too raced
+                    // Android's (codepoet, 2026-12-10).
+                    if (drag == Drag.NONE && !EdgeSwipe.gestureNavigation(context)) side = if (e.x <= edge) 1 else -1
                     return true
                 }
             }

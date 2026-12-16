@@ -26,6 +26,12 @@ Turn off After and Secure Unlock are left out (codepoet): the host's `system/get
 says `screenSettings: false` and `secureUnlock: false`, and the app leaves a group out only on
 that word, so Android, which says neither, shows them as before.
 
+**2026-12-12:** App Catalog can update itself in Luna DE. A window a page opens (the catalog's
+card) had kept Electron's user agent, so the catalog took itself for LuneOS's and sent its
+self-update to LuneOS's app manager; the device's user agent is now Electron's default for every
+page (`Docs/fix-log.md`). Checked on macOS from a checkout, with 0.5.0's assets: 6.3.2931 offered
+6.4.0, installed it, and ran as 6.4.0 after a restart. No Luna DE release holds it yet.
+
 
 **Released 2026-11-17: Luna DE 0.5.0, with webOS SDK Redux 0.5** (its version is the SDK's;
 source: tag `luna-de-0.5`). Linux, macOS (Apple Silicon native, Intel) and Windows (installer,

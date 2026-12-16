@@ -458,7 +458,7 @@ body {
 }
 .averageRating { 
 	width: 230px;
-	margin: 0 auto;
+	margin: 15px auto 15px;
 }
 
 .app-details-rate-app-header {
@@ -1413,4 +1413,38 @@ body { /* this should be the ID of the Terms page, which is not set */
 }
 .box.country-box .enyo-virtual-scroller{
 	
+}
+
+/* Device support row on the details page (see source/details/DeviceSupport.js) */
+.device-support {
+	margin: 0 14px;
+	-webkit-box-align: center;
+}
+
+.device-icon {
+	height: 50px;
+	margin-left: 8px;
+	background-repeat: no-repeat;
+	background-position: 0 -51px;
+}
+
+.device-icon.device-on {
+	background-position: 0 -1px;
+}
+
+.device-pre { width: 17px; background-image: url(images/devices/Pre.png); }
+.device-pixi { width: 16px; background-image: url(images/devices/Pixi.png); }
+.device-pre2 { width: 17px; background-image: url(images/devices/Pre2.png); }
+.device-veer { width: 16px; background-image: url(images/devices/Veer.png); }
+.device-pre3 { width: 19px; background-image: url(images/devices/Pre3.png); }
+.device-touchpad { position: relative; width: 62px; background-image: url(images/devices/TouchPad.png); }
+
+/* LuneOS badge, over the TouchPad's lower right corner */
+.device-luneos {
+	position: absolute;
+	right: -8px;
+	bottom: 0;
+	width: 30px;
+	height: 30px;
+	background: url(images/devices/LuneOS.png) no-repeat;
 }

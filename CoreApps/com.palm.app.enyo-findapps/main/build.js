@@ -8025,6 +8025,9 @@ className: "details-header-reviews"
 } ]
 } ]
 }, {
+kind: "findApps.DeviceSupport",
+name: "deviceSupport"
+}, {
 layoutKind: "HFlexLayout",
 components: [ {
 kind: "findApps.downloadsavebutton",
@@ -8052,10 +8055,6 @@ name: "detailBodyLeft",
 width: "320px",
 style: "border-right:1px solid #B8B8B8",
 components: [ {
-kind: "findApps.AverageRating",
-name: "averageRatings",
-className: "averageRating"
-}, {
 kind: "findApps.AppSummary",
 name: "appSummary",
 className: "appSummary"
@@ -8083,6 +8082,12 @@ kind: "findApps.Details.ReportProblem",
 className: "linkButton",
 name: "reportProblemButton"
 } ]
+}, {
+style: "margin: 5px 20px 0; border-top: 1px solid #cdcdcd;"
+}, {
+kind: "findApps.AverageRating",
+name: "averageRatings",
+className: "averageRating"
 } ]
 }, {
 name: "detailBodyRight",
@@ -8210,7 +8215,7 @@ appItemChanged: function() {
 this.$.headerGroup.hide(), this.$.detailsBodyGroup.hide(), this.initialize(), this.appItem.viewToLoad ? (this.$.scrim.show(), this.$.spinner.setShowing(!0)) : this.preRenderDetailPage(), this.$.positiveReviewList.fetchSpinner(!0), this.$.negativeReviewList.fetchSpinner(!0), this.getApplicationDetailsFromServer();
 },
 preRenderDetailPage: function() {
-this.$.detailHeaderImage.setSrc(this.appItem.appIcon), this.$.detailHeaderTitle.setContent(this.appItem.title), this.$.detailHeaderCreater.setContent(this.appItem.author), this.$.averageRatings.reset(), this.$.downloadsavebutton.setAppItem({
+this.$.detailHeaderImage.setSrc(this.appItem.appIcon), this.$.detailHeaderTitle.setContent(this.appItem.title), this.$.detailHeaderCreater.setContent(this.appItem.author), this.$.deviceSupport.setDevices(this.appItem.devices || null), this.$.averageRatings.reset(), this.$.downloadsavebutton.setAppItem({
 appId: this.appItem.publicApplicationId
 }), this.$.headerGroup.show(), this.$.appSummary.setAppDetails({
 version: this.appItem.appVersion,
@@ -8237,7 +8242,7 @@ version: this.appItem.appVersion
 }), this.$.detailsBodyGroup.show();
 },
 changeOrientation: function(a) {
-a && a == "landscape" ? this.$.detailHeaderTitle.applyStyle("width", "735px") : this.$.detailHeaderTitle.applyStyle("width", "475px");
+a && a == "landscape" ? this.$.detailHeaderTitle.applyStyle("max-width", "530px") : this.$.detailHeaderTitle.applyStyle("max-width", "270px");
 },
 update: function(a, b) {
 a == "orientationChanged" ? this.changeOrientation(b.orientation) : a == "resize" && (this.$.positiveReviewList.refresh(), this.$.negativeReviewList.refresh(), this.$.detailBody.resized(), this.$.detailBodyLeft.resized(), this.$.detailBodyRight.resized(), this.$.detailBodyThumbnails.refresh());
@@ -8249,7 +8254,7 @@ renderAppDetailsFromModel: function(a) {
 if (a) {
 this.$.shareAppButton.setAppDetail(a), this.$.reportProblemButton.setAppDetails(a), this.$.developerAppsButton.disabled = !1, this.$.developerAppsButton.removeClass("enyo-button-disabled"), this.$.supportButton.disabled = !1, this.$.supportButton.removeClass("enyo-button-disabled"), this.$.reportProblemButton.disableMe(!1);
 var b = findApps.Utilities.array2Map(a.images, "imageKey"), c = findApps.Utilities.findFirstMatch(b, [ "icon/64x64", "icon/48x48" ]), d = c ? c.uri : a.appIcon;
-this.$.detailHeaderImage.setSrc(d), this.$.detailHeaderTitle.setContent(a.title), this.$.detailHeaderCreater.setContent(a.creator);
+this.$.detailHeaderImage.setSrc(d), this.$.detailHeaderTitle.setContent(a.title), this.$.detailHeaderCreater.setContent(a.creator), this.$.deviceSupport.setDevices(a.devices || this.appItem && this.appItem.devices || null);
 var e = a.images ? a.images.slice() : [];
 for (var f = 1; f <= 5; f++) if (a["appScaledImage" + f] != null) {
 var g = {};
@@ -9395,6 +9400,11 @@ onclick: "shareByEmail"
 }, {
 caption: $L("Text Message"),
 onclick: "shareBySMS"
+}, {
+name: "simpleChatItem",
+caption: $L("SimpleChat"),
+onclick: "shareBySimpleChat",
+showing: !1
 } ]
 } ],
 published: {
@@ -9402,14 +9412,17 @@ appDetail: null
 },
 appDetailChanged: function(a) {},
 shareApp: function(a) {
-var b = this.$.shareButton.hasNode();
-this.$.sharePopup.openAroundControl(this), this.$.sharePopup.addStyles("width:" + b.offsetWidth + "px");
+var b = this.$.shareButton.hasNode(), downloads = enyo.application.appdownloadManager;
+this.$.simpleChatItem.setShowing(!!(downloads && downloads.getInstalledApp("com.palm.app.codepoet.simplechat"))), this.$.sharePopup.openAroundControl(this), this.$.sharePopup.addStyles("width:" + b.offsetWidth + "px");
 },
 shareByEmail: function(a) {
 this.closePopup(a), this.$.utilityHandler.handleCommand("email", this.appDetail);
 },
 shareBySMS: function(a) {
 this.closePopup(a), this.$.utilityHandler.handleCommand("text", this.appDetail);
+},
+shareBySimpleChat: function(a) {
+this.closePopup(a), this.$.utilityHandler.handleCommand("simplechat", this.appDetail);
 },
 closePopup: function(a) {
 this.$.sharePopup.close();
@@ -9984,6 +9997,12 @@ messageText: this._generateSMSMessageText(b, c)
 }
 };
 findApps.ApplicationManager.getInstance().launchApplication("com.palm.app.messaging", d, "smsLaunchSuccess", "smsLaunchFailure", this);
+break;
+case "simplechat":
+var d = {
+newshare: encodeURI(this._generateSMSMessageText(b, c))
+};
+findApps.ApplicationManager.getInstance().launchApplication("com.palm.app.codepoet.simplechat", d, "smsLaunchSuccess", "smsLaunchFailure", this);
 }
 },
 smsLaunchSuccess: function() {},
@@ -9991,7 +10010,7 @@ smsLaunchFailure: function() {},
 emailLaunchSuccess: function() {},
 emailLaunchFailure: function() {},
 _generateAppURL: function(a) {
-return a && a.publicApplicationId && a.id ? "http://developer.palm.com/appredirect/?packageid=" + a.publicApplicationId + "&applicationid=" + a.id : null;
+return a && a.publicApplicationId ? "http://appcatalog.webosarchive.org/showMuseumDetails.php?appid=" + encodeURIComponent(a.publicApplicationId) : null;
 },
 _generateEmailMessageText: function(a, b) {
 var c = {
@@ -12556,7 +12575,7 @@ onSale: 0
 },
 getAppMenuOptions: function() {
 return {
-accountOption: {
+aboutOption: {
 disabled: !1,
 show: !0
 },
@@ -12608,7 +12627,7 @@ findApps.ViewLibrary._container.isTopView(this) && this.inherited(arguments);
 },
 getAppMenuOptions: function() {
 return {
-accountOption: {
+aboutOption: {
 disabled: !1,
 show: !0
 },
@@ -12658,7 +12677,7 @@ findApps.ViewLibrary._container.isTopView(this) && this.inherited(arguments);
 },
 getAppMenuOptions: function() {
 return {
-accountOption: {
+aboutOption: {
 disabled: !1,
 show: !0
 },
@@ -12721,7 +12740,7 @@ findApps.ViewLibrary._container.isTopView(this) && this.inherited(arguments);
 },
 getAppMenuOptions: function() {
 return {
-accountOption: {
+aboutOption: {
 disabled: !1,
 show: !0
 },
@@ -12882,7 +12901,7 @@ refresh: function() {
 this.$.appDetails.appItemChanged();
 },
 reset: function() {
-this.source && this.source == "devappssearch" && findApps.ViewLibrary.popViewsFromHistory(2), this.source = null, findApps.ViewLibrary._container.isFirstPage() ? this.$.backBar.hide() : (this.$.backBar.reset(), this.$.backBar.show()), this.$.appDetails.refreshLists();
+this.source && this.source == "devappssearch" && findApps.ViewLibrary.popViewsFromHistory(2), this.source = null, this.$.backBar.reset(), this.$.backBar.show(), this.$.appDetails.refreshLists();
 },
 setAppItem: function(a) {
 this.$.appDetails.setAppItem(a);
@@ -12895,7 +12914,7 @@ findApps.ViewLibrary._container.isTopView(this) && this.inherited(arguments);
 },
 getAppMenuOptions: function() {
 return {
-accountOption: {
+aboutOption: {
 disabled: !1,
 show: !0
 },
@@ -14191,9 +14210,9 @@ onOpenAppMenu: "openAppMenu"
 name: "appMenu",
 kind: "AppMenu",
 components: [ {
-name: "accountOption",
-caption: $L("Preferences & Accounts"),
-onclick: "showPreferenceAccount"
+name: "aboutOption",
+caption: $L("About"),
+onclick: "showAbout"
 }, {
 name: "softwareManager",
 caption: $L("Software Manager"),
@@ -14202,6 +14221,23 @@ onclick: "openSoftwareManager"
 name: "helpMenu",
 caption: $L("Help"),
 onclick: "openHelpApp"
+} ]
+}, {
+name: "aboutPopup",
+kind: "Popup",
+scrim: !0,
+lazy: !1,
+components: [ {
+content: $L("webOS App Catalog, Community Edition"),
+style: "padding: 12px 12px 0 12px; text-align: center; font-weight: bold;"
+}, {
+name: "aboutVersion",
+content: "",
+style: "padding: 4px 12px 14px 12px; text-align: center;"
+}, {
+kind: "Button",
+caption: $L("OK"),
+onclick: "closeAbout"
 } ]
 }, {
 name: "pane",
@@ -14304,7 +14340,10 @@ d.id === "appCatalogWindow_FULLSCREENERROR" && e && e.refresh && e.refresh(), c 
 }
 } else this.selectTopView();
 var d = this.$.pane.view;
-d.id === "appCatalogWindow_findApps_LaunchView" && this.showView(this.launchParams);
+d.id === "appCatalogWindow_findApps_LaunchView" && this.showView(this.launchParams && this.launchParams.viewToLoad === "APPDETAILS" ? {
+modalMode: !1,
+viewToLoad: "default"
+} : this.launchParams);
 },
 popViewsFromHistory: function(a) {
 if (a && a > 0) while (a > 0) {
@@ -14332,6 +14371,12 @@ b.reset && b.reset();
 showPreferenceAccount: function(a) {
 var b = findApps.ViewLibrary.getView("PREFERENCES");
 a && b.setParams(a);
+},
+showAbout: function() {
+this.$.aboutVersion.setContent($L("Version") + " " + enyo.fetchAppInfo().version), this.$.aboutPopup.openAtCenter();
+},
+closeAbout: function() {
+this.$.aboutPopup.close();
 },
 openSoftwareManager: function() {
 findApps.ApplicationManager.getInstance().launchApplication("com.palm.app.swmanager", "", "SWMLaunchSuccess", "SWMLaunchFailure");

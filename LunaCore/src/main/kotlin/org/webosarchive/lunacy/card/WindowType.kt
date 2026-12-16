@@ -5,7 +5,13 @@ enum class WindowType(val wire: String) {
     CARD("card"),
     DASHBOARD("dashboard"),
     POPUP_ALERT("popupalert"),
-    DOCK_MODE("dockMode");
+    DOCK_MODE("dockMode"),
+    /**
+     * A Mojo cross-app scene's stage (Mojo.Controller.StageType.stackedCard): opened by the
+     * app a cross-app push launched, and shown in the card of the window its
+     * "parentidentifier" names, over that window's page (LunaCE's CardWebApp::attach).
+     */
+    CHILD_CARD("childcard");
 
     companion object {
         /**

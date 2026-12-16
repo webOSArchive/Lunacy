@@ -1,0 +1,65 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>0018 PasswordInput check</title>
+<!-- Serve a folder holding this page in app/ and the Enyo tree (the 1.0 folder) as enyo/,
+     then open app/0018-check.html (build) and app/0018-check.html?debug=1 (source).
+     Every line should read PASS. See LunaRuntimes/enyo-1.0/CHANGES.md, patch 0018. -->
+<script src="../enyo/framework/enyo.js" type="text/javascript"></script>
+</head><body>
+<script>
+var R=[];function check(n,ok,d){R.push((ok?"PASS ":"FAIL ")+n+(ok?"":"  "+JSON.stringify(d)));}
+enyo.kind({name:"T.App",kind:enyo.VFlexBox,components:[
+ {kind:"PasswordInput",name:"plain"},
+ {kind:"PasswordInput",name:"rev",revealable:true},
+ {kind:"PasswordInput",name:"smart",revealable:true,autocorrect:true,spellcheck:true,autoCapitalize:"sentence",autoWordComplete:true},
+ {kind:"PasswordInput",name:"conv",revealable:true,inputType:"password",value:"preset"},
+ {kind:"RowGroup",components:[{kind:"PasswordInput",name:"grp",revealable:true,alwaysLooksFocused:true}]},
+ {kind:"PasswordInput",name:"dis",revealable:true,disabled:true,value:"secret"},
+ {kind:"PasswordInput",name:"late"}
+]});
+var app=new T.App().renderInto(document.body);
+function inp(n){return app.$[n].$.input.hasNode();}
+function btn(n){var b=app.$[n].$.revealButton;return b&&b.hasNode();}
+function tap(n){app.$[n].revealClick();}
+try{
+check("enyo loaded from "+(enyo.args.debug?"source":"build"),true);
+check("plain is password",inp("plain").type=="password",inp("plain").type);
+check("plain has no button",!btn("plain"));
+check("plain word-complete off",inp("plain").getAttribute("x-palm-word-completions")=="disabled");
+check("rev has button 'Show'",btn("rev")&&btn("rev").textContent=="Show",btn("rev")&&btn("rev").textContent);
+check("button sits inside the field",app.$.rev.hasNode().contains(btn("rev")));
+var n0=inp("rev");n0.value="abc";app.$.rev.value="abc";
+tap("rev");
+check("revealed -> text",inp("rev").type=="text",inp("rev").type);
+check("same node kept (no re-render)",inp("rev")===n0);
+check("text kept",inp("rev").value=="abc");
+check("caption Hide",btn("rev").textContent=="Hide");
+check("autocomplete off while revealed",inp("rev").getAttribute("autocomplete")=="off");
+tap("rev");
+check("hidden -> password",inp("rev").type=="password");
+check("autocomplete removed",!inp("rev").hasAttribute("autocomplete"),inp("rev").getAttribute("autocomplete"));
+tap("rev");app.$.rev.setValue("");
+check("clear re-masks",inp("rev").type=="password"&&!app.$.rev.revealed);
+tap("rev");app.$.rev.hide();
+check("hide re-masks",inp("rev").type=="password");app.$.rev.show();
+var s=inp("smart");
+check("smart: autocorrect off",s.getAttribute("autocorrect")=="off",s.getAttribute("autocorrect"));
+check("smart: spellcheck off",s.getAttribute("spellcheck")=="false",s.getAttribute("spellcheck"));
+check("smart: autocapitalize lowercase",(s.getAttribute("x-palm-text-entry")||s.getAttribute("autocapitalize")||"").toString().indexOf("sentence")<0,[s.getAttribute("autocapitalize"),s.getAttribute("x-palm-text-entry")]);
+check("smart: word complete off",s.getAttribute("x-palm-word-completions")=="disabled");
+app.$.smart.setAutocorrect(true);
+check("smart: setAutocorrect(true) refused",inp("smart").getAttribute("autocorrect")=="off");
+check("converted: password",inp("conv").type=="password");tap("conv");
+check("converted: reveals to text, keeps value",inp("conv").type=="text"&&inp("conv").value=="preset");
+tap("grp");check("in RowGroup reveals",inp("grp").type=="text");
+tap("dis");check("disabled cannot reveal",inp("dis").type=="password");
+app.$.dis.setDisabled(false);tap("dis");app.$.dis.setDisabled(true);tap("dis");
+check("disabled can re-mask",inp("dis").type=="password");
+app.$.late.setRevealable(true);
+check("setRevealable at run time adds button",!!btn("late")&&btn("late").textContent=="Show");
+check("late: input node attached",document.body.contains(inp("late")));
+tap("late");check("late reveals",inp("late").type=="text");
+app.$.late.setRevealable(false);
+check("revealable off re-masks and hides button",inp("late").type=="password"&&btn("late").style.display=="none",btn("late").style.display);
+}catch(e){R.push("FAIL exception "+e+" "+e.stack);}
+var o=document.createElement("pre");o.id="out";o.textContent=R.join("\n");document.body.appendChild(o);
+</script></body></html>

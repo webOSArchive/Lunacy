@@ -101,7 +101,7 @@ class ServeUrl(private val url: String) {
 interface ServerHooks {
     /** A route of the platform's own, tried before the rest; null if [path] isn't one. */
     fun platformRoute(app: String, path: String): Served? = null
-    /** Whether dashboards wear the Pre3's boxes (a phone's bottom area: FormFactor.pre3Dashboards). */
+    /** Whether dashboards wear the Pre3's boxes when the asking window doesn't say (AppServer.serve's pre3Dashboards). */
     val pre3Dashboards: Boolean get() = false
     /** [rel] under /media/internal, as a file (UserFiles.resolve on Android). */
     fun userFile(webosRoot: File, rel: String): File? = UserFiles.resolve(webosRoot, rel)

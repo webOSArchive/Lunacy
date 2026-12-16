@@ -10,9 +10,10 @@
  * Android's battery optimisation to keep running in the background. Two more are the
  * owner's choices rather than permissions, offered on every Android version: Android's
  * Notification access, so Android apps' notifications show the webOS way, and Lunacy as the
- * home screen. From Android 14 there is one more, Android apps in cards, which needs
- * Shizuku-Next: an app the owner installs and starts, that lets Lunacy do what Android keeps
- * for itself. The pages that don't apply on this Android version are skipped: Android 5
+ * home screen. From Android 14 there is one more, where apps' cards are, Screen & Lock's
+ * Cards. Android's apps in webOS cards need Shizuku-Next, an app the owner installs and
+ * starts, that lets Lunacy do what Android keeps for itself: a page after it, only for
+ * that choice. The pages that don't apply on this Android version are skipped: Android 5
  * granted the permissions at install, so there it is a welcome, those two and a Done.
  *
  * Everything it asks is Lunacy's own service, palm://org.webosarchive.lunacy/: permissions
@@ -121,24 +122,53 @@ enyo.kind({
 					{kind: "Button", name: "notificationsNext", caption: $L("Skip"), onclick: "next"}
 				]}
 			]},
-			// Android apps in cards (Docs/luna-deltas.md, A31), from Android 14. What they need
-			// is done in other apps - Shizuku-Next installed, started and allowing Lunacy - so the
-			// page says the one thing left and watches while it is done, as Home's does. With
-			// Shizuku-Next already running, the page is only the owner's choice.
-			{name: "androidCards", kind: "VFlexBox", className: "page", align: "center", pack: "center", components: [
-				{content: $L("Android Apps in Cards"), className: "title"},
+			// Where apps' cards are (Docs/luna-deltas.md, A31 and B26), from Android 14: the same
+			// three choices as Screen & Lock's Cards, asked before anything is set up for one.
+			{name: "cards", kind: "VFlexBox", className: "page", align: "center", pack: "center", components: [
+				{content: $L("Cards"), className: "title"},
 				{kind: "VFlexBox", className: "contentDefaults box", components: [
-					{name: "androidCardsIntro", content: $L("Android apps can open in cards, like webOS apps, with the help of Shizuku-Next, a free app."), className: "text"},
-					{name: "androidCardsChoice", kind: "HFlexBox", align: "center", showing: false, components: [
-						{flex: 1, content: $L("Open Android apps in cards"), className: "text"},
-						{kind: "CheckBox", name: "androidCardsCheck", checked: false, onChange: "chooseAndroidCards"}
+					{content: $L("Where should apps open? You can change this later in Screen & Lock, on the launcher's Settings tab."), className: "text"},
+					{kind: "HFlexBox", className: "choice", choice: "webos", onclick: "chooseCards", components: [
+						{kind: "CheckBox", name: "cardsWebos", choice: "webos", onChange: "chooseCards"},
+						{flex: 1, components: [
+							{content: $L("webOS Cards"), className: "choice-name"},
+							{content: $L("webOS apps open in Lunacy's card view. Android apps open in Android."), className: "choice-text"}
+						]}
 					]},
+					{kind: "HFlexBox", className: "choice", choice: "webosandroid", onclick: "chooseCards", components: [
+						{kind: "CheckBox", name: "cardsWebosandroid", choice: "webosandroid", onChange: "chooseCards"},
+						{flex: 1, components: [
+							{content: $L("webOS Cards + Android Apps"), className: "choice-name"},
+							{content: $L("Android apps open in Lunacy's card view too. Needs Shizuku-Next, a free app, which is set up next."), className: "choice-text"}
+						]}
+					]},
+					{kind: "HFlexBox", className: "choice", choice: "android", onclick: "chooseCards", components: [
+						{kind: "CheckBox", name: "cardsAndroid", choice: "android", onChange: "chooseCards"},
+						{flex: 1, components: [
+							{content: $L("Android Cards"), className: "choice-name"},
+							{content: $L("Each webOS app opens in its own card in Android's recent apps."), className: "choice-text"}
+						]}
+					]},
+					{name: "cardsMessage", className: "message", showing: false}
+				]},
+				{kind: "HFlexBox", className: "buttons", pack: "center", components: [
+					{kind: "Button", caption: $L("Next"), className: "enyo-button-affirmative", onclick: "next"}
+				]}
+			]},
+			// What webOS Cards + Android Apps needs is done in other apps - Shizuku-Next installed,
+			// started and allowing Lunacy - so the page says how far that has got and the one thing
+			// to do now, and watches while it is done, as Home's does.
+			{name: "androidCards", kind: "VFlexBox", className: "page", align: "center", pack: "center", components: [
+				{content: $L("Set Up Shizuku-Next"), className: "title"},
+				{kind: "VFlexBox", className: "contentDefaults box", components: [
+					{name: "androidCardsState", className: "text"},
 					{name: "androidCardsStep", className: "text"},
+					{name: "androidCardsMore", className: "text small", showing: false},
 					{name: "androidCardsMessage", className: "message", showing: false}
 				]},
 				{kind: "HFlexBox", className: "buttons", pack: "center", components: [
 					{kind: "Button", name: "androidCardsGo", caption: $L("Get Shizuku-Next"), className: "enyo-button-affirmative", onclick: "setUpAndroidCards"},
-					{kind: "Button", name: "androidCardsNext", caption: $L("Skip"), onclick: "next"}
+					{kind: "Button", name: "androidCardsNext", caption: $L("Later"), onclick: "next"}
 				]}
 			]},
 			{name: "done", kind: "VFlexBox", className: "page", align: "center", pack: "center", components: [
@@ -146,7 +176,7 @@ enyo.kind({
 				{kind: "VFlexBox", className: "contentDefaults box", components: [
 					{content: $L("Lunacy is ready."), className: "text"},
 					{content: $L("The launcher has the apps that come with Lunacy; App Catalog, on its Downloads tab, has the rest."), className: "text"},
-					{content: $L("Anything not allowed here can be allowed later in Android's settings for Lunacy; Android apps' notifications and cards, in Screen & Lock."), className: "text small"},
+					{content: $L("Anything not allowed here can be allowed later in Android's settings for Lunacy; Android apps' notifications, and where cards open, in Screen & Lock, on the launcher's Settings tab."), className: "text small"},
 					{content: $L("You can add your Android contacts and calendars later in Accounts."), className: "text small"}
 				]},
 				{kind: "HFlexBox", className: "buttons", pack: "center", components: [
@@ -168,7 +198,8 @@ enyo.kind({
 		]},
 		{kind: "PalmService", name: "status", service: "palm://org.webosarchive.lunacy/", method: "permissions/status", onSuccess: "gotStatus", onFailure: "statusFailed"},
 		{kind: "PalmService", name: "request", service: "palm://org.webosarchive.lunacy/", method: "permissions/request", onSuccess: "requested", onFailure: "requestFailed"},
-		{kind: "PalmService", name: "setAndroidCards", service: "palm://org.webosarchive.lunacy/", method: "system/setAndroidCards", onResponse: "androidCardsSet"},
+		{kind: "PalmService", name: "setAndroidCards", service: "palm://org.webosarchive.lunacy/", method: "system/setAndroidCards", onResponse: "cardsSet"},
+		{kind: "PalmService", name: "setSpunOutCards", service: "palm://org.webosarchive.lunacy/", method: "system/setSpunOutCards", onResponse: "cardsSet"},
 		{kind: "PalmService", name: "finishService", service: "palm://org.webosarchive.lunacy/", method: "firstUse/done", onResponse: "finished"},
 	],
 	/** The pages in order, once the status says which apply. */
@@ -182,6 +213,8 @@ enyo.kind({
 	},
 	gotStatus: function(inSender, inResponse) {
 		this.permissions = inResponse;
+		// The choice of cards is in this status, and the pages that follow from it (cardsSet).
+		if (this.cardsAnswered) { this.cardsAnswered = false; this.cardsChosen = null; }
 		var steps = ["welcome"];
 		if (inResponse.storage && inResponse.storage.asked) { steps.push("storage"); }
 		if (inResponse.location && inResponse.location.asked) { steps.push("location"); }
@@ -189,22 +222,28 @@ enyo.kind({
 		if (inResponse.background && inResponse.background.asked) { steps.push("background"); }
 		if (inResponse.notifications && inResponse.notifications.asked) { steps.push("notifications"); }
 		if (inResponse.homeLauncher && inResponse.homeLauncher.asked) { steps.push("home"); }
-		if (inResponse.androidCards && inResponse.androidCards.asked) { steps.push("androidCards"); }
+		var cards = inResponse.androidCards;
+		// Shizuku-Next's page only for the choice that needs it, and kept while it is up: refusing
+		// Lunacy in Shizuku-Next's question turns the choice back to webOS Cards.
+		var setUp = cards && cards.asked && (cards.on || this.steps[this.step] == "androidCards");
+		if (cards && cards.asked) { steps.push("cards"); }
+		if (setUp) { steps.push("androidCards"); }
 		steps.push("done");
 		// Opened by the shell for one page on an install that has done First Use: that page
 		// alone, put up on the first answer (the page's own watch asks again while it waits).
 		if (this.only) {
 			var first = this.steps[0] != this.only;
-			steps = [this.only];
+			// The choice of cards brings its set-up page with it.
+			steps = this.only == "cards" && setUp ? ["cards", "androidCards"] : [this.only];
 			this.steps = steps;
-			this.step = 0;
-			if (first) { this.showPage(this.only); }
+			if (first) { this.step = 0; this.showPage(this.only); }
 		}
 		this.steps = steps;
 		this.showStatus();
 	},
 	statusFailed: function(inSender, inResponse) {
 		// Without an answer there is nothing to ask for; the welcome still leads to Done.
+		this.cardsChosen = null;
 		enyo.log("First Use: permissions/status failed", enyo.json.stringify(inResponse));
 	},
 	/**
@@ -271,65 +310,97 @@ enyo.kind({
 		this.$.notificationsNext.setCaption(n ? $L("Next") : $L("Skip"));
 		this.$.notificationsNext.addRemoveClass("enyo-button-affirmative", !!n);
 		if (n) { this.$.notificationsMessage.setShowing(false); }
+		this.showCards(p.androidCards);
 		this.showAndroidCards(p.androidCards);
 	},
+	/** The choice of cards, as Lunacy has it, or as just made until Lunacy has answered. */
+	showCards: function(a) {
+		if (!a || !a.asked) { return; }
+		var now = this.cardsChosen || (a.spunOut ? "android" : a.on ? "webosandroid" : "webos");
+		this.$.cardsWebos.setChecked(now == "webos");
+		this.$.cardsWebosandroid.setChecked(now == "webosandroid");
+		this.$.cardsAndroid.setChecked(now == "android");
+	},
 	/**
-	 * The Android cards page: the step left, from Shizuku-Next's stage (LunacyService's
-	 * setUpAndroidCards does it), or, with Shizuku-Next running, the owner's choice.
+	 * One of the three, by its row or its check mark (which toggles itself, so all three are
+	 * set again). Either kind turned on turns the other off, so webOS Cards is the one that was
+	 * on turned off.
+	 */
+	chooseCards: function(inSender) {
+		var a = this.permissions && this.permissions.androidCards;
+		if (!a) { return; }
+		var was = this.cardsChosen || (a.spunOut ? "android" : a.on ? "webosandroid" : "webos");
+		var choice = inSender.choice;
+		if (choice != was) {
+			this.cardsChosen = choice;
+			this.androidCardsAsked = false;
+			this.$.cardsMessage.setShowing(false);
+			if (choice == "android") { this.$.setSpunOutCards.call({on: true}); }
+			else if (choice == "webosandroid") { this.$.setAndroidCards.call({on: true}); }
+			else if (was == "webosandroid") { this.$.setAndroidCards.call({on: false}); }
+			else { this.$.setSpunOutCards.call({on: false}); }
+		}
+		this.showCards(a);
+	},
+	cardsSet: function(inSender, inResponse) {
+		this.cardsAnswered = true;
+		if (!inResponse || !inResponse.returnValue) {
+			this.$.cardsMessage.setContent((inResponse && inResponse.errorText) || $L("Unable to change where cards open"));
+			this.$.cardsMessage.setShowing(true);
+		}
+		this.$.status.call({});
+	},
+	/**
+	 * Shizuku-Next's page: how far it has got (AndroidCards.Stage) and the one thing to do now,
+	 * which LunacyService's setUpAndroidCards opens.
 	 */
 	showAndroidCards: function(a) {
 		if (!a || !a.asked) { return; }
-		// Each says only what is left: the box's first line has said what Shizuku-Next is for.
+		var pairing = $L("The first start may ask to pair: choose Manual, tap Pair device with pairing code in Wireless debugging, and type that code into Shizuku-Next's notification. A rooted device starts without pairing. Turn on Start on boot in Shizuku-Next's settings, so it starts by itself after a restart.");
+		// The state, what to do, the small print, the button.
 		var steps = {
-			missing: [$L("Get Shizuku-Next"), $L("Install it from its releases page: download the APK there and open it.")],
-			other: [$L("Remove Shizuku"), $L("The Shizuku installed now goes first: Android won't put Shizuku-Next over it. Apps that used it are allowed again in Shizuku-Next.")],
-			stopped: [$L("Start Shizuku-Next"), $L("The first time it asks to pair: choose Manual, then in Wireless debugging tap Pair device with pairing code, and type that code into Shizuku-Next's notification. Then turn on Start on boot in its settings, so it starts by itself after a restart.")],
+			missing: [$L("Step 1 of 3: Shizuku-Next isn't installed."), $L("Download the APK from its releases page, open it to install it, then come back here."), "", $L("Get Shizuku-Next")],
+			other: [$L("Step 1 of 3: another Shizuku is installed."), $L("Remove it first: Android won't put Shizuku-Next over it. Apps that used it are allowed again in Shizuku-Next."), "", $L("Remove Shizuku")],
+			stopped: [$L("Step 2 of 3: Shizuku-Next is installed, but it isn't running."), $L("You need to start it. Tap Start Shizuku-Next, wait until it says it is running, then come back here."), pairing, $L("Start Shizuku-Next")],
+			allow: [$L("Step 3 of 3: Shizuku-Next is running."), $L("Allow Lunacy when Shizuku-Next asks."), "", $L("Allow Lunacy")],
+			refused: [$L("Step 3 of 3: Shizuku-Next is running, but Lunacy isn't allowed."), $L("Allow Lunacy in Shizuku-Next's list of apps, then come back here."), "", $L("Open Shizuku-Next")],
+			start: [$L("Shizuku-Next is running and allows Lunacy."), a.trouble ? "" : $L("One moment..."), "", ""],
+			ready: [$L("All set."), $L("Android apps now open in Lunacy's card view."), "", ""]
 		};
-		// Shizuku-Next running: nothing to set up, only whether to have them.
-		var running = a.stage == "allow" || a.stage == "refused" || a.stage == "start" || a.stage == "ready";
-		this.$.androidCardsIntro.setShowing(!running);
-		this.$.androidCardsChoice.setShowing(running);
-		if (running) {
-			this.$.androidCardsCheck.setChecked(!!a.on);
-			this.$.androidCardsStep.setShowing(false);
-			this.$.androidCardsGo.setShowing(false);
-			var problem = a.on && a.stage == "refused" ? $L("Allow Lunacy in Shizuku-Next's list of apps.") : a.on && a.trouble || "";
-			this.$.androidCardsMessage.setContent(problem);
-			this.$.androidCardsMessage.setShowing(!!problem);
-			this.$.androidCardsNext.setCaption($L("Next"));
-			this.$.androidCardsNext.addRemoveClass("enyo-button-affirmative", true);
-			if (this.steps[this.step] == "androidCards") {
-				this.watchStatus(!!a.on && !a.granted);
-				// Chosen before Shizuku-Next had allowed Lunacy: its question, once, as storage's is put.
-				if (a.on && a.stage == "allow" && !this.androidCardsAsked) { this.androidCardsAsked = true; this.setUpAndroidCards(); }
-			}
-			return;
-		}
-		var step = steps[a.stage] || steps.missing;
-		this.$.androidCardsGo.setCaption(step[0]);
-		this.$.androidCardsGo.setShowing(true);
+		var done = a.stage == "ready" && a.on;
+		// Allowed, but the choice went back to webOS Cards (refused in Shizuku-Next's question): asked again by the button.
+		var step = !a.on && (a.stage == "start" || a.stage == "ready") ? steps.allow : steps[a.stage] || steps.missing;
+		this.$.androidCardsState.setContent(step[0]);
 		this.$.androidCardsStep.setContent(step[1]);
-		this.$.androidCardsStep.setShowing(true);
-		this.$.androidCardsMessage.setShowing(false);
-		this.$.androidCardsNext.setCaption($L("Skip"));
-		this.$.androidCardsNext.addRemoveClass("enyo-button-affirmative", false);
-		if (this.steps[this.step] == "androidCards") { this.watchStatus(true); }
-	},
-	/** The owner's choice, with Shizuku-Next running: on asks for what is still needed (Shizuku-Next's question), off is off. */
-	chooseAndroidCards: function(inSender) {
-		// Asked here, so the status that follows doesn't ask again (showAndroidCards).
-		this.androidCardsAsked = inSender.getChecked();
-		if (inSender.getChecked()) { this.setUpAndroidCards(); } else { this.$.setAndroidCards.call({on: false}); }
-	},
-	androidCardsSet: function() {
-		this.$.status.call({});
+		this.$.androidCardsStep.setShowing(!!step[1]);
+		this.$.androidCardsMore.setContent(step[2]);
+		this.$.androidCardsMore.setShowing(!!step[2]);
+		this.$.androidCardsGo.setCaption(step[3]);
+		this.$.androidCardsGo.setShowing(!!step[3]);
+		// What Lunacy's own call answered stays until the stage moves (requestFailed).
+		if (a.trouble) { this.$.androidCardsMessage.setContent(a.trouble); this.$.androidCardsMessage.setShowing(true); }
+		else if (a.stage != this.androidCardsStage) { this.$.androidCardsMessage.setShowing(false); }
+		this.androidCardsStage = a.stage;
+		this.$.androidCardsNext.setCaption(done ? $L("Next") : $L("Later"));
+		this.$.androidCardsNext.addRemoveClass("enyo-button-affirmative", done);
+		if (this.steps[this.step] == "androidCards") {
+			this.watchStatus(!done);
+			// Shizuku-Next's question, once, as storage's is put.
+			if (a.on && a.stage == "allow" && !this.androidCardsAsked) { this.androidCardsAsked = true; this.setUpAndroidCards(); }
+		}
 	},
 	next: function() {
-		// The one page on its own: its Next or Skip is the end.
-		if (this.only) { this.watchStatus(false); window.close(); return; }
-		if (this.step < this.steps.length - 1) {
-			this.step++;
-			this.showPage(this.steps[this.step]);
+		var a = this.permissions && this.permissions.androidCards;
+		// Chosen, and Lunacy's answer not in yet: the pages to come depend on it.
+		if (this.cardsChosen) { return; }
+		var step = this.step + 1;
+		// Nothing to set up: Shizuku-Next has been already.
+		if (this.steps[step] == "androidCards" && a && a.granted) { step++; }
+		// A page opened on its own (with its set-up page, if it has one): the last Next is the end.
+		if (this.only && step >= this.steps.length) { this.watchStatus(false); window.close(); return; }
+		if (step < this.steps.length) {
+			this.step = step;
+			this.showPage(this.steps[step]);
 		}
 	},
 	showPage: function(page) {
@@ -341,8 +412,10 @@ enyo.kind({
 			(page == "home" && !(p && p.homeLauncher && p.homeLauncher.granted)) ||
 			(page == "background" && !(p && p.background && p.background.granted)) ||
 			(page == "notifications" && !(p && p.notifications && p.notifications.granted)) ||
-			(page == "androidCards" && !(p && p.androidCards && (p.androidCards.granted || !p.androidCards.on && p.androidCards.stage != "missing" && p.androidCards.stage != "other" && p.androidCards.stage != "stopped")));
+			(page == "androidCards" && !(p && p.androidCards && p.androidCards.granted));
 		this.watchStatus(waiting);
+		// Shizuku-Next's question over its page, if that is all that is left.
+		if (page == "androidCards") { this.showAndroidCards(p && p.androidCards); }
 		// The storage page asks as soon as it is up: Android's dialog over the page that
 		// explains it, as a webOS page put its question up at once. Not when Android has
 		// refused for good; then the button is the way, and it says where.

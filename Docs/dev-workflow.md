@@ -96,8 +96,8 @@ more than one device is attached. The test devices:
 - `--es layout auto|phone|tablet` sets the FormFactor preference ([phone.md](phone.md)) and
   rebuilds the shell in that layout, its cards kept; `--ez launcher true` opens the launcher, for screenshots over adb.
 - Android cards (Android 14 and later; [luna-deltas.md](luna-deltas.md) A31): `--es launch
-  org.webosarchive.lunacy.firstuse --es params '{"only":"androidCards"}'` puts First Use's page
-  for them up alone. [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next)'s server
+  org.webosarchive.lunacy.firstuse --es params '{"only":"cards"}'` puts First Use's choice
+  of cards up alone, and `"androidCards"` Shizuku-Next's set-up page. [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next)'s server
   starts from its app, or over adb with its own starter (`adb shell <its lib
   dir>/arm64/libshizuku.so`, until the next reboot), and Lunacy picks it up by itself.
 - `--es sh '<command>'` runs a command through the package-script runner, in the webOS root

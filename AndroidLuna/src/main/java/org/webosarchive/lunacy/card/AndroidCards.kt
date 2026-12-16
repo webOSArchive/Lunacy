@@ -96,14 +96,14 @@ object AndroidCards {
 
     /**
      * For permissions/status: `asked` where this Android can have them; `granted` once they
-     * work; `on`; the [Stage]; and why the card shell isn't there though Shizuku-Next allows
+     * work; `on`; `spunOut`, the opposite choice, webOS apps as Android's cards; the [Stage]; and why the card shell isn't there though Shizuku-Next allows
      * Lunacy (`trouble`, ShizukuCards.trouble).
      */
     fun status(context: Context): JSONObject {
         if (!supported) return JSONObject().put("asked", false).put("granted", false)
         val stage = stage(context)
         return JSONObject().put("asked", true).put("granted", on && stage == Stage.READY).put("on", on)
-            .put("stage", stage.name.lowercase())
+            .put("spunOut", SpunOutCards.isOn(context)).put("stage", stage.name.lowercase())
             .put("trouble", ShizukuCards.trouble?.takeIf { stage == Stage.START } ?: JSONObject.NULL)
     }
 

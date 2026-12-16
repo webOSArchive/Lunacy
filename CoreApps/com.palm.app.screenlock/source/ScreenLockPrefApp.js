@@ -110,6 +110,14 @@ enyo.kind({
 												}
 											]
 										},
+										// [Lunacy] Android's apps chosen and Shizuku-Next not there for them: what is
+										// wrong, and First Use's page for it.
+										{
+											kind: "Item", name: "shizukuItem", showing: false, tapHighlight: true, layoutKind: "HFlexLayout", onclick: "setUpShizuku", components: [
+												{ flex: 1, name: "shizukuText" },
+												{ content: $L("Set Up") }
+											]
+										},
 										{
 											kind: "Item", tapHighlight: false, layoutKind: "HFlexLayout", components: [
 												// [Lunacy] Palm's "Enable Gestures", the same setting, now a swipe in from a side edge as Home (Docs/luna-deltas.md B15).
@@ -413,12 +421,22 @@ enyo.kind({
 		}
 		this.cards = inSpunOut ? "android" : inAndroid && inAndroid.on ? "webosandroid" : "webos";
 		this.$.cardsSelector.setValue(this.cards);
+		var left = inAndroid && inAndroid.on && !inAndroid.granted && {
+			missing: $L("Shizuku-Next isn't installed"), other: $L("Another Shizuku is installed"),
+			stopped: $L("Shizuku-Next isn't running"), allow: $L("Shizuku-Next hasn't allowed Lunacy"),
+			refused: $L("Shizuku-Next hasn't allowed Lunacy"), start: inAndroid.trouble && $L("Shizuku-Next can't help Lunacy")
+		}[inAndroid.stage];
+		this.$.shizukuText.setContent(left || "");
+		this.$.shizukuItem.setShowing(!!left);
 		// Android's apps just chosen, and not working yet: straight to First Use's page, which says what is left.
 		var setUp = this.androidCardsSetUp;
 		this.androidCardsSetUp = false;
 		if (setUp && inAndroid && inAndroid.on && !inAndroid.granted && inAndroid.stage != "start") {
-			this.$.launchFirstUse.call({ id: "org.webosarchive.lunacy.firstuse", params: { only: "androidCards" } });
+			this.setUpShizuku();
 		}
+	},
+	setUpShizuku: function () {
+		this.$.launchFirstUse.call({ id: "org.webosarchive.lunacy.firstuse", params: { only: "androidCards" } });
 	},
 	// [Lunacy] Either kind turned on turns the other off (SpunOutCards, AndroidCards), so webOS's
 	// own, neither, is the one that was on turned off.

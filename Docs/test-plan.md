@@ -324,11 +324,12 @@ libSDL_cinema, and a hybrid's plug-in. No app in the corpus uses SDL 2: the PDK 
       again on Home, on returning to Lunacy, on a fold, or when Exhibition starts it; with
       Sounds & Alerts' System Sounds off, it doesn't play at all.
 - [ ] Android apps in cards, on an Android 14 or later device ([luna-deltas.md](luna-deltas.md)
-      A31), from no Shizuku: follow First Use's Android Apps in Cards page through
-      Shizuku-Next's install, start and question, and turn on Start on boot in Shizuku-Next's
+      A31), from no Shizuku: on First Use's Cards page choose webOS Cards + Android Apps, and
+      follow the next page through Shizuku-Next's install, start and question, and turn on Start on boot in Shizuku-Next's
       settings. Then an Android app from the launcher opens live in a card and takes taps, the
       back gesture and Home. Restart the device: the app opens in a card again without touching
-      anything. With Shizuku-Next running, the page is only its checkbox; Screen & Lock's
+      anything. Either other choice has no second page. Stop Shizuku-Next: Screen & Lock says it
+      isn't running, and the row's tap opens the page that starts it. Screen & Lock's
       Cards on webOS Cards, and Android opens the app as before.
 - [ ] Screen & Lock's Cards, on the same device: webOS Cards + Android Apps, then Android Cards,
       and back. With Android Cards, a webOS app opens in Android's recent apps, an Android app

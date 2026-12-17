@@ -424,7 +424,7 @@ enyo.kind({
 		this.$.cardsSelector.setValue(this.cards);
 		var left = inAndroid && inAndroid.on && !inAndroid.granted && {
 			missing: $L("Shizuku-Next isn't installed"), other: $L("Another Shizuku is installed"),
-			stopped: $L("Shizuku-Next isn't running"), allow: $L("Shizuku-Next hasn't allowed Lunacy"),
+			stopped: $L("Lunacy can't reach Shizuku-Next"), allow: $L("Shizuku-Next hasn't allowed Lunacy"),
 			refused: $L("Shizuku-Next hasn't allowed Lunacy"), start: inAndroid.trouble && $L("Shizuku-Next can't help Lunacy")
 		}[inAndroid.stage];
 		this.$.shizukuText.setContent(left || "");

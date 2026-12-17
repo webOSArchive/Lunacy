@@ -363,7 +363,9 @@ enyo.kind({
 		var steps = {
 			missing: [$L("Step 1 of 3: Shizuku-Next isn't installed."), $L("Download the APK from its releases page, open it to install it, then come back here."), "", $L("Get Shizuku-Next")],
 			other: [$L("Step 1 of 3: another Shizuku is installed."), $L("Remove it first: Android won't put Shizuku-Next over it. Apps that used it are allowed again in Shizuku-Next."), "", $L("Remove Shizuku")],
-			stopped: [$L("Step 2 of 3: Shizuku-Next is installed, but it isn't running."), $L("You need to start it. Tap Start Shizuku-Next, wait until it says it is running, then come back here."), pairing, $L("Start Shizuku-Next")],
+			// Lunacy knows only that it hasn't heard from Shizuku-Next: stopped, or running but not yet
+			// in touch, which opening it and coming back mends (Shizuku-Next calls an app that comes forward).
+			stopped: [$L("Step 2 of 3: Shizuku-Next is installed, but Lunacy can't reach it."), $L("Tap Start Shizuku-Next. If it isn't running, start it and wait until it says it is. Then come back here."), pairing, $L("Start Shizuku-Next")],
 			allow: [$L("Step 3 of 3: Shizuku-Next is running."), $L("Allow Lunacy when Shizuku-Next asks."), "", $L("Allow Lunacy")],
 			refused: [$L("Step 3 of 3: Shizuku-Next is running, but Lunacy isn't allowed."), $L("Allow Lunacy in Shizuku-Next's list of apps, then come back here."), "", $L("Open Shizuku-Next")],
 			start: [$L("Shizuku-Next is running and allows Lunacy."), a.trouble ? "" : $L("One moment..."), "", ""],

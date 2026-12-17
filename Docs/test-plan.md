@@ -338,8 +338,8 @@ libSDL_cinema, and a hybrid's plug-in. No app in the corpus uses SDL 2: the PDK 
       follow the page it opens through Shizuku-Next's install, start and question, and turn on Start on boot in Shizuku-Next's
       settings. Then an Android app from the launcher opens live in a card and takes taps, the
       back gesture and Home. Restart the device: the app opens in a card again without touching
-      anything. Either other choice has no second page. Stop Shizuku-Next: Screen & Lock says it
-      isn't running, and the row's tap opens the page that starts it. Screen & Lock's
+      anything. Either other choice has no second page. Stop Shizuku-Next: Screen & Lock says Lunacy
+      can't reach it, and the row's tap opens the page that starts it. Screen & Lock's
       Cards on webOS Cards, and Android opens the app as before.
 - [ ] Screen & Lock's Cards, on the same device: webOS Cards + Android Apps, then Android Cards,
       and back. With Android Cards, a webOS app opens in Android's recent apps, an Android app

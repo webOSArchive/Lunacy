@@ -302,6 +302,14 @@ body {
 	margin-right: -15px;
 }
 
+/* The selected category's name, in the header over the apps. Enyo sizes the
+   selector's text at width 0 and leaves it to grow; Chromium (LuneOS) keeps it at
+   0, so only the category's icon showed. */
+.acc-header-listselector [id$="_sub_categories_content"],
+.acc-header-listselector [id$="_sub_categories_menuCheckItem_caption"] {
+	width: auto !important;
+}
+
 .enyo-button {
 	font-size:16px;
 }

@@ -31,8 +31,9 @@ after 1.0.
 - ~~**Exhibition:** a button in its settings that opens Android's Screen Saver settings~~ done
   2026-11-08 (luna-deltas B24).
 
-Before shipping 1.0, as for every release: the latest App Catalog bundled (6.4.0 since
-2026-12-09, codepoet's released package for 1.3.0; 6.3.3000 was 1.1.0's, 6.3.2931 1.0's).
+Before shipping 1.0, as for every release: the latest App Catalog bundled (6.5.0 since
+2026-12-17; 6.4.0 from 2026-12-09, codepoet's released package for 1.3.0; 6.3.3000 was
+1.1.0's, 6.3.2931 1.0's).
 
 ## Where things stand (2026-12-15)
 
@@ -54,9 +55,9 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
   `SHA256SUMS`); a round as [test-plan.md](test-plan.md) says, one build on every device and
   one fresh install among them; then `Meta/fdroid/update-repo.sh` and an upload of the feed's
   `repo/` and `archive/` only (never the folder: it holds the key), checked against the server.
-  Before each release, the newest App Catalog bundled (6.4.0 since 1.3.0).
+  Before each release, the newest App Catalog bundled (6.5.0 since 2026-12-17).
 - **The next release** (after 1.3.2), all on `main`: gates checked 2026-12-17 (no SDK patch
-  waiting in lunacy-pending; webos-sdk-redux up to date; App Catalog 6.4.0, the newest seen),
+  waiting in lunacy-pending; webos-sdk-redux up to date; App Catalog 6.5.0, codepoet's, bundled 2026-12-17),
   to check again when it is built. Draft lines for its notes, codepoet's to edit:
   - Lunacy's two APKs now have their own version numbers, the 64-bit one higher, so F-Droid
     installs the 64-bit build on a 64-bit device. A 64-bit device that F-Droid gave the
@@ -69,6 +70,9 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
   - A spun-out card no longer goes black when the layout changes or the device folds.
   - A new calendar account's events (WebCal Sync's, for one) show in Calendar at once,
     without restarting Lunacy.
+  - In an Android app's card, a field tapped again gets the keyboard again.
+  - App Catalog 6.5.0: a layout for phones, and ratings and reviews from signed-in webOS
+    Community Accounts.
   And for codepoet: with two versionCodes per build, the feed's `archive_older: 3` keeps one
   and a half releases; raise it in the feed's `config.yml` to keep three.
 - **Where fixes are recorded:** [fix-log.md](fix-log.md) (each fix and the layer it landed

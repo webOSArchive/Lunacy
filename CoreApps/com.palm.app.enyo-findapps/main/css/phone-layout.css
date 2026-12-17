@@ -1,0 +1,115 @@
+/* Phone layout: see source/phone-layout.js. Every rule is under .fa-phone, which
+   the body has only on a phone: a screen whose shorter side is 500px or less, or
+   a square one under 1000px. */
+
+/* Categories fill the screen: the shadow at the old column's edge goes, and the
+   one under the top bar, 240px wide, spans the screen. */
+.fa-phone .fa-phone-browser .right-shadow {
+	display: none;
+}
+.fa-phone .fa-phone-browser .top-shadow {
+	width: 100%;
+}
+
+/* Tabs: a third of a phone's width has no room for the label beside its icon,
+   so the label goes under it. */
+.fa-phone .navigation-bar .enyo-tabbutton {
+	padding: 3px 0 0;
+}
+.fa-phone .navigation-bar .icon-with-text > .enyo-button-icon {
+	display: block;
+	margin: 0 auto;
+}
+.fa-phone .navigation-bar .icon-with-text > div:not(.enyo-button-icon) {
+	display: block;
+	font-size: 12px;
+	line-height: 14px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* List rows: the buttons' column, 185px on the TouchPad, and the text beside it. */
+.fa-phone .fa-item-actions {
+	width: 120px !important;
+	right: 4px !important;
+	padding-left: 0 !important;
+}
+.fa-phone .fa-item-actions .item-buttons {
+	width: 120px;
+	padding-left: 0 !important;
+}
+/* The text sizes to its content in the row: give it what the 64px icon and the
+   buttons leave (its own 10px padding included). */
+.fa-phone .fa-item-text {
+	width: calc(100% - 194px);
+	overflow: hidden;
+}
+
+/* Search: the shadow at the edge of its hidden category column goes too. */
+.fa-phone .fa-phone-search > .right-shadow {
+	display: none;
+}
+
+/* Search field and the empty-page messages, 448-560px wide on the TouchPad. */
+.fa-phone .fa-phone-search-field {
+	width: auto !important;
+	margin: 0 8px 6px 8px !important;
+}
+.fa-phone .fa-phone-fit > .enyo-vflexbox {
+	width: auto !important;
+	margin: 0 16px !important;
+}
+
+/* Details: the body's columns stack. The header goes to two rows when the screen
+   is too narrow for one: a phone held upright. */
+@media (max-width: 599px) {
+	.fa-phone .fa-phone-details .details-header {
+		height: auto !important;
+	}
+	.fa-phone .fa-details-header {
+		display: block !important;
+	}
+	.fa-phone .fa-details-header > .enyo-hflexbox:first-child {
+		width: 100%;
+	}
+	.fa-phone .fa-details-header > .device-support {
+		float: left;
+		margin: 6px 0 0 -8px;
+	}
+	.fa-phone .fa-details-header > .enyo-hflexbox:last-child {
+		float: right;
+		margin-top: 8px;
+	}
+	.fa-phone .fa-details-header:after {
+		content: "";
+		display: block;
+		clear: both;
+	}
+}
+
+/* In one row, the title and developer are cut off before the device icons. */
+@media (min-width: 600px) {
+	.fa-phone .fa-details-header > .enyo-hflexbox:first-child,
+	.fa-phone .fa-details-header > .enyo-hflexbox:first-child > div:last-child {
+		overflow: hidden;
+		min-width: 0;
+	}
+	.fa-phone .fa-details-header .details-header-body {
+		white-space: nowrap;
+		overflow: hidden;
+	}
+}
+
+.fa-phone .fa-details-body {
+	display: block !important;
+}
+.fa-phone .fa-details-left {
+	width: auto !important;
+	border-right: none !important;
+}
+.fa-phone .fa-details-right {
+	display: block !important;
+	width: auto !important;
+	border-top: 1px solid #cdcdcd;
+}

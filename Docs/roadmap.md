@@ -55,6 +55,22 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
   one fresh install among them; then `Meta/fdroid/update-repo.sh` and an upload of the feed's
   `repo/` and `archive/` only (never the folder: it holds the key), checked against the server.
   Before each release, the newest App Catalog bundled (6.4.0 since 1.3.0).
+- **The next release** (after 1.3.2), all on `main`: gates checked 2026-12-17 (no SDK patch
+  waiting in lunacy-pending; webos-sdk-redux up to date; App Catalog 6.4.0, the newest seen),
+  to check again when it is built. Draft lines for its notes, codepoet's to edit:
+  - Lunacy's two APKs now have their own version numbers, the 64-bit one higher, so F-Droid
+    installs the 64-bit build on a 64-bit device. A 64-bit device that F-Droid gave the
+    32-bit build moves to the 64-bit one with this update.
+  - Android apps in cards (webOS Cards + Android Apps, Android 14 and later), from
+    NotAlexNoyle's pull request: needs Shizuku-Next, an app from outside Lunacy, and asks
+    Shizuku-Next's permission once. Nothing changes for anyone who doesn't choose it: no
+    page asks about it, and without Shizuku installed none of it runs.
+  - Notifications show in spun-out cards straight after Use Android Cards is turned on.
+  - A spun-out card no longer goes black when the layout changes or the device folds.
+  - A new calendar account's events (WebCal Sync's, for one) show in Calendar at once,
+    without restarting Lunacy.
+  And for codepoet: with two versionCodes per build, the feed's `archive_older: 3` keeps one
+  and a half releases; raise it in the feed's `config.yml` to keep three.
 - **Where fixes are recorded:** [fix-log.md](fix-log.md) (each fix and the layer it landed
   in), `LunaRuntimes/*/CHANGES.md` (each framework patch; Enyo and Mojo patches go into
   webos-sdk-redux too), [luna-deltas.md](luna-deltas.md) (every difference from webOS), and

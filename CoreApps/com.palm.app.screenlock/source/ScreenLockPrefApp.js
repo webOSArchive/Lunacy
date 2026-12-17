@@ -127,7 +127,7 @@ enyo.kind({
 										}
 									],
 								},
-								{ name: "spunOutText", showing: false, content: $L("With webOS Cards, apps open in Lunacy's card view. With Android Cards, each webOS app opens in its own card in Android's recent apps."), className: "accounts-gestures-text" },
+								{ name: "spunOutText", showing: false, content: $L("webOS Cards shows Lunacy cards for webOS apps only (default). Android Cards shows webOS apps in the Android task view."), className: "accounts-gestures-text" },
 								{ name: "edgeSwipeText", showing: false, content: $L("When edge swipe is enabled, swiping from the left or right edge of the screen sends a webOS Home button event to the focused webOS app."), className: "accounts-gestures-text" },
 
 								// ** Notifications section
@@ -414,10 +414,11 @@ enyo.kind({
 			this.androidCardsOffered = true;
 			this.$.cardsSelector.setItems([
 				{ caption: $L('webOS Cards'), value: 'webos' },
-				{ caption: $L('webOS Cards + Android Apps'), value: 'webosandroid' },
-				{ caption: $L('Android Cards'), value: 'android' }
+				{ caption: $L('Android Cards'), value: 'android' },
+				{ caption: $L('webOS Cards + Android Apps'), value: 'webosandroid' }
 			]);
-			this.$.spunOutText.setContent($L("With webOS Cards, apps open in Lunacy's card view, and with Android Apps added, Android apps do too, through Shizuku-Next: the first time, Lunacy walks you through setting it up. With Android Cards, each webOS app opens in its own card in Android's recent apps."));
+			// The footnote's last sentence is for the third choice, which only Android 14 and later have.
+			this.$.spunOutText.setContent($L("webOS Cards shows Lunacy cards for webOS apps only (default). Android Cards shows webOS apps in the Android task view. webOS Cards + Android Apps requires Shizuku, and shows both webOS and Android apps in the Lunacy card view."));
 		}
 		this.cards = inSpunOut ? "android" : inAndroid && inAndroid.on ? "webosandroid" : "webos";
 		this.$.cardsSelector.setValue(this.cards);

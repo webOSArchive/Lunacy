@@ -136,18 +136,18 @@ enyo.kind({
 							{content: $L("webOS apps open in Lunacy's card view. Android apps open in Android."), className: "choice-text"}
 						]}
 					]},
-					{kind: "HFlexBox", className: "choice", choice: "webosandroid", onclick: "chooseCards", components: [
-						{kind: "CheckBox", name: "cardsWebosandroid", choice: "webosandroid", onChange: "chooseCards"},
-						{flex: 1, components: [
-							{content: $L("webOS Cards + Android Apps"), className: "choice-name"},
-							{content: $L("Android apps open in Lunacy's card view too. Needs Shizuku-Next, a free app, which is set up next."), className: "choice-text"}
-						]}
-					]},
 					{kind: "HFlexBox", className: "choice", choice: "android", onclick: "chooseCards", components: [
 						{kind: "CheckBox", name: "cardsAndroid", choice: "android", onChange: "chooseCards"},
 						{flex: 1, components: [
 							{content: $L("Android Cards"), className: "choice-name"},
 							{content: $L("Each webOS app opens in its own card in Android's recent apps."), className: "choice-text"}
+						]}
+					]},
+					{kind: "HFlexBox", className: "choice", choice: "webosandroid", onclick: "chooseCards", components: [
+						{kind: "CheckBox", name: "cardsWebosandroid", choice: "webosandroid", onChange: "chooseCards"},
+						{flex: 1, components: [
+							{content: $L("webOS Cards + Android Apps"), className: "choice-name"},
+							{content: $L("Android apps open in Lunacy's card view too. Needs Shizuku-Next, a free app, which is set up next."), className: "choice-text"}
 						]}
 					]},
 					{name: "cardsMessage", className: "message", showing: false}

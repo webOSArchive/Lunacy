@@ -346,7 +346,10 @@ libSDL_cinema, and a hybrid's plug-in. No app in the corpus uses SDL 2: the PDK 
       opens in Android, and no Shizuku card shell runs; with Android Apps, both open in the card
       view. Leave a webOS app's Android card open, choose webOS Cards + Android Apps, and open an
       Android app from Android's shade over that card: it stays in Android. Below Android 14 the
-      setting has only webOS Cards and Android Cards.
+      setting has only webOS Cards and Android Cards. With an Android app open in a card, choose
+      webOS Cards, and separately force-stop Lunacy: each time `adb shell dumpsys window
+      displays | grep mDisplayId=` lists only Android's own displays after, and the app's task
+      is gone (`dumpsys activity activities`).
 - [ ] Android's Back over a maximized Android app's card: Edge Swipe for Home on, the card view;
       off, the app goes back.
 - [ ] Android cards' colours, on the same device, with Night Light on: an app in a card is

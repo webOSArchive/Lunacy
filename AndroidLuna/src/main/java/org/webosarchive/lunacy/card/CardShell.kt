@@ -114,14 +114,30 @@ class CardShell(context: Context) : Binder() {
         log("serving as uid ${Process.myUid()}, for uid $lunacyUid")
     }
 
-    /** Every card's display gone. */
+    /**
+     * Every card's display gone, and its app's tasks with it. A display released as a card
+     * closes takes its tasks (DESTROY_CONTENT_ON_REMOVAL), but released as this service ends,
+     * the window manager kept the display and the task in it, with no way back to either
+     * (Fold3, Android 15, 2026-12-17: one for each card open as Android cards were turned off);
+     * so the tasks go first, as RELEASE would have taken them.
+     */
     private fun releaseAll() {
         val (all, mirrored) = synchronized(displays) {
             started.clear()
-            (displays.values.toList() to mirrors.values.toList()).also { displays.clear(); mirrors.clear() }
+            (displays.toMap() to mirrors.values.toList()).also { displays.clear(); mirrors.clear() }
         }
-        all.forEach { (vd, s) -> runCatching { vd.release() }; s?.release() }
+        for (id in all.keys) removeTasks(id)
+        all.values.forEach { (vd, s) -> runCatching { vd.release() }; s?.release() }
         mirrored.forEach { it.release() }
+    }
+
+    /** The root tasks on [display] removed (removeTask), as `am stack remove` does. */
+    private fun removeTasks(display: Int) {
+        val taskId = runCatching { Class.forName("android.app.TaskInfo").getField("taskId") }.getOrNull() ?: return
+        for (t in tasks(display).orEmpty()) runCatching {
+            val id = taskId.getInt(t)
+            atm().let { it.javaClass.getMethod("removeTask", Int::class.javaPrimitiveType).invoke(it, id) }
+        }.onFailure { log("can't remove a task on display $display: ${it.cause ?: it}") }
     }
 
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
@@ -129,6 +145,8 @@ class CardShell(context: Context) : Binder() {
         // cards' displays go with the service.
         if (code == ShizukuApiConstants.USER_SERVICE_TRANSACTION_destroy) {
             releaseAll()
+            // A moment for the window manager to take the displays down before the process goes.
+            SystemClock.sleep(EXIT_GRACE_MS)
             System.exit(0)
         }
         if (code !in CREATE..SHAPE) return super.onTransact(code, data, reply, flags)
@@ -519,6 +537,9 @@ class CardShell(context: Context) : Binder() {
         const val TASKS = 10
         const val MIRROR = 11
         const val SHAPE = 12
+
+        /** How long the service waits, its displays released, before it ends ([releaseAll]). */
+        private const val EXIT_GRACE_MS = 300L
         /** To a card, from [watch]: its app has gone from its display. */
         const val APP_GONE = 1
         /** To Lunacy, from [lookAtTasks]: a task (its id, then its package) came up over it on Android's own display. */

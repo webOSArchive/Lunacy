@@ -1394,9 +1394,15 @@ corpus survey says how many apps this phase can reach, and whether it is worth d
   the dock and Just Type, launched and uninstalled through Android. An Android app opened
   from the launcher leaves it open behind it, so Home comes back to the launcher as it was
   (`ShellChrome.launchFromLauncher`, codepoet 2026-11-08). Reviewed 2026-09-26; what
-  it still lacks, none of it started:
+  it still lacks:
   - **Running Android apps have no cards.** Switching between them is Android's Recents,
-    so "alongside webOS cards" isn't met. This is the largest gap.
+    so "alongside webOS cards" isn't met. This is the largest gap. On Android 14 and later an
+    app opened from Lunacy's launcher runs live in a card (2026-11-23), on a display made by
+    a helper running as the shell user in Shizuku-Next, which First Use sets up
+    (`card/AndroidCards.kt`; [luna-deltas.md](luna-deltas.md), A31), with Android's keyboard,
+    and apps opened over Lunacy by notifications or other apps moving into cards
+    (2026-11-27). Not yet Android 5 to 13. The other way round, webOS apps in Android's
+    Recents, is B26; Screen & Lock's Cards chooses one (2026-12-16).
   - **Android apps are listed whether or not Lunacy is the home screen**, and the favorites
     page is renamed "android" for everyone. Decide whether both should follow being the
     default home screen.

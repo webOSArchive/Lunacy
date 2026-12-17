@@ -10,9 +10,11 @@ import org.json.JSONObject
 import org.webosarchive.lunacy.card.ActivityManager
 import org.webosarchive.lunacy.card.AndroidAssets
 import org.webosarchive.lunacy.card.AndroidCalendar
+import org.webosarchive.lunacy.card.AndroidCards
 import org.webosarchive.lunacy.card.AndroidContacts
 import org.webosarchive.lunacy.card.AndroidNotifications
 import org.webosarchive.lunacy.card.AndroidServerHooks
+import org.webosarchive.lunacy.card.AndroidTaskWindow
 import org.webosarchive.lunacy.card.AppFiles
 import org.webosarchive.lunacy.card.AppInfo
 import org.webosarchive.lunacy.card.AppRegistry
@@ -338,6 +340,9 @@ class LunaSystem private constructor(private val app: Application) {
         /** An Android app or a pinned shortcut: Android opens it. */
         override fun openedOutside(id: String): Boolean = shell?.openAndroidTile(id) ?: false
 
+        /** An Android app's tile opens in a card instead, where Android cards are on (AndroidCards.opensInCard). */
+        override fun cardApp(id: String): AppInfo? = shell?.androidTile(id)?.takeIf(AndroidCards::opensInCard)
+
         /**
          * A shortcut to one of Android's settings screens: no window, no pretending that Lunacy
          * owns the setting. Only apps Lunacy ships declare this.
@@ -359,8 +364,9 @@ class LunaSystem private constructor(private val app: Application) {
             return AppWindow(f.windowContext(), app.id, f.windowHost, emulated).also { owner[it] = f }
         }
 
-        /** A PDK app: its own process, in a card of its own kind (Docs/pdk.md). */
+        /** A PDK app: its own process, in a card of its own kind (Docs/pdk.md). Or an Android app's card ([cardApp]). */
         override fun newNativeWindow(app: AppInfo): AppWindow? {
+            if (app.type == "android") return newAndroidWindow(app)
             val pdk = pdkRuntime
             if (!pdk.available) {
                 systemBanner(app.id, "${app.title} is a native app; it needs Lunacy's 32-bit build on a 32-bit ARM device")
@@ -370,7 +376,17 @@ class LunaSystem private constructor(private val app: Application) {
             return PdkWindow(f.windowContext(), app.id, f.windowHost, app, pdk).also { owner[it] = f }
         }
 
-        override fun startNative(window: AppWindow) = (window as PdkWindow).start()
+        /** An Android app's card is the shell's: its app is shown under the shell's own window (AndroidTaskWindow). */
+        private fun newAndroidWindow(app: AppInfo): AppWindow? {
+            val s = shell ?: return null
+            if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return null
+            return AndroidTaskWindow(s, app.id, s.front.windowHost, app).also { owner[it] = s.front }
+        }
+
+        override fun startNative(window: AppWindow) = when (window) {
+            is AndroidTaskWindow -> window.start()
+            else -> (window as PdkWindow).start()
+        }
         override fun systemBanner(appId: String, message: String) = this@LunaSystem.systemBanner(appId, message)
         override fun shellIsHome() = homeScreenPins.lunacyIsHome()
         override fun onCardView() { shell?.onCardView() }
@@ -460,6 +476,8 @@ class LunaSystem private constructor(private val app: Application) {
         }, "webos-root").start()
         sounds.preload()
         AndroidNotifications.onChanged = ::androidNotificationsChanged
+        // Android cards as the owner left them, and Shizuku asked for their card shell if they're on.
+        AndroidCards.restore(app)
         seedMediaInternal()
     }
 
@@ -583,6 +601,11 @@ class LunaSystem private constructor(private val app: Application) {
             // System menu would put it up unexplained (codepoet, 2026-11-07). The page asks, and
             // that marks it asked; one page per start, so after the background page if both.
             launch(LunacyService.FIRST_USE_APP, JSONObject().put("only", "location"))
+        } else if (AndroidCards.supported && !AndroidCards.asked(app) && !AndroidCards.on && !SpunOutCards.isOn(app)) {
+            // Likewise the Cards page, for an install whose First Use came before it, and which
+            // hasn't chosen in Screen & Lock already.
+            AndroidCards.setAsked(app)
+            launch(LunacyService.FIRST_USE_APP, JSONObject().put("only", "cards"))
         }
         val prefs = java.io.File(webos.root, "var/luna/preferences")
         val ranFirstUse = java.io.File(prefs, "ran-first-use")

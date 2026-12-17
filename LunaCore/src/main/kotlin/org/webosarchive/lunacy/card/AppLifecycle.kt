@@ -89,6 +89,12 @@ class AppLifecycle<W : LifecycleWindow>(
          */
         fun openedOutside(id: String): Boolean
         /**
+         * A tile that is no webOS app but runs in a card of its own kind all the same (an
+         * Android app, with Android cards on): its app, which [newNativeWindow] makes the
+         * window for, asked before [openedOutside]. Null for every other id.
+         */
+        fun cardApp(id: String): AppInfo? = null
+        /**
          * An app of Lunacy's own that stands for something of the platform's (one of Android's
          * settings screens; Luna DE's network switch): true if [app] was one, and that is done.
          */
@@ -135,8 +141,9 @@ class AppLifecycle<W : LifecycleWindow>(
         host.addedLaunchPoint(appId)?.let { lp ->
             launch(lp.appId, lp.paramsObject(), if (placement == Placement.DOCK) Placement.NO_CARD else placement); return
         }
-        if (host.openedOutside(appId)) return
-        val app = host.registry.get(appId) ?: run { Log.w(AppServer.TAG, "launch: no app $appId"); return }
+        val card = host.cardApp(appId)
+        if (card == null && host.openedOutside(appId)) return
+        val app = card ?: host.registry.get(appId) ?: run { Log.w(AppServer.TAG, "launch: no app $appId"); return }
         if (host.openedInstead(app)) return
         val windows = running[appId]
         // The dock takes web apps' windows only; a native app has no Exhibition view.
@@ -148,7 +155,7 @@ class AppLifecycle<W : LifecycleWindow>(
         }
     }
 
-    /** A PDK app: its own process, in a card of its own kind (Docs/pdk.md); brought forward if running. */
+    /** A PDK app (Docs/pdk.md), or a [Host.cardApp]: in a card of its own kind; brought forward if running. */
     private fun launchNative(app: AppInfo, windows: List<W>?) {
         val appId = app.id
         if (windows != null) { screen.bringForward(appId); return }

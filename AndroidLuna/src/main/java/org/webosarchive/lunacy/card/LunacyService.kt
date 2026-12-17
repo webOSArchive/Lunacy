@@ -22,15 +22,17 @@ import java.io.File
  * - `system/getEnvironment` reports what Lunacy actually runs on, for Lunacy's Device Info.
  * - `system/setHostWallpaper` is the opt-in to Android's wallpaper following webOS's.
  * - `system/setNotificationIcons` chooses colour or grey app icons in the notifications.
- * - `system/setSpunOutCards` turns Screen & Lock's Use Android Cards on or off ([SpunOutCards]),
- *   and `system/setCardNotifications` its Notifications in Cards.
+ * - `system/setSpunOutCards` (webOS apps as Android's cards, [SpunOutCards]) and
+ *   `system/setAndroidCards` (Android's apps in webOS cards, [AndroidCards]) are Screen & Lock's
+ *   Cards setting: either turned on turns the other off. `system/setCardNotifications` is its
+ *   Notifications in Android Cards.
  * - `system/saveLog` writes a log a tester can send into Android's Download folder, and
  *   `system/shareLog` hands it to Android's share sheet: Device Info's Save a Log ([LogExport]).
  * - `android/notifications`, `android/openNotification` and `android/dismissNotifications`
  *   are Android's notifications, for Lunacy's Android Notifications app ([AndroidNotifications]).
  * - `android/openSettings` hands a setting that belongs to the host OS to Android's own UI.
  * - `permissions/status` and `permissions/request` are Android's runtime permissions, for
- *   Lunacy's First Use; `firstUse/done` is how First Use says it has run.
+ *   Lunacy's First Use, and Android cards' setup; `firstUse/done` is how First Use says it has run.
  * - `launcher/listApps` and `launcher/setHidden` are for Software Manager: every app the
  *   launcher can show, webOS and Android, and whether the user has hidden it ([HiddenApps]).
  *   `launcher/pinStatus` and `launcher/pin` put a webOS app on Android's own home screen, when
@@ -53,23 +55,25 @@ class LunacyService(
     private val logs = LogExport(context, webosRoot)
 
     fun register(bus: Bus) {
-        bus.register(SERVICE, "system/getEnvironment") { _, _, reply -> worker.execute { val r = environment(); main.post { reply(r) } } }
+        bus.register(SERVICE, "system/getEnvironment") { caller, _, reply -> val own = ownApp(caller); worker.execute { val r = environment(own); main.post { reply(r) } } }
         bus.register(SERVICE, "files/list") { _, p, reply -> worker.execute { val r = runCatching { listFiles(p) }.getOrElse { Bus.error("files/list: $it") }; main.post { reply(r) } } }
         bus.own("system/setDeviceId", "set the device id") { c -> c.reply(setDeviceId(c.params)) }
         bus.own("system/setLayout", "set the layout") { c -> c.reply(setLayout(c.params)) }
         bus.own("system/setFixedViewport", "set an app's viewport") { c -> c.reply(setFixedViewport(c.params)) }
         bus.own("system/setHostWallpaper", "set Android's wallpaper") { c -> setHostWallpaper(c.params, c::reply) }
         bus.own("system/setNotificationIcons", "set the notification icons") { c -> c.reply(setNotificationIcons(c.params)) }
+        bus.own("system/setAndroidCards", "turn Android cards on or off") { c -> c.reply(setAndroidCards(c.params)) }
         bus.own("system/setSpunOutCards", "set spun-out cards") { c -> c.reply(setSpunOutCards(c.params)) }
         bus.own("system/setCardNotifications", "set notifications in cards") { c -> c.reply(setCardNotifications(c.params)) }
         // Device Info's Save a Log: a file a tester can send, and Android's share sheet for it.
-        bus.own("system/saveLog", "save a log") { c -> worker.execute { val r = logs.save(environment(), permissionsStatus()); main.post { c.reply(r) } } }
+        bus.own("system/saveLog", "save a log") { c -> worker.execute { val r = logs.save(environment(true), permissionsStatus(true)); main.post { c.reply(r) } } }
         bus.own("system/shareLog", "share a log") { c -> c.reply(logs.share(c.params.optString("path"))) }
         bus.register(SERVICE, "android/openSettings") { _, p, reply -> reply(openSettings(p.optString("panel"))) }
         bus.register(SERVICE, "android/settingsPanels") { _, _, reply ->
             reply(Bus.ok(mapOf("panels" to org.json.JSONArray(PANELS.keys.sorted()))))
         }
-        bus.register(SERVICE, "permissions/status") { _, _, reply -> reply(permissionsStatus()) }
+        // Off the main thread: Android cards' part asks Shizuku-Next's server, which could be slow to answer.
+        bus.register(SERVICE, "permissions/status") { caller, _, reply -> val own = ownApp(caller); worker.execute { val r = permissionsStatus(own); main.post { reply(r) } } }
         bus.register(SERVICE, "permissions/request") { caller, p, reply -> requestPermission(caller, p, reply) }
         bus.own("firstUse/done", "finish First Use") { c -> c.reply(firstUseDone()) }
         bus.own("launcher/listApps", "list the launcher's apps") { c -> listLauncherApps(c) }
@@ -225,9 +229,12 @@ class LunacyService(
      * `homeLauncher` is whether Lunacy is the device's home screen, which is offered on
      * every Android version and is the owner's choice rather than a permission;
      * `notifications` is Android's Notification access, which lets Android apps' notifications
-     * show as dashboards (AndroidNotifications), and is the owner's choice the same way.
+     * show as dashboards (AndroidNotifications), and is the owner's choice the same way;
+     * `androidCards` is Android apps in cards, set up through Shizuku-Next on Android 14 and later
+     * ([AndroidCards.status]), the owner's choice too, told to Lunacy's own apps alone ([own]):
+     * it says what else is installed and running.
      */
-    private fun permissionsStatus(): String {
+    private fun permissionsStatus(own: Boolean): String {
         val asked = Build.VERSION.SDK_INT >= 23
         return Bus.ok(mapOf(
             "storage" to JSONObject().put("asked", asked).put("granted", storageGranted()),
@@ -238,6 +245,7 @@ class LunacyService(
             "background" to JSONObject().put("asked", asked).put("granted", backgroundAllowed(context)),
             "homeLauncher" to JSONObject().put("asked", true).put("granted", isDefaultHome()),
             "notifications" to JSONObject().put("asked", true).put("granted", AndroidNotifications.accessGranted(context)),
+            "androidCards" to if (own) AndroidCards.status(context) else JSONObject().put("asked", false).put("granted", false),
             "firstUseDone" to firstUseDone(context),
         ))
     }
@@ -351,22 +359,63 @@ class LunacyService(
                           "restrictable" to (Build.VERSION.SDK_INT >= 33)))
                       else Bus.error("Couldn't open Android's Notification access settings"))
             }
+            "androidCards" -> reply(setUpAndroidCards())
             else -> reply(Bus.error("No permission \"$which\": ${PERMISSIONS.joinToString(", ")}"))
         }
+    }
+
+    /**
+     * Android cards' next step, from First Use's page, which turns them on: asking is wanting
+     * them. Android's uninstaller for a Shizuku that isn't Shizuku-Next (its signature differs,
+     * so it can't be updated over); Shizuku-Next's releases page while it isn't installed;
+     * while it isn't running, Shizuku-Next asked to start (ShizukuCards.starting); Shizuku-Next
+     * itself where Lunacy was refused; and Shizuku's dialog while Lunacy isn't allowed. Each
+     * answers `opened`, as Android's own screens do; the page sees what came of it in the next
+     * `permissions/status`.
+     */
+    private fun setUpAndroidCards(): String {
+        val which = "androidCards"
+        if (!AndroidCards.supported) return Bus.error("Android apps open in cards on Android 14 and later only")
+        AndroidCards.set(context, true)
+        val shizukuNext = listOfNotNull(context.packageManager.getLaunchIntentForPackage(ShizukuCards.PACKAGE)) to "Shizuku-Next"
+        val (steps, what) = when (AndroidCards.stage(context)) {
+            AndroidCards.Stage.MISSING -> listOf(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(ShizukuCards.RELEASES))) to "Shizuku-Next's releases page"
+            AndroidCards.Stage.OTHER -> listOf(Intent(Intent.ACTION_DELETE, android.net.Uri.parse("package:" + ShizukuCards.PACKAGE))) to "Android's uninstaller"
+            AndroidCards.Stage.STOPPED -> listOfNotNull(ShizukuCards.starting(context)) to "Shizuku-Next"
+            AndroidCards.Stage.REFUSED -> shizukuNext
+            AndroidCards.Stage.ALLOW -> return if (ShizukuCards.ask()) Bus.ok(mapOf("permission" to which, "granted" to false, "opened" to true))
+                else Bus.error("Shizuku-Next didn't answer")
+            // Allowed: the card shell is on its way now that they're on.
+            AndroidCards.Stage.START -> return Bus.ok(mapOf("permission" to which, "granted" to false))
+            AndroidCards.Stage.READY -> return Bus.ok(mapOf("permission" to which, "granted" to true))
+        }
+        val ok = steps.any { runCatching { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess }
+        return if (ok) Bus.ok(mapOf("permission" to which, "granted" to false, "opened" to true)) else Bus.error("Couldn't open $what")
+    }
+
+    /** Android cards on or off ([AndroidCards]): `on` true or false. Lunacy's own apps only (Screen & Lock). */
+    private fun setAndroidCards(p: JSONObject): String {
+        if (!p.has("on")) return Bus.error("on is true or false")
+        if (!AndroidCards.supported) return Bus.error("Android apps open in cards on Android 14 and later only")
+        AndroidCards.set(context, p.optBoolean("on"))
+        return Bus.ok(mapOf("on" to AndroidCards.on))
     }
 
     /** First Use has run. The shell won't launch it again, and asks for storage itself from then on if it is missing. */
     private fun firstUseDone(): String {
         setFirstUseDone(context)
-        // First Use had its Running in the Background page; the shell doesn't put it up again.
+        // First Use had its Running in the Background page, and its Android cards page; the
+        // shell doesn't put them up again.
         setBackgroundAsked(context)
+        AndroidCards.setAsked(context)
         shell.onFirstUseDone()
         return Bus.ok()
     }
 
     // ---- the environment ----
 
-    private fun environment(): String {
+    /** What Lunacy runs on; Android cards' state only for Lunacy's own apps ([own]), as in permissions/status. */
+    private fun environment(own: Boolean): String {
         val j = JSONObject().put("returnValue", true)
         j.put("lunacy", JSONObject()
             .put("version", versionName()).put("build", versionCode())
@@ -405,6 +454,8 @@ class LunacyService(
         // leaves them to Lunacy's side bands; Screen & Lock says which (EdgeSwipe).
         j.put("navigationMode", if (org.webosarchive.lunacy.shell.EdgeSwipe.gestureNavigation(context)) "gesture" else "buttons")
         j.put("androidNotifications", AndroidNotifications.accessGranted(context))
+        // Android apps in cards, where this Android can have them (Screen & Lock's Cards).
+        if (own && AndroidCards.supported) j.put("androidCards", AndroidCards.status(context))
         // A notification light to blink (Screen & Lock's Blink Notifications, NotificationLight).
         j.put("notificationLight", org.webosarchive.lunacy.shell.NotificationLight.deviceHasLight())
         j.put("software", FixedViewport.describe(context, registry.apps.filter { it.androidComponent == null }.sortedBy { it.title.lowercase() }))
@@ -755,7 +806,7 @@ class LunacyService(
         /** Bundled apps that host an account's setup page ([hostsAccountPages]). */
         private val ACCOUNT_PAGE_HOSTS = setOf("com.palm.app.contacts", "com.palm.app.calendar", "com.palm.app.accounts")
         /** What permissions/request takes: its `when`, in order. */
-        private val PERMISSIONS = listOf("storage", "location", "contacts", "calendar", "systemSettings", "background", "homeLauncher", "notifications")
+        private val PERMISSIONS = listOf("storage", "location", "contacts", "calendar", "systemSettings", "background", "homeLauncher", "notifications", "androidCards")
         private val STORAGE = listOf(android.Manifest.permission.READ_EXTERNAL_STORAGE, android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
         /**
          * Location: Android names the Wi-Fi networks around only to an app with it (SystemControls),

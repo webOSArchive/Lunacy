@@ -1,9 +1,11 @@
 package org.webosarchive.lunacy.shell
 
 import android.content.Context
+import org.webosarchive.lunacy.card.AndroidCards
 
 /**
- * Screen & Lock's "Use Android Cards", off by default: every app's card opens as an Android task
+ * Screen & Lock's Cards on "Android Cards" ("Use Android Cards", a switch of its own, before
+ * Android apps in webOS cards joined it), off by default: every app's card opens as an Android task
  * of its own ([SpunOut], [CardActivity]) instead of in the shell's card view, from the launcher,
  * the dock, Just Type and Android's home screen alike. The shell stays as the launcher.
  *
@@ -12,6 +14,9 @@ import android.content.Context
  * in each spun-out card (codepoet, 2026-12-06). Windows already open keep the front they
  * were made in; only what opens next follows the setting. Dashboards, alerts and banners are
  * the exception: they go where the setting says whichever front opened them (LunaSystem.notesFront).
+ *
+ * Its opposite, Android's apps in the shell's card view (AndroidCards), is never on with it:
+ * apps of both kinds would trade switchers. Turning either on turns the other off.
  */
 object SpunOutCards {
     private const val PREFS = "spunoutcards"
@@ -22,6 +27,7 @@ object SpunOutCards {
 
     fun setOn(context: Context, on: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY, on).apply()
+        if (on && AndroidCards.on) AndroidCards.set(context, false)
         changed()
     }
 

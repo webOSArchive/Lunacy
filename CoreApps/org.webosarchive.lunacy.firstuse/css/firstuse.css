@@ -120,6 +120,22 @@ body {
 	font-size: 16px;
 	color: rgba(255,255,255,0.8);
 }
+/* One of three choices: its check mark, name and what it does. */
+.firstuse .choice {
+	margin: 0 0 12px 0;
+}
+.firstuse .choice .enyo-checkbox {
+	margin: 0 12px 0 0;
+}
+.firstuse .choice-name {
+	font-size: 20px;
+	line-height: 1.3em;
+}
+.firstuse .choice-text {
+	font-size: 16px;
+	line-height: 1.3em;
+	color: rgba(255,255,255,0.8);
+}
 .firstuse .ok {
 	color: rgba(255,255,255,0.9);
 	line-height: 25px;

@@ -100,6 +100,9 @@ class LocationService(
         }
     }
 
+    // Lint stops seeing the manifest's location permissions for API 21-22 once a minSdk 24
+    // library is merged in (Shizuku's API, for Android cards): removeUpdates needs none anyway.
+    @Suppress("MissingPermission")
     fun close() {
         if (current === this) current = null
         main.removeCallbacksAndMessages(null)

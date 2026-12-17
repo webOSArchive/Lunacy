@@ -5,6 +5,7 @@ import android.os.Handler
 import android.util.Log
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.FrameLayout
+import org.webosarchive.lunacy.card.AndroidTaskWindow
 import org.webosarchive.lunacy.card.AppRegistry
 import org.webosarchive.lunacy.card.AppServer
 import org.webosarchive.lunacy.card.AppWindow
@@ -230,11 +231,13 @@ class CardHost(private val activity: Activity, private val host: Host, private v
         val emu = if (!w.emulated) null else Pair(
             luna.px(EmulatedCard.WIDTH.toFloat()).toInt(),
             luna.px((EmulatedCard.HEIGHT - DeviceProfile.TOUCHPAD.positiveSpaceTopPadding).toFloat()).toInt())
+        // An Android app's card has its launcher tile, which isn't in the registry.
+        val app = (w as? AndroidTaskWindow)?.app ?: host.registry.get(w.appId)
         val card = Card(activity, w, luna.px(CardLayer.Params.CORNER), emu,
             if (emu == null) null else luna.image("emucard-device-frame.png"),
             // webOS held the card's space with the app's own icon until it had drawn.
-            if (splash) host.registry.get(w.appId)?.let { CardSplash(activity, luna, luna.splashIcon(it)) } else null,
-            if (emu == null) null else luna, host.registry.get(w.appId)?.title ?: w.appId)
+            if (splash) app?.let { CardSplash(activity, luna, luna.splashIcon(it)) } else null,
+            if (emu == null) null else luna, app?.title ?: w.appId)
         // The emulated card's own chrome: its title is the app menu, its strip the back gesture,
         // its button the keyboard (EmulatedCardWindow).
         card.onChrome = { action ->

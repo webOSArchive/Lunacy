@@ -100,6 +100,8 @@ class AppLifecycleTest {
         var low = false
         override fun addedLaunchPoint(id: String) = launchPoints[id]
         override fun openedOutside(id: String) = id in outside
+        val cardApps = HashMap<String, AppInfo>()
+        override fun cardApp(id: String) = cardApps[id]
         override fun openedInstead(app: AppInfo) = app.androidSettings.isNotEmpty()
         override fun newWindow(app: AppInfo, emulated: Boolean) = Window(app.id).also { made += it to emulated }
         override fun newNativeWindow(app: AppInfo) = if (nativeRuns) Window(app.id, native = true) else { banners += "can't run ${app.id}"; null }
@@ -343,6 +345,15 @@ class AppLifecycleTest {
         lifecycle.launch("android:com.example")
         lifecycle.launch("no.such.app")
         assertTrue(lifecycle.apps.isEmpty())
+    }
+
+    @Test fun aTileThePlatformRunsInACardOpensThereNotOutside() {
+        val app = registry.get("com.example.native")!!
+        host.outside += app.id
+        host.cardApps[app.id] = app
+        lifecycle.launch(app.id)
+        assertTrue(windowsOf(app.id).single().native)
+        assertEquals(windowsOf(app.id), screen.cards)
     }
 
     @Test fun aNativeAppRunsInACardOrSaysWhyNot() {

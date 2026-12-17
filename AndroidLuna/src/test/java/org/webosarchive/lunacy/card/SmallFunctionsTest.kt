@@ -35,6 +35,22 @@ class SmallFunctionsTest {
         assertFalse(e.getBoolean("returnValue")); assertEquals(-1, e.getInt("errorCode")); assertEquals("x", e.getString("errorText"))
     }
 
+    @Test fun androidCardsStage() {
+        fun stage(shizuku: String?, running: Boolean = false, allowed: Boolean = false, refused: Boolean = false, attached: Boolean = false) =
+            AndroidCards.stage(shizuku, running, allowed, refused, attached)
+        assertEquals(AndroidCards.Stage.MISSING, stage(null))
+        // Official Shizuku, and thedjchi's fork, are another Shizuku even when running and allowed.
+        assertEquals(AndroidCards.Stage.OTHER, stage("13.6.0.r1086.2650830c", running = true, allowed = true, attached = true))
+        assertEquals(AndroidCards.Stage.OTHER, stage("13.7.0-thedjchi"))
+        assertEquals(AndroidCards.Stage.OTHER, stage(""))
+        assertEquals(AndroidCards.Stage.STOPPED, stage("14.0.38-next"))
+        assertEquals(AndroidCards.Stage.STOPPED, stage("14.0.38-beta-next", allowed = true))
+        assertEquals(AndroidCards.Stage.ALLOW, stage("14.0.38-next", running = true))
+        assertEquals(AndroidCards.Stage.REFUSED, stage("14.0.38-next", running = true, refused = true))
+        assertEquals(AndroidCards.Stage.START, stage("14.0.38-next", running = true, allowed = true))
+        assertEquals(AndroidCards.Stage.READY, stage("14.0.38-next", running = true, allowed = true, attached = true))
+    }
+
     @Test fun lineSeparatorsAreEscapedForScripts() {
         assertEquals("a\\u2028b\\u2029c", jsSafe("a b c"))
     }

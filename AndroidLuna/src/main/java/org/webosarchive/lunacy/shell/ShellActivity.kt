@@ -5,7 +5,9 @@ import android.os.Bundle
 import android.util.Log
 import android.view.WindowManager
 import org.json.JSONObject
+import org.webosarchive.lunacy.card.AndroidCards
 import org.webosarchive.lunacy.card.AndroidNotifications
+import org.webosarchive.lunacy.card.AndroidTaskWindow
 import org.webosarchive.lunacy.card.AppInfo
 import org.webosarchive.lunacy.card.AppServer
 import org.webosarchive.lunacy.card.AppWindow
@@ -157,9 +159,12 @@ class ShellActivity : Activity(), WindowHost, LunaSystem.ForegroundUi {
     /** A launch point an app added (applicationManager/addLaunchPoint), by its tile's id. */
     fun addedLaunchPoint(id: String): LaunchPoint? = addedById[id]?.launchPoint
 
+    /** An Android app's tile, or a pinned shortcut's, by its id. */
+    fun androidTile(id: String): AppInfo? = androidById[id]
+
     /** An Android app or a shortcut pinned to Android's home screen, by its tile's id: Android opens it. */
     fun openAndroidTile(id: String): Boolean {
-        launchAndroid(androidById[id] ?: return false)
+        launchAndroid(androidTile(id) ?: return false)
         return true
     }
 
@@ -313,6 +318,7 @@ class ShellActivity : Activity(), WindowHost, LunaSystem.ForegroundUi {
         watchingPackages = true
         PinnedShortcuts.onChanged = ::shortcutsChanged
         NotificationIcons.onChanged = ::notificationIconsChanged
+        AndroidCards.shell = androidCardsShell
         if (android.os.Build.VERSION.SDK_INT >= 26) watchShortcuts()
         chrome.buildShell()
         sys.universalSearch?.let { chrome.searchReady(it) }
@@ -357,6 +363,7 @@ class ShellActivity : Activity(), WindowHost, LunaSystem.ForegroundUi {
         if (watchingPackages) { unregisterReceiver(packageReceiver); watchingPackages = false }
         if (PinnedShortcuts.onChanged == ::shortcutsChanged) PinnedShortcuts.onChanged = null
         if (NotificationIcons.onChanged == ::notificationIconsChanged) NotificationIcons.onChanged = null
+        if (AndroidCards.shell === androidCardsShell) AndroidCards.shell = null
         shortcutWatch?.let { if (android.os.Build.VERSION.SDK_INT >= 26) (getSystemService(LAUNCHER_APPS_SERVICE) as android.content.pm.LauncherApps).unregisterCallback(it as android.content.pm.LauncherApps.Callback) }
         // The shell's windows go with it, and with no spun-out card left the whole system
         // stops (LunaSystem.detachShell): Android re-creates the activity for a language
@@ -532,6 +539,32 @@ class ShellActivity : Activity(), WindowHost, LunaSystem.ForegroundUi {
     fun startForResult(intent: android.content.Intent) = runCatching { startActivityForResult(intent, HOME_ROLE_REQUEST) }.isSuccess
 
     // ---- apps ----
+
+    /**
+     * Android cards' answers to what Android's tasks do (AndroidCards.Shell). An app that came up
+     * over the shell on Android's own display goes into its card, as webOS brought an app's card
+     * forward from its dashboard: the shell comes forward over it, so the card has a screen to be
+     * drawn on, and the card, opened or brought forward, takes the app's task. The app's own
+     * launcher tile says which card; an app without one, or that doesn't open in a card, stays
+     * where it is. A card whose display took the focus without a touch comes forward.
+     */
+    private val androidCardsShell = object : AndroidCards.Shell {
+        override fun outside(pkg: String, task: Int) {
+            val main = packageManager.getLaunchIntentForPackage(pkg)?.component
+            val tile = main?.let { androidById[AndroidApps.PREFIX + it.flattenToShortString()] }
+                ?: androidById.values.firstOrNull { it.androidComponent?.packageName == pkg && it.androidShortcut == null }
+            // Over the lock screen (an alarm, a call) a card couldn't be seen.
+            if (tile == null || !AndroidCards.opensInCard(tile) || (getSystemService(KEYGUARD_SERVICE) as android.app.KeyguardManager).isKeyguardLocked) return
+            (getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager).moveTaskToFront(taskId, 0)
+            lifecycle.launch(tile.id)
+            (lifecycle.apps[tile.id]?.firstOrNull() as? AndroidTaskWindow)?.adopt(task)
+        }
+
+        override fun focused(display: Int) {
+            val card = lifecycle.windows.filterIsInstance<AndroidTaskWindow>().firstOrNull { it.displayId == display } ?: return
+            card.tookFocus { lifecycle.launch(card.appId) }
+        }
+    }
 
     /** An Android app or a pinned shortcut, which Android opens. */
     private fun launchAndroid(a: AppInfo) {

@@ -8,3 +8,9 @@
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
 }
+
+# Android cards' CardShell, which Shizuku loads by name in a process of its own, with its
+# (Context) constructor (card/ShizukuCards.kt): nothing in Lunacy constructs it.
+-keep class org.webosarchive.lunacy.card.CardShell {
+    public <init>(android.content.Context);
+}

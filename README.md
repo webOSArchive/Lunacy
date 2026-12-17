@@ -170,7 +170,7 @@ To pin a webOS app to an alternate Android Launcher, use **Software Manager**, f
 
 #### Android Cards
 
-If you'd rather multi-task the Android way, turn on **Use Android Cards** in **Screen & Lock**. Each webOS app then opens as its own card in Android's recent apps, instead of in webOS's card view, whether it's launched from Lunacy's launcher, Just Type or a pinned icon on another launcher.
+If you'd rather multi-task the Android way, set **Cards** to **Android Cards** in **Screen & Lock**. Each webOS app then opens as its own card in Android's recent apps, instead of in webOS's card view, whether it's launched from Lunacy's launcher, Just Type or a pinned icon on another launcher.
 
 - Each card keeps the webOS status bar at the top: tap (or swipe down on) the app's title to open its App Menu.
 - Android's Back button works like webOS's back gesture: it goes back within the app, and leaves the app from its first screen.
@@ -178,6 +178,8 @@ If you'd rather multi-task the Android way, turn on **Use Android Cards** in **S
 - Lunacy itself stays as the launcher, and Exhibition still starts in Lunacy.
 
 **Caveat:** the setting applies to apps as they open. An app that was already running when you turned it on (including apps that run in the background, like Email, Calendar and Contacts) keeps opening in webOS's card view until it's closed, or Lunacy restarts. If it seems like the setting didn't take, close those apps' cards, or restart Lunacy.
+
+The other way round works too: on Android 14 and later, set **Cards** to **webOS Cards + Android Apps**, and Android apps open in webOS's card view beside webOS apps. It needs [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next), and Lunacy walks you through setting that up.
 
 #### Edge Swipes and Back
 
@@ -187,27 +189,27 @@ While you can tweak as you see fit, depending on your intended use, consider the
 **I want to use my device primarily for modern (TouchPad or later) webOS apps and simulation**
 - Set Lunacy as your default Launcher
 - Turn 3-button navigation on in Android
-- Turn Use Android Cards off in webOS
+- Set Cards to webOS Cards in webOS
 - Turn Edge Swipe for Home on in webOS
 - Use the left or right edge of your screen for webOS task switching, use the bottom edge of your screen to access Android
 
 **I want to use my device primarily for legacy (Mojo or phone) webOS apps and simulation**
 - Set Lunacy as your default Launcher
 - Turn 3-button navigation on in Android
-- Turn Use Android Cards off in webOS
+- Set Cards to webOS Cards in webOS
 - Turn Edge Swipe for Home off in webOS
 - Use the left or right edge of your screen to go back in an app, or invoke the webOS task manager, use the bottom edge of your screen to access Android
 
 **I want to mix webOS and Android apps**
 - Set Lunacy as your default Launcher, if you prefer -- OR pin your favorite webOS apps to your Android Launcher
 - Turn Gesture navigation on in Android
-- Turn Use Android Cards on in webOS
+- Set Cards to Android Cards in webOS
 - Turn Edge Swipe for Home on in webOS
 - Use the left or right edge of your screen to go back in an app, or invoke the webOS task manager, use the bottom edge of your screen to access Android
 
 **All configuration options**
 
-| Use Android Cards | Android navigation | Edge Swipe for Home | Edge swipe | Back button |
+| Android Cards | Android navigation | Edge Swipe for Home | Edge swipe | Back button |
 |---|---|---|---|---|
 | Off | Gesture | On | Home (card view) | — |
 | Off | Gesture | Off | webOS Back | — |

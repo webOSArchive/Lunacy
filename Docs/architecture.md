@@ -63,7 +63,8 @@ What this target means:
   "Modify system settings" opens Android's own screen; the home screen asks for the home role
   from Android 10, and opens the Home settings before that; `notifications` opens Android's
   Notification access, Lunacy's own entry there from Android 11, since Android grants it on
-  that screen alone) and `firstUse/done`. A page that
+  that screen alone; `androidCards`, from Android 14, opens what setting up Android apps
+  in cards needs next, luna-deltas A31) and `firstUse/done`. A page that
   waits on something granted on Android's own screen asks for the status again every couple
   of seconds while it waits. Only Lunacy's own
   apps may call the last two. After it has run, the shell asks for storage itself at startup
@@ -769,6 +770,34 @@ so it has no icon but still runs, still answers `listApps` and can still be laun
   refused write in a run opens Android's "Modify system settings" screen for Lunacy
   (`DisplayService.write`). That write still fails, and the bus says so; the ones after the
   user allows it take.
+- **Android cards' shell-user helper (ratchet item).** Android 14 and later. `card/CardShell.kt`
+  runs as the shell user (or root) in Shizuku-Next's user service, and makes public, trusted
+  displays for Android apps' cards, launches them there, injects their touches, gives the
+  focus back to Lunacy's display, and watches Android's tasks for apps opened over Lunacy,
+  which it moves into their cards; it answers Lunacy's uid alone. It also hands Lunacy a
+  mirror of each card's display (`IWindowManager.mirrorDisplay`, which needs the shell user's
+  `READ_FRAME_BUFFER`), only of a display it made itself, which the card shows so that the
+  screen applies Android's colour transforms once (2026-11-27), and cuts and turns the mirror as
+  the card is cut and turned, round corners and a group's fan (SHAPE): SurfaceFlinger drops any
+  turn but a quarter turn from a caller without `ACCESS_SURFACE_FLINGER` or
+  `ROTATE_SURFACE_FLINGER` (`layer_state_t::sanitize`), and only the shell user has one; SHAPE
+  carries the vsync id of Lunacy's frame, for SurfaceFlinger to hold the turn to that frame. The
+  mirror is composed on the screen, a secure display, so a window an app marks secure, which a
+  non-secure display left black, now shows in its card on the screen, as it would on Android's
+  own display. The first card's SurfaceView makes Lunacy's window translucent (its request for
+  a transparent region), and it stays so while Lunacy runs. Shizuku's "Allow" is per uid and outlives Android cards' switch, so
+  whatever holds Shizuku's binder with Lunacy's uid is one hop from the shell user while it
+  stands; revoke it in Shizuku-Next, which force-stops Lunacy. Shizuku's own provider hands
+  that binder to any process of the uid that asks, and takes one from any, which would
+  include package scripts, JS services and PDK binaries (a stand-in server while Shizuku is
+  down would get the cards' pictures and touches); Lunacy's (`ShizukuCardsProvider`) refuses
+  both from its own uid, and only the shell's process holds the binder. The exported shell's
+  `launch` extra lets any app open a tile, and so an Android app in a card, as it could open
+  the app itself. In a debug build any app on the device can also run commands as Lunacy:
+  the `sh` and `rawsh` extras run them for whoever sends them. Android doesn't tell an activity who started it, so these can't be limited to
+  adb. A public display can be launched onto by other apps too. Shizuku's provider library
+  asks for `moe.shizuku.manager.permission.API_V23` on every Android, so Lunacy is in
+  Shizuku's list of apps below Android 14 too, where it never asks.
 - **A foreground service with no type (ratchet item).** `shell/BackgroundService` keeps a
   Lunacy that isn't the home app running while it has mail (luna-deltas B24). Lunacy targets
   below Android 14, so it declares no `foregroundServiceType`; targeting 34 or later needs one

@@ -93,13 +93,29 @@ enyo.kind({
 								{ name: "hostWallpaperText", showing: false, content: $L("Android's home and lock screens show this wallpaper too."), className: "accounts-gestures-text" },
 
 								// ** Multitasking section
-								// [Lunacy] Use Android Cards: each app's card an Android task of its own, opt-in (codepoet, 2026-12-06).
+								// [Lunacy] Cards: where apps' cards are. webOS's own card view; that with Android's apps
+								// in it too, from Android 14 (Docs/luna-deltas.md A31; offered by handleGetEnvironment);
+								// or Android's recent apps, each webOS app a task of its own, opt-in (B26; codepoet,
+								// 2026-12-06, as a "Use Android Cards" switch). One choice, as the last two are opposites.
 								{
 									kind: "RowGroup", name: "spunOutGroup", showing: false, caption: $L("Multitasking"), components: [
 										{
 											kind: "Item", tapHighlight: false, layoutKind: "HFlexLayout", components: [
-												{ flex: 1, content: $L("Use Android Cards") },
-												{ kind: "ToggleButton", name: "spunOutCards", state: false, onChange: "toggleSpunOutCards" }
+												{ flex: 1, content: $L("Cards") },
+												{
+													kind: "ListSelector", value: "webos", name: "cardsSelector", onChange: "handleCardsChange", items: [
+														{ caption: $L('webOS Cards'), value: 'webos' },
+														{ caption: $L('Android Cards'), value: 'android' }
+													]
+												}
+											]
+										},
+										// [Lunacy] Android's apps chosen and Shizuku-Next not there for them: what is
+										// wrong, and First Use's page for it.
+										{
+											kind: "Item", name: "shizukuItem", showing: false, tapHighlight: true, layoutKind: "HFlexLayout", onclick: "setUpShizuku", components: [
+												{ flex: 1, name: "shizukuText" },
+												{ content: $L("Set Up") }
 											]
 										},
 										{
@@ -111,7 +127,7 @@ enyo.kind({
 										}
 									],
 								},
-								{ name: "spunOutText", showing: false, content: $L("When Android Cards are enabled, each webOS app opens in its own card."), className: "accounts-gestures-text" },
+								{ name: "spunOutText", showing: false, content: $L("With webOS Cards, apps open in Lunacy's card view. With Android Cards, each webOS app opens in its own card in Android's recent apps."), className: "accounts-gestures-text" },
 								{ name: "edgeSwipeText", showing: false, content: $L("When edge swipe is enabled, swiping from the left or right edge of the screen sends a webOS Home button event to the focused webOS app."), className: "accounts-gestures-text" },
 
 								// ** Notifications section
@@ -131,7 +147,7 @@ enyo.kind({
 												{ kind: "ToggleButton", name: "androidNotifications", state: false, onChange: "toggleAndroidNotifications" }
 											]
 										},
-										// [Lunacy] Dashboards and popup alerts in the card in front, on by default with Use Android Cards (codepoet, 2026-12-09).
+										// [Lunacy] Dashboards and popup alerts in the card in front, on by default with Android Cards (codepoet, 2026-12-09).
 										{
 											kind: "Item", name: "cardNotificationsItem", showing: false, tapHighlight: false, layoutKind: "HFlexLayout", components: [
 												{ flex: 1, content: $L("Notifications in Android Cards") },
@@ -234,11 +250,14 @@ enyo.kind({
 				{ name: "setLayout", method: "system/setLayout", onResponse: "handleSetLayout" },
 				{ name: "setHostWallpaper", method: "system/setHostWallpaper", onResponse: "handleSetHostWallpaper" },
 				{ name: "setNotificationIcons", method: "system/setNotificationIcons", onResponse: "handleSetNotificationIcons" },
-				{ name: "setSpunOutCards", method: "system/setSpunOutCards", onResponse: "handleSetSpunOutCards" },
+				{ name: "setSpunOutCards", method: "system/setSpunOutCards", onResponse: "handleSetCards" },
+				{ name: "setAndroidCards", method: "system/setAndroidCards", onResponse: "handleSetCards" },
 				{ name: "setCardNotifications", method: "system/setCardNotifications", onResponse: "handleSetCardNotifications" },
 				{ name: "openAndroidSettings", method: "android/openSettings", onResponse: "handleOpenAndroidSettings" }
 			]
 		},
+		// [Lunacy] First Use's Android cards page, on its own.
+		{ kind: "PalmService", name: "launchFirstUse", service: "palm://com.palm.applicationManager/", method: "launch" },
 		// [Lunacy] Back from Android's Notification access screen: the switch shows what was chosen there.
 		{ kind: "ApplicationEvents", onWindowActivated: "refreshEnvironment" },
 		{ name: 'imagePicker', kind: "FilePicker", fileType: ["image"], onPickFile: "selectedImageFile" },
@@ -332,7 +351,7 @@ enyo.kind({
 		this.$.edgeSwipeText.setShowing(has("navigationMode"));
 		this.$.spunOutGroup.setShowing(has("spunOutCards"));
 		this.$.spunOutText.setShowing(has("spunOutCards"));
-		// [Lunacy] Notifications in Cards is a part of Use Android Cards: shown while that is on.
+		// [Lunacy] Notifications in Cards is a part of Android Cards: shown while they are chosen.
 		var cardsOn = !!inResponse && inResponse.spunOutCards === true && has("cardNotifications");
 		this.$.cardNotificationsItem.setShowing(cardsOn);
 		this.$.layoutGroup.setShowing(has("layout"));
@@ -343,9 +362,7 @@ enyo.kind({
 		if (inResponse && inResponse.hostWallpaper !== undefined) {
 			this.$.hostWallpaper.setState(inResponse.hostWallpaper);
 		}
-		if (inResponse && inResponse.spunOutCards !== undefined) {
-			this.$.spunOutCards.setState(inResponse.spunOutCards);
-		}
+		if (has("spunOutCards")) { this.showCards(inResponse.spunOutCards, inResponse.androidCards); }
 		if (inResponse && inResponse.cardNotifications !== undefined) {
 			this.$.cardNotifications.setState(inResponse.cardNotifications);
 		}
@@ -390,13 +407,58 @@ enyo.kind({
 			this.$.getEnvironment.call({});
 		}
 	},
-	// [Lunacy] Use Android Cards on or off; the footnotes follow what Lunacy says back.
-	toggleSpunOutCards: function (inSender, inEvent) {
-		this.$.setSpunOutCards.call({ on: inSender.getState() });
+	// [Lunacy] The Cards setting, from the two things it stands for: inSpunOut, webOS apps as
+	// Android's cards, and inAndroid, Android's apps in webOS cards (undefined before Android 14).
+	showCards: function (inSpunOut, inAndroid) {
+		if (inAndroid && !this.androidCardsOffered) {
+			this.androidCardsOffered = true;
+			this.$.cardsSelector.setItems([
+				{ caption: $L('webOS Cards'), value: 'webos' },
+				{ caption: $L('webOS Cards + Android Apps'), value: 'webosandroid' },
+				{ caption: $L('Android Cards'), value: 'android' }
+			]);
+			this.$.spunOutText.setContent($L("With webOS Cards, apps open in Lunacy's card view, and with Android Apps added, Android apps do too, through Shizuku-Next: the first time, Lunacy walks you through setting it up. With Android Cards, each webOS app opens in its own card in Android's recent apps."));
+		}
+		this.cards = inSpunOut ? "android" : inAndroid && inAndroid.on ? "webosandroid" : "webos";
+		this.$.cardsSelector.setValue(this.cards);
+		var left = inAndroid && inAndroid.on && !inAndroid.granted && {
+			missing: $L("Shizuku-Next isn't installed"), other: $L("Another Shizuku is installed"),
+			stopped: $L("Shizuku-Next isn't running"), allow: $L("Shizuku-Next hasn't allowed Lunacy"),
+			refused: $L("Shizuku-Next hasn't allowed Lunacy"), start: inAndroid.trouble && $L("Shizuku-Next can't help Lunacy")
+		}[inAndroid.stage];
+		this.$.shizukuText.setContent(left || "");
+		this.$.shizukuItem.setShowing(!!left);
+		// Android's apps just chosen, and not working yet: straight to First Use's page, which says what is left.
+		var setUp = this.androidCardsSetUp;
+		this.androidCardsSetUp = false;
+		if (setUp && inAndroid && inAndroid.on && !inAndroid.granted && inAndroid.stage != "start") {
+			this.setUpShizuku();
+		}
 	},
-	handleSetSpunOutCards: function (inSender, inResponse) {
+	setUpShizuku: function () {
+		this.$.launchFirstUse.call({ id: "org.webosarchive.lunacy.firstuse", params: { only: "androidCards" } });
+	},
+	// [Lunacy] Either kind turned on turns the other off (SpunOutCards, AndroidCards), so webOS's
+	// own, neither, is the one that was on turned off.
+	handleCardsChange: function (inSender, inValue) {
+		var was = this.cards;
+		this.cards = inValue;
+		this.androidCardsSetUp = inValue == "webosandroid";
+		if (inValue == "android") {
+			this.$.setSpunOutCards.call({ on: true });
+		} else if (inValue == "webosandroid") {
+			this.$.setAndroidCards.call({ on: true });
+		} else if (was == "webosandroid") {
+			this.$.setAndroidCards.call({ on: false });
+		} else {
+			this.$.setSpunOutCards.call({ on: false });
+		}
+	},
+	// The setting and the footnotes follow what Lunacy says back.
+	handleSetCards: function (inSender, inResponse) {
 		if (!inResponse || !inResponse.returnValue) {
-			this.showDialog((inResponse && inResponse.errorText) || $L("Unable to turn Android cards on or off"));
+			this.androidCardsSetUp = false;
+			this.showDialog((inResponse && inResponse.errorText) || $L("Unable to change where cards open"));
 		}
 		this.$.getEnvironment.call({});
 	},

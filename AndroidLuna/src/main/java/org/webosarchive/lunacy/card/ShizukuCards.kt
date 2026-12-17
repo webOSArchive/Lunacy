@@ -219,7 +219,7 @@ object ShizukuCards {
  * apps' package scripts and PDK binaries run as Lunacy's uid. Shizuku's server, as the shell
  * user, root or the system, never does, and Lunacy uses Shizuku in its own process alone.
  *
- * Enabled only while Android cards are on (AndroidCards.set). Even then it doesn't look for
+ * Enabled only while a Shizuku is installed or Android cards are on (AndroidCards.provide). Even then it doesn't look for
  * Sui, Shizuku's root module, as ShizukuProvider would on every start: Android cards are
  * Shizuku-Next's alone.
  */

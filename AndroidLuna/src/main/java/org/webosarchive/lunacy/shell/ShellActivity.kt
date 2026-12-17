@@ -183,6 +183,8 @@ class ShellActivity : Activity(), WindowHost, LunaSystem.ForegroundUi {
             // An update removes the old package and adds the new; wait for the second.
             if (intent.action == android.content.Intent.ACTION_PACKAGE_REMOVED && intent.getBooleanExtra(android.content.Intent.EXTRA_REPLACING, false)) return
             if (pkg == packageName) return
+            // Android cards' provider is there while a Shizuku is (AndroidCards.provide).
+            if (pkg == org.webosarchive.lunacy.card.ShizukuCards.PACKAGE) AndroidCards.shizukuChanged(context)
             androidApps.forget(pkg)
             AndroidNotifications.forget(pkg)
             androidById.keys.filter { it.startsWith("${AndroidApps.PREFIX}$pkg/") }.forEach { luna.forgetIcons(it) }

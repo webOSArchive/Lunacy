@@ -61,7 +61,7 @@ object AndroidCards {
     /** As the owner left them, at the system's start. */
     fun restore(context: Context) {
         if (!supported) return
-        if (prefs(context).getBoolean("on", false)) set(context, true) else provide(context, false)
+        if (prefs(context).getBoolean("on", false)) set(context, true) else provide(context)
     }
 
     /** On or off, kept across restarts. Main thread. */
@@ -69,22 +69,32 @@ object AndroidCards {
         if (on) SpunOutCards.setOn(context, false)
         prefs(context).edit().putBoolean("on", on).apply()
         this.on = on
-        provide(context, on)
+        provide(context)
         if (on) ShizukuCards.start(context) else ShizukuCards.stop()
     }
 
+    /** A Shizuku was installed, updated or removed (ShellActivity's package watch). */
+    fun shizukuChanged(context: Context) { if (supported) provide(context) }
+
     /**
      * Shizuku's provider (ShizukuCardsProvider), where its server hands Lunacy its binder:
-     * there only while Android cards are on, so an owner who never turns them on runs nothing
-     * of Shizuku's (codepoet, 2026-12-17). Disabled in the manifest; Android keeps what is set
-     * here across restarts and updates. Without it Shizuku's binder doesn't come, so turned on
-     * while Shizuku-Next is already running, Lunacy sees it as stopped until it next sends the
-     * binder; First Use's set-up page then starts it again (Stage.STOPPED), which does.
+     * there only while a Shizuku is installed, or Android cards are on, so a device without
+     * one runs nothing of Shizuku's (codepoet, 2026-12-17: not when it isn't needed). Disabled
+     * in the manifest; Android keeps what is set here across restarts and updates.
+     *
+     * Not only while Android cards are on, as first made: Shizuku's server hands a process its
+     * binder once, as it starts (or as the server does), and a process whose provider wasn't
+     * there then never got it. Turned on in a Lunacy that was running, with Shizuku-Next
+     * already up, Android cards waited for a restart of one or the other (measured on the
+     * Fold3, 2026-12-17). With the provider there whenever Shizuku is installed, Lunacy holds
+     * the binder whatever the order; nothing is asked of Shizuku until Android cards are on
+     * (ShizukuCards.start).
      */
-    private fun provide(context: Context, on: Boolean) {
+    private fun provide(context: Context) {
         val pm = context.packageManager
         val provider = ComponentName(context, ShizukuCardsProvider::class.java)
-        val want = if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+        val shizuku = runCatching { pm.getPackageInfo(ShizukuCards.PACKAGE, 0) }.isSuccess
+        val want = if (on || shizuku) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
         if (pm.getComponentEnabledSetting(provider) != want)
             runCatching { pm.setComponentEnabledSetting(provider, want, PackageManager.DONT_KILL_APP) }
     }

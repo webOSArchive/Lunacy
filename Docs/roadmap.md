@@ -992,8 +992,11 @@ starting; some may have been settled since without a note. All of it comes after
   section goes on to Notifications in Cards off and on, the layout changed, and Use Android
   Cards off, each with a dashboard showing: all pass on the Fold3. The layout step found a bug
   of its own: a spun-out card in front went black at a layout change (fixed the same day,
-  fix-log.md). Still to see: a real fold to the cover screen, and Android apps in cards
-  (webOS Cards + Android Apps) chosen and left with an Android app open. Lunacy restarted with
+  fix-log.md). Android apps in cards turned on and off with an Android app open (Fold3): the
+  card closes, its display goes, no crash. That check found Shizuku's provider had to be there
+  whenever a Shizuku is installed, not only while Android cards are on (AndroidCards.provide):
+  Shizuku hands a process its binder once, so turned on in a running Lunacy they waited for a
+  restart. Still to see: a real fold to the cover screen. Lunacy restarted with
   the F-Droid update while Use Android Cards was off, so the Android Notifications app started
   in the shell's front, and a window keeps the front it was made in: every dashboard it opened
   stayed in the shell's area along the bottom, and the spun-out card in front had none (a view

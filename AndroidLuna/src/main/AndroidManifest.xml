@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <!-- Shizuku's API (Android cards, card/ShizukuCards.kt) says minSdk 23 and 24; its provider,
-         the only way in, is enabled only while Android cards are on (AndroidCards.set). -->
+         the only way in, is enabled only while a Shizuku is installed (AndroidCards.provide). -->
     <uses-sdk tools:overrideLibrary="rikka.shizuku.api, rikka.shizuku.provider, rikka.shizuku.shared, rikka.shizuku.aidl" />
     <!-- Before Android 8, how a webOS app is pinned to Android's own home screen
          (shell/HomeScreenPins.kt). A normal permission. -->
@@ -161,9 +161,9 @@
             android:grantUriPermissions="true" />
         <!-- Where Shizuku hands Lunacy its binder, for Android cards (card/ShizukuCards.kt), as
              Shizuku's API asks. Only a holder of INTERACT_ACROSS_USERS_FULL (the system, and
-             Shizuku's server as the shell user or root) can reach it. Disabled until the owner turns Android cards on (Android 14 and
-             later), and again when they turn them off (AndroidCards.set): with them off, nothing
-             of Shizuku is created when Lunacy starts. -->
+             Shizuku's server as the shell user or root) can reach it. Disabled; enabled on Android 14 and later while a Shizuku is
+             installed or Android cards are on (AndroidCards.provide): without one, nothing of
+             Shizuku is created when Lunacy starts. -->
         <provider android:name=".card.ShizukuCardsProvider"
             android:authorities="${applicationId}.shizuku"
             android:enabled="false"

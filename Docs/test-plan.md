@@ -327,11 +327,12 @@ libSDL_cinema, and a hybrid's plug-in. No app in the corpus uses SDL 2: the PDK 
       again on Home, on returning to Lunacy, on a fold, or when Exhibition starts it; with
       Sounds & Alerts' System Sounds off, it doesn't play at all.
 - [ ] Android cards ask nothing unasked: on an Android 14 or later device, a fresh install's First
-      Use has no Cards page, an update from an earlier build puts no page up, and with them off
-      `adb shell pm dump org.webosarchive.lunacy | grep -A2 ShizukuCardsProvider` (`.test` on a
-      debug build) shows the
-      provider disabled. Turned on with Shizuku-Next already running, the set-up page says
-      whether Lunacy has Shizuku's binder (running) or asks to start it again (stopped).
+      Use has no Cards page, an update from an earlier build puts no page up, and with no Shizuku
+      installed `adb shell dumpsys activity providers | grep ShizukuCards` shows nothing once
+      Lunacy has started (the provider is disabled). With Shizuku-Next installed and running
+      before Lunacy starts, and Android cards then chosen in Screen & Lock, the card shell
+      attaches at once (`adb logcat -s LunacyCard`: "card shell attached"), with no set-up
+      page beyond Shizuku-Next's question.
 - [ ] Android apps in cards, on an Android 14 or later device ([luna-deltas.md](luna-deltas.md)
       A31), from no Shizuku: in Screen & Lock's Cards choose webOS Cards + Android Apps, and
       follow the page it opens through Shizuku-Next's install, start and question, and turn on Start on boot in Shizuku-Next's

@@ -1398,7 +1398,7 @@ corpus survey says how many apps this phase can reach, and whether it is worth d
   - **Running Android apps have no cards.** Switching between them is Android's Recents,
     so "alongside webOS cards" isn't met. This is the largest gap. On Android 14 and later an
     app opened from Lunacy's launcher runs live in a card (2026-11-23), on a display made by
-    a helper running as the shell user in Shizuku-Next, which First Use sets up
+    a helper running as the shell user in Shizuku-Next, set up from Screen & Lock's Cards
     (`card/AndroidCards.kt`; [luna-deltas.md](luna-deltas.md), A31), with Android's keyboard,
     and apps opened over Lunacy by notifications or other apps moving into cards
     (2026-11-27). Not yet Android 5 to 13. The other way round, webOS apps in Android's

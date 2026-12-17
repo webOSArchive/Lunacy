@@ -1,6 +1,8 @@
 package org.webosarchive.lunacy.card
 
+import android.content.ComponentName
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Binder
 import android.os.Build
 import android.os.Handler
@@ -58,7 +60,8 @@ object AndroidCards {
 
     /** As the owner left them, at the system's start. */
     fun restore(context: Context) {
-        if (supported && prefs(context).getBoolean("on", false)) set(context, true)
+        if (!supported) return
+        if (prefs(context).getBoolean("on", false)) set(context, true) else provide(context, false)
     }
 
     /** On or off, kept across restarts. Main thread. */
@@ -66,12 +69,25 @@ object AndroidCards {
         if (on) SpunOutCards.setOn(context, false)
         prefs(context).edit().putBoolean("on", on).apply()
         this.on = on
+        provide(context, on)
         if (on) ShizukuCards.start(context) else ShizukuCards.stop()
     }
 
-    /** Whether First Use's page has been up, so the shell doesn't put it up again (ShellActivity.afterFirstUse). */
-    fun asked(context: Context) = prefs(context).getBoolean("asked", false)
-    fun setAsked(context: Context) = prefs(context).edit().putBoolean("asked", true).apply()
+    /**
+     * Shizuku's provider (ShizukuCardsProvider), where its server hands Lunacy its binder:
+     * there only while Android cards are on, so an owner who never turns them on runs nothing
+     * of Shizuku's (codepoet, 2026-12-17). Disabled in the manifest; Android keeps what is set
+     * here across restarts and updates. Without it Shizuku's binder doesn't come, so turned on
+     * while Shizuku-Next is already running, Lunacy sees it as stopped until it next sends the
+     * binder; First Use's set-up page then starts it again (Stage.STOPPED), which does.
+     */
+    private fun provide(context: Context, on: Boolean) {
+        val pm = context.packageManager
+        val provider = ComponentName(context, ShizukuCardsProvider::class.java)
+        val want = if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+        if (pm.getComponentEnabledSetting(provider) != want)
+            runCatching { pm.setComponentEnabledSetting(provider, want, PackageManager.DONT_KILL_APP) }
+    }
 
     /** How far setting them up has got: what First Use's page asks of the owner next (LunacyService). */
     enum class Stage { MISSING, OTHER, STOPPED, ALLOW, REFUSED, START, READY }

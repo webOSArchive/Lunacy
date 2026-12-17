@@ -25,7 +25,7 @@ task of its own, shown where Lunacy's environment has it (2026-12-06; Docs/luna-
 edge toggle, now "Edge Swipe for Home", is in Multitasking, with a line saying what it does with
 Android's navigation (B15's one rule), Notifications in Android Cards is in Notifications, Palm's
 Notifications group is titled Notification Light, and the source is reformatted. From Android 14
-Android's apps can open in webOS cards, set up on First Use's page through Shizuku-Next (2026-11-23; Docs/luna-deltas.md A31),
+Android's apps can open in webOS cards, set up through Shizuku-Next on First Use's page, which only this setting opens (2026-11-23; Docs/luna-deltas.md A31),
 and since 2026-12-16 Multitasking's one Cards setting chooses webOS Cards, webOS Cards + Android
 Apps or Android Cards, in place of the "Use Android Cards" switch, with a row
 under it that says what Shizuku-Next still lacks and opens that page. They are the only non-Palm things in the app, marked [Lunacy]

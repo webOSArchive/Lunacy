@@ -601,12 +601,9 @@ class LunaSystem private constructor(private val app: Application) {
             // System menu would put it up unexplained (codepoet, 2026-11-07). The page asks, and
             // that marks it asked; one page per start, so after the background page if both.
             launch(LunacyService.FIRST_USE_APP, JSONObject().put("only", "location"))
-        } else if (AndroidCards.supported && !AndroidCards.asked(app) && !AndroidCards.on && !SpunOutCards.isOn(app)) {
-            // Likewise the Cards page, for an install whose First Use came before it, and which
-            // hasn't chosen in Screen & Lock already.
-            AndroidCards.setAsked(app)
-            launch(LunacyService.FIRST_USE_APP, JSONObject().put("only", "cards"))
         }
+        // Android apps in cards (AndroidCards) are never put to the owner unasked: they need an
+        // app from outside Lunacy, and Screen & Lock is where they are chosen (codepoet, 2026-12-17).
         val prefs = java.io.File(webos.root, "var/luna/preferences")
         val ranFirstUse = java.io.File(prefs, "ran-first-use")
         val profileMade = java.io.File(prefs, "first-use-profile-created")

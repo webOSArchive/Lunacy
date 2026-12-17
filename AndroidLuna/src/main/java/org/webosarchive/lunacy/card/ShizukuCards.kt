@@ -218,8 +218,15 @@ object ShizukuCards {
  * from any (its sendBinder, which a stand-in server could use while Shizuku is down); webOS
  * apps' package scripts and PDK binaries run as Lunacy's uid. Shizuku's server, as the shell
  * user, root or the system, never does, and Lunacy uses Shizuku in its own process alone.
+ *
+ * Enabled only while Android cards are on (AndroidCards.set). Even then it doesn't look for
+ * Sui, Shizuku's root module, as ShizukuProvider would on every start: Android cards are
+ * Shizuku-Next's alone.
  */
 class ShizukuCardsProvider : ShizukuProvider() {
+    // Before onCreate, which is where ShizukuProvider would start Sui.
+    companion object { init { disableAutomaticSuiInitialization() } }
+
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? =
         if (method == ShizukuProvider.METHOD_GET_BINDER || Binder.getCallingUid() == Process.myUid()) null
         else super.call(method, arg, extras)

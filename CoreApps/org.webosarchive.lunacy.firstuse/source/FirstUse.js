@@ -10,10 +10,11 @@
  * Android's battery optimisation to keep running in the background. Two more are the
  * owner's choices rather than permissions, offered on every Android version: Android's
  * Notification access, so Android apps' notifications show the webOS way, and Lunacy as the
- * home screen. From Android 14 there is one more, where apps' cards are, Screen & Lock's
- * Cards. Android's apps in webOS cards need Shizuku-Next, an app the owner installs and
- * starts, that lets Lunacy do what Android keeps for itself: a page after it, only for
- * that choice. The pages that don't apply on this Android version are skipped: Android 5
+ * home screen. From Android 14, Screen & Lock's Cards can put Android's apps in webOS cards,
+ * which needs Shizuku-Next, an app the owner installs and starts, that lets Lunacy do what
+ * Android keeps for itself. Its set-up page, and the choice of cards, are never in the run
+ * of pages: only Screen & Lock opens them, each on its own (`only`), for an owner who chose
+ * that (codepoet, 2026-12-17). The pages that don't apply on this Android version are skipped: Android 5
  * granted the permissions at install, so there it is a welcome, those two and a Done.
  *
  * Everything it asks is Lunacy's own service, palm://org.webosarchive.lunacy/: permissions
@@ -123,7 +124,7 @@ enyo.kind({
 				]}
 			]},
 			// Where apps' cards are (Docs/luna-deltas.md, A31 and B26), from Android 14: the same
-			// three choices as Screen & Lock's Cards, asked before anything is set up for one.
+			// three choices as Screen & Lock's Cards. Only ever on its own (only: "cards").
 			{name: "cards", kind: "VFlexBox", className: "page", align: "center", pack: "center", components: [
 				{content: $L("Cards"), className: "title"},
 				{kind: "VFlexBox", className: "contentDefaults box", components: [
@@ -226,7 +227,8 @@ enyo.kind({
 		// Shizuku-Next's page only for the choice that needs it, and kept while it is up: refusing
 		// Lunacy in Shizuku-Next's question turns the choice back to webOS Cards.
 		var setUp = cards && cards.asked && (cards.on || this.steps[this.step] == "androidCards");
-		if (cards && cards.asked) { steps.push("cards"); }
+		// The choice of cards is Screen & Lock's, and comes up here only when asked for alone.
+		if (cards && cards.asked && this.only == "cards") { steps.push("cards"); }
 		if (setUp) { steps.push("androidCards"); }
 		steps.push("done");
 		// Opened by the shell for one page on an install that has done First Use: that page

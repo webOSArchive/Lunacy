@@ -797,7 +797,10 @@ so it has no icon but still runs, still answers `listApps` and can still be laun
   the `sh` and `rawsh` extras run them for whoever sends them. Android doesn't tell an activity who started it, so these can't be limited to
   adb. A public display can be launched onto by other apps too. Shizuku's provider library
   asks for `moe.shizuku.manager.permission.API_V23` on every Android, so Lunacy is in
-  Shizuku's list of apps below Android 14 too, where it never asks.
+  Shizuku's list of apps below Android 14 too, where it never asks. The provider itself
+  (`ShizukuCardsProvider`) is disabled in the manifest and enabled only while Android cards
+  are on (`AndroidCards.set`), and never starts Sui: with them off, nothing of Shizuku's runs
+  (codepoet, 2026-12-17).
 - **A foreground service with no type (ratchet item).** `shell/BackgroundService` keeps a
   Lunacy that isn't the home app running while it has mail (luna-deltas B24). Lunacy targets
   below Android 14, so it declares no `foregroundServiceType`; targeting 34 or later needs one

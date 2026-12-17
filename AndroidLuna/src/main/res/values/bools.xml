@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Whether Android cards' Shizuku provider exists (AndroidManifest.xml): Android 14 and later
-     only (values-v34). -->
-<resources>
-    <bool name="android_cards">false</bool>
-</resources>

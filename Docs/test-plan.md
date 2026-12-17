@@ -323,9 +323,15 @@ libSDL_cinema, and a hybrid's plug-in. No app in the corpus uses SDL 2: the PDK 
 - [ ] The startup sound (webOS's boot.mp3) plays once as a fresh Lunacy appears, and not
       again on Home, on returning to Lunacy, on a fold, or when Exhibition starts it; with
       Sounds & Alerts' System Sounds off, it doesn't play at all.
+- [ ] Android cards ask nothing unasked: on an Android 14 or later device, a fresh install's First
+      Use has no Cards page, an update from an earlier build puts no page up, and with them off
+      `adb shell pm dump org.webosarchive.lunacy | grep -A2 ShizukuCardsProvider` (`.test` on a
+      debug build) shows the
+      provider disabled. Turned on with Shizuku-Next already running, the set-up page says
+      whether Lunacy has Shizuku's binder (running) or asks to start it again (stopped).
 - [ ] Android apps in cards, on an Android 14 or later device ([luna-deltas.md](luna-deltas.md)
-      A31), from no Shizuku: on First Use's Cards page choose webOS Cards + Android Apps, and
-      follow the next page through Shizuku-Next's install, start and question, and turn on Start on boot in Shizuku-Next's
+      A31), from no Shizuku: in Screen & Lock's Cards choose webOS Cards + Android Apps, and
+      follow the page it opens through Shizuku-Next's install, start and question, and turn on Start on boot in Shizuku-Next's
       settings. Then an Android app from the launcher opens live in a card and takes taps, the
       back gesture and Home. Restart the device: the app opens in a card again without touching
       anything. Either other choice has no second page. Stop Shizuku-Next: Screen & Lock says it

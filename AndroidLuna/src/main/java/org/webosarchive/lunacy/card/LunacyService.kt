@@ -404,10 +404,8 @@ class LunacyService(
     /** First Use has run. The shell won't launch it again, and asks for storage itself from then on if it is missing. */
     private fun firstUseDone(): String {
         setFirstUseDone(context)
-        // First Use had its Running in the Background page, and its Android cards page; the
-        // shell doesn't put them up again.
+        // First Use had its Running in the Background page; the shell doesn't put it up again.
         setBackgroundAsked(context)
-        AndroidCards.setAsked(context)
         shell.onFirstUseDone()
         return Bus.ok()
     }

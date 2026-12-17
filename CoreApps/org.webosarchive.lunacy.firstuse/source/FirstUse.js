@@ -146,7 +146,7 @@ enyo.kind({
 					{kind: "HFlexBox", className: "choice", choice: "webosandroid", onclick: "chooseCards", components: [
 						{kind: "CheckBox", name: "cardsWebosandroid", choice: "webosandroid", onChange: "chooseCards"},
 						{flex: 1, components: [
-							{content: $L("webOS Cards + Android Apps"), className: "choice-name"},
+							{content: $L("webOS + Android Cards"), className: "choice-name"},
 							{content: $L("Android apps open in Lunacy's card view too. Needs Shizuku-Next, a free app, which is set up next."), className: "choice-text"}
 						]}
 					]},
@@ -156,7 +156,7 @@ enyo.kind({
 					{kind: "Button", caption: $L("Next"), className: "enyo-button-affirmative", onclick: "next"}
 				]}
 			]},
-			// What webOS Cards + Android Apps needs is done in other apps - Shizuku-Next installed,
+			// What webOS + Android Cards needs is done in other apps - Shizuku-Next installed,
 			// started and allowing Lunacy - so the page says how far that has got and the one thing
 			// to do now, and watches while it is done, as Home's does.
 			{name: "androidCards", kind: "VFlexBox", className: "page", align: "center", pack: "center", components: [

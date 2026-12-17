@@ -415,10 +415,10 @@ enyo.kind({
 			this.$.cardsSelector.setItems([
 				{ caption: $L('webOS Cards'), value: 'webos' },
 				{ caption: $L('Android Cards'), value: 'android' },
-				{ caption: $L('webOS Cards + Android Apps'), value: 'webosandroid' }
+				{ caption: $L('webOS + Android Cards'), value: 'webosandroid' }
 			]);
 			// The footnote's last sentence is for the third choice, which only Android 14 and later have.
-			this.$.spunOutText.setContent($L("webOS Cards shows Lunacy cards for webOS apps only (default). Android Cards shows webOS apps in the Android task view. webOS Cards + Android Apps requires Shizuku, and shows both webOS and Android apps in the Lunacy card view."));
+			this.$.spunOutText.setContent($L("webOS Cards shows Lunacy cards for webOS apps only (default). Android Cards shows webOS apps in the Android task view. webOS + Android Cards requires Shizuku, and shows both webOS and Android apps in the Lunacy card view."));
 		}
 		this.cards = inSpunOut ? "android" : inAndroid && inAndroid.on ? "webosandroid" : "webos";
 		this.$.cardsSelector.setValue(this.cards);

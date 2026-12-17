@@ -61,7 +61,7 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
   - Lunacy's two APKs now have their own version numbers, the 64-bit one higher, so F-Droid
     installs the 64-bit build on a 64-bit device. A 64-bit device that F-Droid gave the
     32-bit build moves to the 64-bit one with this update.
-  - Android apps in cards (webOS Cards + Android Apps, Android 14 and later), from
+  - Android apps in cards (webOS + Android Cards, Android 14 and later), from
     NotAlexNoyle's pull request: needs Shizuku-Next, an app from outside Lunacy, and asks
     Shizuku-Next's permission once. Nothing changes for anyone who doesn't choose it: no
     page asks about it, and without Shizuku installed none of it runs.

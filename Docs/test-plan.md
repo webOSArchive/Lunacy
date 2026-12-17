@@ -334,17 +334,17 @@ libSDL_cinema, and a hybrid's plug-in. No app in the corpus uses SDL 2: the PDK 
       attaches at once (`adb logcat -s LunacyCard`: "card shell attached"), with no set-up
       page beyond Shizuku-Next's question.
 - [ ] Android apps in cards, on an Android 14 or later device ([luna-deltas.md](luna-deltas.md)
-      A31), from no Shizuku: in Screen & Lock's Cards choose webOS Cards + Android Apps, and
+      A31), from no Shizuku: in Screen & Lock's Cards choose webOS + Android Cards, and
       follow the page it opens through Shizuku-Next's install, start and question, and turn on Start on boot in Shizuku-Next's
       settings. Then an Android app from the launcher opens live in a card and takes taps, the
       back gesture and Home. Restart the device: the app opens in a card again without touching
       anything. Either other choice has no second page. Stop Shizuku-Next: Screen & Lock says Lunacy
       can't reach it, and the row's tap opens the page that starts it. Screen & Lock's
       Cards on webOS Cards, and Android opens the app as before.
-- [ ] Screen & Lock's Cards, on the same device: webOS Cards + Android Apps, then Android Cards,
+- [ ] Screen & Lock's Cards, on the same device: webOS + Android Cards, then Android Cards,
       and back. With Android Cards, a webOS app opens in Android's recent apps, an Android app
       opens in Android, and no Shizuku card shell runs; with Android Apps, both open in the card
-      view. Leave a webOS app's Android card open, choose webOS Cards + Android Apps, and open an
+      view. Leave a webOS app's Android card open, choose webOS + Android Cards, and open an
       Android app from Android's shade over that card: it stays in Android. Below Android 14 the
       setting has only webOS Cards and Android Cards. With an Android app open in a card, choose
       webOS Cards, and separately force-stop Lunacy: each time `adb shell dumpsys window

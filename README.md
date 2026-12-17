@@ -179,7 +179,7 @@ If you'd rather multi-task the Android way, set **Cards** to **Android Cards** i
 
 **Caveat:** the setting applies to apps as they open. An app that was already running when you turned it on (including apps that run in the background, like Email, Calendar and Contacts) keeps opening in webOS's card view until it's closed, or Lunacy restarts. If it seems like the setting didn't take, close those apps' cards, or restart Lunacy.
 
-The other way round works too: on Android 14 and later, set **Cards** to **webOS Cards + Android Apps**, and Android apps open in webOS's card view beside webOS apps. It needs [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next), and Lunacy walks you through setting that up.
+The other way round works too: on Android 14 and later, set **Cards** to **webOS + Android Cards**, and Android apps open in webOS's card view beside webOS apps. It needs [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next), and Lunacy walks you through setting that up.
 
 #### Edge Swipes and Back
 

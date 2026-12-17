@@ -130,6 +130,28 @@ abstract class Db8Suite {
         assertEquals("one watch fire, for the first change", true, woke <= 1)
     }
 
+    /**
+     * A watch on a kind hears a kind that extends it, registered after the watch began: a
+     * WebCal account's events (org.webosarchive.webcal.calendarevent:1, which extends
+     * com.palm.calendarevent:1) reached a running Calendar only after Lunacy restarted
+     * (codepoet, 2026-12-13, the Surface Duo). db8 indexes a kind's objects in the kinds it
+     * extends, so the base kind's watch fires for them whenever the kind came.
+     */
+    @Test fun aWatchHearsAKindRegisteredAfterIt() {
+        var fired = false
+        bus.call(app, "palm://com.palm.db/watch", JSONObject().put("query", JSONObject().put("from", kind)
+            .put("where", JSONArray().put(JSONObject().put("prop", "name").put("op", "=").put("val", "late")))).toString()) { r ->
+            if (JSONObject(r).optBoolean("fired")) fired = true
+        }
+        idleMain()
+        assertFalse("nothing to fire for yet", fired)
+        val sub = "com.example.dbtest.subitem:1"
+        assertTrue(call("putKind", JSONObject().put("id", sub).put("owner", app).put("extends", JSONArray().put(kind)).toString()).getBoolean("returnValue"))
+        assertTrue(call("put", JSONObject().put("objects", JSONArray().put(JSONObject().put("_kind", sub).put("name", "late"))).toString()).getBoolean("returnValue"))
+        idleMain()
+        assertTrue("the base kind's watch fired for the new kind's object", fired)
+    }
+
     @Test fun errorsAsTheTouchPadAnswers() {
         val unknown = call("find", JSONObject().put("query", JSONObject().put("from", "com.example.nope:1")).toString())
         assertFalse(unknown.getBoolean("returnValue")); assertEquals(-3970, unknown.getInt("errorCode"))

@@ -42,8 +42,7 @@ against the servers: the GitHub assets' sha256 against `out/`, and all 91 files 
 `repo/` and `archive/` against the local copy (`config.yml` and `keystore.p12` give 404).
 codepoet is stepping away for the rest of the year. Releases since 1.2.0 (2026-11-26): 1.2.5 to
 1.2.7 (GitHub previews), 1.3.0, 1.3.1, 1.3.2; their rounds are below. Everything is on `main`.
-Next up: the open items below, first the new account's calendar events that need a restart
-(Duo, WebCal).
+Next up: the open items below.
 
 **Lunacy is in maintenance from 1.2.0** (codepoet, 2026-11-26: stepping back to other projects
 for a while). Fixes and community pull requests keep it going; the first, alan-morford's
@@ -1026,6 +1025,14 @@ starting; some may have been settled since without a note. All of it comes after
   calendar with logcat running and Calendar open, and see which notification never fires.
   WebCal's own log is `media/internal/.org.webosarchive.webcal.service.log` in the webOS root,
   readable over the novacom relay; Lunacy keeps its console out of logcat (`handlesPeople`).
+  **Fixed 2026-12-17** (fix-log.md): db8 took a watch's kinds (the queried kind and those that
+  extend it) once, as the watch began. WebCal's event kind extends `com.palm.calendarevent:1`
+  and is registered when WebCal is installed, so a Calendar already open then watched without
+  it and never heard of its events, until a restart. A watch now matches a changed object's
+  kind against the kinds as they are at the change. Db8Suite's `aWatchHearsAKindRegisteredAfterIt`
+  fails without the fix; on the Fold3, with Calendar open, WebCal installed, an account and a
+  feed added, the events showed in that Calendar without a restart. Not retried on the Duo,
+  and not known whether WebCal was installed there while Calendar ran (the likely way in).
 
 - **A blank Android dashboard stuck in the bar, and no Android notification after it**
   (codepoet, 2026-12-12 on the Surface Duo with Discord, 2026-12-14 on the Pixel Tablet with

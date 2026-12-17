@@ -60,7 +60,11 @@ class Db8(private val service: String, file: File?,
     private class RevSet(val name: String, val props: List<String>)
     private class Kind(val id: String, val owner: String, val extends: List<String>, val indexes: List<Index>, val revSets: List<RevSet>, val spec: JSONObject)
     private class Clause(val prop: String, val op: String, val value: Any?)
-    private class Watch(val call: Bus.Call, val kinds: Set<String>, val where: List<Clause>)
+    /**
+     * A query's watch: [from] the kind it asks for, which covers every kind that extends it,
+     * those registered after the watch too ([covers]).
+     */
+    private class Watch(val call: Bus.Call, val from: String, val where: List<Clause>)
     /** A reply with its db8 error, thrown from deep inside an operation. */
     private class DbError(val code: Int, val text: String) : Exception(text)
 
@@ -170,7 +174,7 @@ class Db8(private val service: String, file: File?,
         Mirror(source, initial, owns, added, key).also { mirrors[spec.getString("id")] = it; refreshMirror(spec.getString("id"), it) }
         if (mirrorTicker == null) mirrorTicker = Executors.newSingleThreadScheduledExecutor().also {
             it.scheduleWithFixedDelay({
-                work { for ((k, m) in mirrors) if (watches.any { w -> k in w.kinds }) refreshMirror(k, m) }
+                work { for ((k, m) in mirrors) if (watches.any { w -> covers(w, k) }) refreshMirror(k, m) }
             }, MIRROR_WATCH_MS, MIRROR_WATCH_MS, java.util.concurrent.TimeUnit.MILLISECONDS)
         }
     }
@@ -778,7 +782,7 @@ class Db8(private val service: String, file: File?,
     private fun find(caller: String, p: JSONObject, call: Bus.Call?, search: Boolean): String {
         val q = queryParam(caller, p)
         if (!search && q.has("filter")) throw DbError(-3978, "db: filter not allowed in find")
-        val (all, kindsQueried) = run(caller, q, search, validate = true)
+        val (all, _) = run(caller, q, search, validate = true)
         val limit = q.optInt("limit", MAX_LIMIT).coerceIn(1, MAX_LIMIT)
         val offset = q.optString("page").takeIf { it.isNotEmpty() }?.let { pageOffset(it) } ?: 0
         val page = all.drop(offset).take(limit)
@@ -788,7 +792,7 @@ class Db8(private val service: String, file: File?,
         val out = JSONObject().put("returnValue", true).put("results", results)
         if (page.size == limit) out.put("next", pageToken(offset + limit))
         if (search || p.optBoolean("count")) out.put("count", all.size)
-        if (call != null && p.optBoolean("watch")) addWatch(call, kindsQueried, clauses(q.optJSONArray("where")))
+        if (call != null && p.optBoolean("watch")) addWatch(call, q.optString("from"), clauses(q.optJSONArray("where")))
         return out.toString()
     }
 
@@ -801,9 +805,9 @@ class Db8(private val service: String, file: File?,
      */
     private fun watch(caller: String, p: JSONObject, call: Bus.Call?): String {
         val q = queryParam(caller, p)
-        val (results, kindsQueried) = run(caller, q, search = false, validate = true)
+        val (results, _) = run(caller, q, search = false, validate = true)
         if (results.isNotEmpty()) return FIRED
-        if (call != null) addWatch(call, kindsQueried, clauses(q.optJSONArray("where")))
+        if (call != null) addWatch(call, q.optString("from"), clauses(q.optJSONArray("where")))
         return ok()
     }
 
@@ -1012,10 +1016,26 @@ class Db8(private val service: String, file: File?,
 
     // ---- watches ----
 
-    private fun addWatch(call: Bus.Call, kinds: Set<String>, where: List<Clause>) {
-        val w = Watch(call, kinds, where)
+    private fun addWatch(call: Bus.Call, from: String, where: List<Clause>) {
+        val w = Watch(call, from, where)
         watches += w
         call.onCancel { work { watches.remove(w) } }
+    }
+
+    /**
+     * Whether [w] hears a change to an object of [kind]: its own kind, or one that extends it,
+     * as the kinds are now. db8 indexes an object in every kind its kind extends, so a kind
+     * registered after the watch began is heard too; taken once, at the watch, the family left
+     * a running Calendar deaf to a WebCal account's events until Lunacy restarted (2026-12-13).
+     */
+    private fun covers(w: Watch, kind: String): Boolean {
+        if (kind == w.from) return true
+        val seen = HashSet<String>(); val todo = ArrayDeque(listOf(kind))
+        while (todo.isNotEmpty()) {
+            val k = kinds[todo.removeFirst()] ?: continue
+            for (e in k.extends) { if (e == w.from) return true; if (seen.add(e)) todo.add(e) }
+        }
+        return false
     }
 
     /** The shell's own listeners by kind ([onWrites]), told on the main thread. */
@@ -1040,7 +1060,7 @@ class Db8(private val service: String, file: File?,
             kindListeners[kind]?.let { fs -> val copy = fs.toList(); main.post { copy.forEach { it() } } }
         }
         val fired = watches.filter { w ->
-            listOfNotNull(old, new).any { o -> o.optString("_kind") in w.kinds && w.where.all { matches(o, it) } }
+            listOfNotNull(old, new).any { o -> covers(w, o.optString("_kind")) && w.where.all { matches(o, it) } }
         }
         for (w in fired) {
             watches.remove(w)

@@ -68,6 +68,10 @@ apart from ids, revisions and page tokens.
   alone, without `subscribe`.
 - The `watch {query}` method replies `{"returnValue":true}`, then fires the same way.
 - Watches are one-shot: apps query again after `fired`.
+- A watch on a kind hears the kinds that extend it, those registered after the watch began
+  too (db8 indexes an object in each kind its kind extends). Lunacy matches a change against
+  the kinds as they are at the change, not as they were at the watch (2026-12-17: a Calendar
+  open while WebCal was installed never saw its events).
 
 ## What the mail services needed (2026-10-07)
 

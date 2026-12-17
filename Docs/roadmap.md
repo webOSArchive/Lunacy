@@ -984,7 +984,13 @@ starting; some may have been settled since without a note. All of it comes after
 
 - **No notifications in spun-out cards after Use Android Cards is turned on while Lunacy
   runs** (codepoet, 2026-12-15 on the Kyocera with 1.3.2 from F-Droid; in since 1.3.0's
-  Notifications in Cards; fix committed, NOT YET CHECKED ON A DEVICE). Lunacy restarted with
+  Notifications in Cards). **Checked on a device 2026-12-17 (Fold3, debug 931 and 932):** by
+  hand in tablet and forced phone layout (setting off, Lunacy from cold, two notifications,
+  Android Cards chosen in Screen & Lock, Calculator opened: both in its card), and
+  `device-test.sh` has the case as section 16, which reads a log line Lunacy now writes when the
+  setting changes. Without the fix's loop the case fails ("hold 0"); with it, it passes. Still to
+  see: a real fold to the cover screen, and the other settings (Notifications in Cards, the layout,
+  the Cards choice for Android apps) changed the same way. Lunacy restarted with
   the F-Droid update while Use Android Cards was off, so the Android Notifications app started
   in the shell's front, and a window keeps the front it was made in: every dashboard it opened
   stayed in the shell's area along the bottom, and the spun-out card in front had none (a view

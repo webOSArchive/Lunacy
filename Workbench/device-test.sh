@@ -372,6 +372,41 @@ if wait_log "launch from outside: the boot settled" 90; then
   else P "5 regr  Clock launched as Lunacy starts opened its card ($(lunalog | grep -o 'the boot settled after [0-9]* ms' | head -1))"; fi
 else F "5 regr  a launch as Lunacy starts never ran (no \"the boot settled\" in 90 s)"; fi
 
+# ---------------------------------------------------------------- 16. a setting changed while Lunacy runs
+# 11dfdc4: with Use Android Cards (Screen & Lock's Cards on Android Cards) turned on while
+# Lunacy ran, Android's notifications stayed in the shell, where they'd opened, and no spun-out
+# card showed one (1.3.2, codepoet on the Kyocera). Every round before had the setting in place
+# at start. So: the setting off, Lunacy from cold, two Android notifications showing, then the
+# setting on from Screen & Lock's own page; Lunacy logs where the notes are (LunaSystem
+# .notesSettingChanged). The setting, and Android cards, are put back as they were.
+if [ -z "$DEBUG" ]; then S "16 flip  a setting changed while Lunacy runs (release build)"
+elif ! $A shell settings get secure enabled_notification_listeners </dev/null | grep -q "$PKG/"; then S "16 flip  a setting changed while Lunacy runs: Lunacy has no Notification access here"
+else
+  L1="$L1
+$(CRASHLOG)"
+  pref() { $A shell run-as $PKG cat "shared_prefs/$1.xml" </dev/null 2>/dev/null | grep -q 'name="on" value="true"' && echo true || echo false; }
+  SPUN0=$(pref spunoutcards); ACARDS0=$(pref androidcards)
+  sl() { $A shell am start -n $PKG/.shell.ShellActivity --es launch com.palm.app.screenlock </dev/null >/dev/null 2>&1
+    for i in 1 2 3 4 5 6 7 8 9 10; do sleep 2; [ -n "$(evalall 1 /com.palm.app.screenlock/)" ] && break; done; sleep 3; }
+  setting() { js /com.palm.app.screenlock/ "(function(){enyo.\$.screenLockPrefApp.\$.$1.call({on:$2});return 'asked'})()" >/dev/null; sleep 3; }
+  sl; setting setSpunOutCards false
+  fresh
+  for t in 1 2; do $A shell cmd notification post -t "Device test $t" "lunacy-flip-$t" "Posted with webOS Cards" </dev/null >/dev/null; sleep 1; done
+  sleep 8; sl; $A logcat -c </dev/null
+  setting setSpunOutCards true
+  r=$(lunalog | grep -o "notes: Use Android Cards on, .*" | tail -1 | tr -d '\r')
+  # Held by the spun-out cards, which lend them to whatever is in front (here the shell, with
+  # Screen & Lock open in it); before 11dfdc4 they held none.
+  held=$(echo "$r" | sed -n 's/.*cards hold \([0-9]*\).*/\1/p')
+  if [ -n "$held" ] && [ "$held" -ge 1 ]; then P "16 flip  Use Android Cards turned on while Lunacy runs: Android's notifications go to the spun-out cards ($r)"
+  else F "16 flip  Use Android Cards turned on while Lunacy runs -- ${r:-no notes line; the setting may not have changed} (11dfdc4)"; fi
+  # As they were.
+  for t in 1 2; do $A shell cmd notification snooze --for 1000 "0|com.android.shell|2020|lunacy-flip-$t|2000" </dev/null >/dev/null 2>&1; done
+  sleep 2; $A shell service call notification 1 s16 com.android.shell i32 0 </dev/null >/dev/null 2>&1
+  setting setSpunOutCards "$SPUN0"
+  [ "$ACARDS0" = true ] && setting setAndroidCards true
+fi
+
 # ---------------------------------------------------------------- 6. crashes
 # Over both starts' logs.
 L="$L1

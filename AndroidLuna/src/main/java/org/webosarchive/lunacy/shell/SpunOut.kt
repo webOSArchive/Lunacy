@@ -255,6 +255,8 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
 
     /** Whether [w] is a dashboard or alert of the spun-out cards' placement. */
     fun holdsNote(w: AppWindow) = w in notes
+    /** How many dashboards and alerts the spun-out cards hold (the log, for device-test.sh). */
+    val noteCount get() = notes.size
 
     /**
      * Another front's window shown here as a note (LunaSystem.notesFront) has closed or

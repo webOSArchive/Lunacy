@@ -268,14 +268,19 @@ class LunaSystem private constructor(private val app: Application) {
      */
     fun notesSettingChanged() {
         val f = shell?.front
+        var moved = 0
         if (f != null && SpunOutCards.isOn(app)) {
             for ((w, alert) in f.notesShown) {
                 if (spunOut.holdsNote(w)) continue
                 f.takeBack(w)
                 if (alert) spunOut.showAlert(w) else spunOut.showDashboard(w)
+                moved++
             }
         }
         spunOut.moveNotes()
+        // What a device pass reads (Workbench/device-test.sh, 11dfdc4's case). With the shell in
+        // front, what the spun-out cards hold is lent to it: held there, not the shell's own.
+        Log.i(AppServer.TAG, "notes: Use Android Cards ${if (SpunOutCards.isOn(app)) "on" else "off"}, $moved moved from the shell; the spun-out cards hold ${spunOut.noteCount} (lent to the screen in front, the shell's too)")
     }
 
     /** A window [parent] opened, [child], is in its parent's front. */

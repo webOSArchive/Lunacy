@@ -201,6 +201,16 @@ data with it.
 ## Version and build number
 
 The version name (`versionName` in `gradle.properties`, which both APKs read) is changed by hand, when
-codepoet decides. The build number (`versionCode`) counts itself: it is the number of commits
-behind the build, so every commit is a new build. Device Info shows both. A build from a tree with uncommitted changes carries the last
-commit's number.
+codepoet decides. The build number counts itself: it is the number of commits behind the
+build, so every commit is a new build. Device Info shows both. A build from a tree with
+uncommitted changes carries the last commit's number.
+
+Android's `versionCode` is made from the build number, one per APK, since build 931: the
+build number times ten, plus 1 for arm32 and 2 for arm64; the keyboard's is plus 0. Build 931's
+are 9311, 9312 and 9310. The two Lunacy APKs of one build differ, so an installer that has
+both, F-Droid above all, picks arm64 wherever the device can run it (with one shared code,
+F-Droid gave the 64-bit Surface Duo arm32 in 1.3.2; codepoet, 2026-12-15). Every new code is
+above every old one (930 and below), so updates go on. The build number is still what people
+see: Device Info, `build.sh`, the crash log and `/etc/palm-build-info`. A debug build still
+installs over the same ABI's release only after an uninstall; an arm32 build installed over an
+arm64 one of the same build is now a downgrade (`adb install -r -d`, debug only).

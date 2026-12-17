@@ -966,7 +966,12 @@ starting; some may have been settled since without a note. All of it comes after
 (codepoet, 2026-11-08), except what "Before 1.0" at the top lists.
 
 - **Each ABI its own versionCode, arm64 higher, from the next release** (codepoet,
-  2026-12-15). Both of a release's Lunacy APKs carry the same versionCode (the commit count),
+  2026-12-15). **Done 2026-12-17 (build 931):** versionCode = build number x 10 + 1 (arm32),
+  + 2 (arm64), + 0 (keyboard); the build number people see is unchanged ([BUILDING.md](../BUILDING.md),
+  "Version and build number"; `BuildConfig.BUILD_NUMBER` for Device Info, the crash log and
+  `/etc/palm-build-info`). Seen on the Fold3: 9312 installed over 930 as an update. Left: the
+  release notes say so once; and the feed keeps `archive_older: 3` APKs per app, now one
+  release and a half rather than three (codepoet's to change in the feed's `config.yml`). Both of a release's Lunacy APKs carry the same versionCode (the commit count),
   so F-Droid has no reason to prefer 64-bit: on the Surface Duo (arm64, Android 15) it
   updated 1.3.2 with the arm32 APK, and Android warned at start that the app "isn't
   compatible with the latest version of Android". Every release since the feed began has

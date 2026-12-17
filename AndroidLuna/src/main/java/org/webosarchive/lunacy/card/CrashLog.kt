@@ -120,6 +120,6 @@ object CrashLog {
     @Suppress("DEPRECATION")
     private fun version(context: Context): String = runCatching {
         val i = context.packageManager.getPackageInfo(context.packageName, 0)
-        "${i.versionName} (${i.versionCode})"
+        "${i.versionName} (build ${org.webosarchive.lunacy.BuildConfig.BUILD_NUMBER}, versionCode ${i.versionCode})"
     }.getOrDefault("?")
 }

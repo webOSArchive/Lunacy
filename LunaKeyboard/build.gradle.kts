@@ -27,7 +27,9 @@ android {
         // target above its own level. What a new target changes for a keyboard, and what was
         // done about it, is in README.md ("Built for the newest Android").
         targetSdk = 35
-        versionCode = buildNumber
+        // Lunacy's scheme (AndroidLuna/build.gradle.kts): the build number times ten, + 0 for
+        // the keyboard's one APK, so its versionCode keeps rising with Lunacy's.
+        versionCode = buildNumber * 10
         versionName = property("versionName") as String
     }
     compileOptions {

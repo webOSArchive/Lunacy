@@ -416,7 +416,7 @@ class LunacyService(
     private fun environment(own: Boolean): String {
         val j = JSONObject().put("returnValue", true)
         j.put("lunacy", JSONObject()
-            .put("version", versionName()).put("build", versionCode())
+            .put("version", versionName()).put("build", org.webosarchive.lunacy.BuildConfig.BUILD_NUMBER).put("versionCode", versionCode())
             .put("flavour", BuildVariant.flavour(context)).put("type", BuildVariant.type(context))
             .put("apk", BuildVariant.apkName(context))
             .put("package", context.packageName)

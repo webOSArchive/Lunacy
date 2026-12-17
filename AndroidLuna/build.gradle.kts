@@ -9,13 +9,24 @@ plugins {
 /**
  * The build number counts itself: it is the number of commits behind this build. Every
  * commit is a new build number, and any checkout of the same commit gets the same one.
- * Without git (a source drop) it is 1. The version name is codepoet's to change, by hand, in
+ * Without git (a source drop) it is 1. It is what people see (Device Info, build.sh, the
+ * release notes). Android's versionCode is made from it per ABI ([versionCodeFor]), so that
+ * the two APKs of one build differ and arm64 is the higher (codepoet, 2026-12-15). The version name is codepoet's to change, by hand, in
  * gradle.properties at the top of the repository, which the keyboard reads too.
  */
 val buildNumber: Int = runCatching {
     val git = ProcessBuilder("git", "rev-list", "--count", "HEAD").directory(rootDir).start()
     git.inputStream.bufferedReader().readText().trim().toInt()
 }.getOrDefault(1)
+
+/**
+ * The build number times ten, plus 1 for arm32 and 2 for arm64 (the keyboard, one APK for
+ * every ABI, is + 0). An installer that sees both APKs of a release, F-Droid above all,
+ * picks the higher one the device can run, so a 64-bit device gets arm64: with one shared
+ * versionCode, F-Droid gave the Surface Duo arm32 (1.3.2). Every code is above every one
+ * before this scheme (build 930 and below), so updates go on as before.
+ */
+fun versionCodeFor(abi: Int) = buildNumber * 10 + abi
 
 android {
     namespace = "org.webosarchive.lunacy"
@@ -24,8 +35,10 @@ android {
         applicationId = "org.webosarchive.lunacy"
         minSdk = 21
         // targetSdk is the flavours' (below), one per ABI.
-        versionCode = buildNumber
+        // The flavours' versionCode (below); this is the build number, for BuildConfig.
+        versionCode = versionCodeFor(0)
         versionName = property("versionName") as String
+        buildConfigField("int", "BUILD_NUMBER", buildNumber.toString())
         manifestPlaceholders["appLabel"] = "Lunacy"
         // A build that installs beside the real one, for chrome://inspect on a device whose
         // Lunacy is a release (codepoet, 2026-12-10): ./gradlew assembleArm64Debug -PtestId.
@@ -36,6 +49,7 @@ android {
             manifestPlaceholders["appLabel"] = "Lunacy Test"
         }
     }
+    buildFeatures { buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -85,8 +99,8 @@ android {
         // of Android") below 28, and 29 would forbid running binaries from the app's own files,
         // which the PDK runtime and Node do. What 26 to 28 change only applies on Android 8 and
         // later, so the Android 5 devices run as they did at 24.
-        create("arm32") { dimension = "abi"; ndk { abiFilters += "armeabi-v7a" }; targetSdk = 28 }
-        create("arm64") { dimension = "abi"; ndk { abiFilters += "arm64-v8a" }; targetSdk = 28 }
+        create("arm32") { dimension = "abi"; ndk { abiFilters += "armeabi-v7a" }; targetSdk = 28; versionCode = versionCodeFor(1) }
+        create("arm64") { dimension = "abi"; ndk { abiFilters += "arm64-v8a" }; targetSdk = 28; versionCode = versionCodeFor(2) }
     }
 }
 

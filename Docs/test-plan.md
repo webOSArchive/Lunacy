@@ -160,6 +160,9 @@ Palm's Jasmine spec for Contacts is listed as skipped: it needs a browser harnes
 ## 1. Identity — *automated*
 
 - [ ] The installed versionCode is the candidate's; debug or release and the ABI are recorded.
+      Since build 931 it is the build number times ten plus the ABI: it ends in 2 on a device
+      on arm64 and in 1 on arm32. A 64-bit device that can run arm64 and ends in 1 got the
+      wrong APK.
 
 ## 2. Start and the bus — *automated*
 

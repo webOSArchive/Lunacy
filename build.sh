@@ -150,6 +150,7 @@ build=$(git rev-list --count HEAD 2>/dev/null || echo 1)
 dirty=""; [ -n "$(git status --porcelain 2>/dev/null)" ] && dirty=" (uncommitted changes)"
 echo
 echo "Lunacy $version, build $build, $type, commit $(git rev-parse --short HEAD 2>/dev/null || echo none)$dirty"
+echo "  versionCodes: arm32 ${build}1, arm64 ${build}2, keyboard ${build}0"
 for f in "${expected[@]}"; do
     printf '  out/%-32s %s\n' "$f" "$(du -h "out/$f" | cut -f1)"
 done

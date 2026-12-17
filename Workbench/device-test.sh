@@ -2,7 +2,7 @@
 # Lunacy's automated device pass: everything on a device that a script can decide, for a build
 # under test (Docs/test-plan.md, tier 2). Anything that needs eyes or hands is [Human] in the plan.
 #
-#   Workbench/device-test.sh <adb device> [expected versionCode] [results file]
+#   Workbench/device-test.sh <adb device> [expected build number or versionCode] [results file]
 #
 # NORESTART=1 runs section 2 in the Lunacy that is running, without restarting it first
 # (Workbench/fresh-install.sh, for the run First Use finished in).
@@ -60,7 +60,9 @@ vn=$(echo "$PK" | sed -n 's/.*versionName=\([^ ]*\).*/\1/p' | head -1 | tr -d '\
 abi=$(echo "$PK" | sed -n 's/.*primaryCpuAbi=\([^ ]*\).*/\1/p' | head -1 | tr -d '\r')
 DEBUG=$(echo "$PK" | grep -q "pkgFlags=.*DEBUGGABLE" && echo 1)
 if [ -z "$vc" ]; then F "1 id  Lunacy isn't installed"; exit 1; fi
-if [ -z "$EXPECT" ] || [ "$vc" = "$EXPECT" ]; then P "1 id  build $vn ($vc), $([ -n "$DEBUG" ] && echo debug || echo release), $abi"
+# The expected build: its number (the commit count) or one APK's versionCode (the number x 10
+# + 1 for arm32, + 2 for arm64, since build 931).
+if [ -z "$EXPECT" ] || [ "$vc" = "$EXPECT" ] || [ "$((vc / 10))" = "$EXPECT" ]; then P "1 id  build $vn ($vc), $([ -n "$DEBUG" ] && echo debug || echo release), $abi"
 else F "1 id  build $vc installed, $EXPECT expected"; fi
 [ -n "$DEBUG" ] || I "1 id  a release build: the in-page checks (3, 4's images) are skipped; run the pass on the debug build as well"
 

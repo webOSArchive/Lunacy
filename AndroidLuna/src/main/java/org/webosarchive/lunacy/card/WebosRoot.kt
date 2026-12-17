@@ -64,8 +64,8 @@ class WebosRoot(private val context: Context, private val bus: Bus, installed: F
 
     private fun writeBuildInfo() {
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
-        @Suppress("DEPRECATION") val code = info.versionCode
-        rom.writeBuildInfo(info.versionName ?: "", code.toString())
+        // The build number people see, not the versionCode, which carries the ABI too.
+        rom.writeBuildInfo(info.versionName ?: "", org.webosarchive.lunacy.BuildConfig.BUILD_NUMBER.toString())
     }
 
     // ---- commands ----

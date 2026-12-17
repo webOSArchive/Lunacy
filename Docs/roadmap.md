@@ -71,6 +71,7 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
   - A new calendar account's events (WebCal Sync's, for one) show in Calendar at once,
     without restarting Lunacy.
   - In an Android app's card, a field tapped again gets the keyboard again.
+  - An Android app's notification, tapped in Android's shade, keeps the app in its card.
   - App Catalog 6.5.0: a layout for phones, and ratings and reviews from signed-in webOS
     Community Accounts.
   And for codepoet: with two versionCodes per build, the feed's `archive_older: 3` keeps one

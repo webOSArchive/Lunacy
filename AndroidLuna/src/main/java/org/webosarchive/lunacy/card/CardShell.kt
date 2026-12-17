@@ -496,7 +496,9 @@ class CardShell(context: Context) : Binder() {
     private fun launchedByLunacy(pkg: String, task: Int): Boolean? = runCatching {
         val dump = ProcessBuilder("/system/bin/dumpsys", "activity", "-p", pkg, "activities").redirectErrorStream(true).start()
             .inputStream.bufferedReader().readText()
-        val first = Regex("""\* Hist\s+#0: ActivityRecord\{\S+ u\d+ \S+ t$task\}""").find(dump) ?: return@runCatching null
+        // An activity on its way out is marked after its task ("t120 f}}"): one is, as a
+        // notification's tap replaces the app's activity and moves its task out of its card.
+        val first = Regex("""\* Hist\s+#0: ActivityRecord\{\S+ u\d+ \S+ t$task\b[^}]*\}""").find(dump) ?: return@runCatching null
         Regex("""launchedFromUid=(\d+)""").find(dump, first.range.last)?.groupValues?.get(1)?.toInt()?.let { it == lunacyUid }
     }.getOrNull()
 

@@ -215,6 +215,8 @@ class SpunOut(private val app: Application, private val system: LunaSystem) : Lu
         if (at === to) return
         if (at != null) takeOut(w, at, alert)
         putIn(w, to, alert)
+        // Where a note went, for a device pass (Workbench/device-test.sh, section 16).
+        Log.i(AppServer.TAG, "notes: ${w.appId}'s ${if (alert) "alert" else "dashboard"} to ${when (to) { is CardActivity -> "a spun-out card"; PARKED -> "nowhere (parked)"; else -> "the shell" }}")
     }
 
     /** Every dashboard and alert moved to where they belong now: another screen came to the front, one went, or the setting changed. */

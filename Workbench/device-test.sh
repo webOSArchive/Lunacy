@@ -384,8 +384,10 @@ elif ! $A shell settings get secure enabled_notification_listeners </dev/null | 
 else
   L1="$L1
 $(CRASHLOG)"
-  pref() { $A shell run-as $PKG cat "shared_prefs/$1.xml" </dev/null 2>/dev/null | grep -q 'name="on" value="true"' && echo true || echo false; }
+  pref() { $A shell run-as $PKG cat "shared_prefs/$1.xml" </dev/null 2>/dev/null | grep -q "name=\"${2:-on}\" value=\"true\"" && echo true || echo false; }
   SPUN0=$(pref spunoutcards); ACARDS0=$(pref androidcards)
+  # Notifications in Cards is on unless it was turned off (its default).
+  NIC0=true; $A shell run-as $PKG cat shared_prefs/spunoutcards.xml </dev/null 2>/dev/null | grep -q 'name="notifications" value="false"' && NIC0=false
   sl() { $A shell am start -n $PKG/.shell.ShellActivity --es launch com.palm.app.screenlock </dev/null >/dev/null 2>&1
     for i in 1 2 3 4 5 6 7 8 9 10; do sleep 2; [ -n "$(evalall 1 /com.palm.app.screenlock/)" ] && break; done; sleep 3; }
   setting() { js /com.palm.app.screenlock/ "(function(){enyo.\$.screenLockPrefApp.\$.$1.call({on:$2});return 'asked'})()" >/dev/null; sleep 3; }
@@ -400,9 +402,41 @@ $(CRASHLOG)"
   held=$(echo "$r" | sed -n 's/.*cards hold \([0-9]*\).*/\1/p')
   if [ -n "$held" ] && [ "$held" -ge 1 ]; then P "16 flip  Use Android Cards turned on while Lunacy runs: Android's notifications go to the spun-out cards ($r)"
   else F "16 flip  Use Android Cards turned on while Lunacy runs -- ${r:-no notes line; the setting may not have changed} (11dfdc4)"; fi
+  # Then each move that follows, read from SpunOut's "notes: ... to ..." lines: a webOS app's
+  # card in front takes them; Notifications in Cards off sends them to the shell, on brings them
+  # back; Use Android Cards off sends them to the shell.
+  moved() { lunalog | grep -o "notes: [^ ]*'s dashboard to .*" | tail -1 | tr -d '\r'; }
+  step() {  # step <what> <expected place> <command...>
+    what=$1; want=$2; shift 2; $A logcat -c </dev/null; "$@"; sleep 4; m=$(moved)
+    case "$m" in *"to $want") P "16 flip  $what: the dashboard goes to $want" ;; *) F "16 flip  $what -- ${m:-no dashboard moved}, $want expected" ;; esac; }
+  step "a webOS app's spun-out card in front" "a spun-out card" $A shell am start -n $PKG/.shell.ShellActivity --es launch com.palm.calculator </dev/null >/dev/null 2>&1
+  # Calculator stays in front: Screen & Lock's page is reached over DevTools where it is.
+  step "Notifications in Cards turned off" "the shell" setting setCardNotifications false
+  step "Notifications in Cards turned on" "a spun-out card" setting setCardNotifications true
+  # The layout changed with a spun-out card in front (a fold does the same): the shell is rebuilt,
+  # and the card keeps its page. Before 2026-12-17 the rebuild took every page out of its
+  # views, the spun-out cards' too, and the card in front went black (seen on the Fold3).
+  LAYOUT0=$($A shell run-as $PKG cat shared_prefs/device.xml </dev/null 2>/dev/null | sed -n 's/.*name="layout">\([a-z]*\)<.*/\1/p'); LAYOUT0=${LAYOUT0:-auto}
+  cardpage() { $A shell dumpsys activity top </dev/null 2>/dev/null | python3 -c '
+import re, sys
+block = sys.stdin.read().split("  ACTIVITY ")
+cards = [b for b in block if b.startswith("org.webosarchive.lunacy/.shell.CardActivity")]
+# The page fills the card under its bar; a dashboard is a short row in the drop-down.
+tall = cards and any(int(m.group(2)) - int(m.group(1)) > 300 for m in re.finditer(r"card\.AppWindow\{[^}]* \d+,(\d+)-\d+,(\d+)", cards[0]))
+print("yes" if tall else "no")'; }
+  setlayout() { js /com.palm.app.screenlock/ "(function(){enyo.\$.screenLockPrefApp.\$.setLayout.call({layout:'$1'});return 'asked'})()" >/dev/null; sleep 8; }
+  # Whichever layout the shell isn't in: phone first, else tablet; the log says it was rebuilt.
+  $A logcat -c </dev/null; other=phone; setlayout phone
+  lunalog | grep -q "layout: .* -> PHONE" || { $A logcat -c </dev/null; other=tablet; setlayout tablet; }
+  if ! lunalog | grep -q "layout: .* -> "; then F "16 flip  the layout never changed (no \"layout:\" line)"
+  elif [ "$(cardpage)" = yes ]; then P "16 flip  the layout changed to $other with a spun-out card in front: the card keeps its page"
+  else F "16 flip  the layout changed to $other with a spun-out card in front: the card in front has no page (black)"; fi
+  setlayout "$LAYOUT0"
+  step "Use Android Cards turned off" "the shell" setting setSpunOutCards false
   # As they were.
   for t in 1 2; do $A shell cmd notification snooze --for 1000 "0|com.android.shell|2020|lunacy-flip-$t|2000" </dev/null >/dev/null 2>&1; done
   sleep 2; $A shell service call notification 1 s16 com.android.shell i32 0 </dev/null >/dev/null 2>&1
+  setting setCardNotifications "$NIC0"
   setting setSpunOutCards "$SPUN0"
   [ "$ACARDS0" = true ] && setting setAndroidCards true
 fi

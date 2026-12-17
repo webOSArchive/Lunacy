@@ -988,9 +988,12 @@ starting; some may have been settled since without a note. All of it comes after
   hand in tablet and forced phone layout (setting off, Lunacy from cold, two notifications,
   Android Cards chosen in Screen & Lock, Calculator opened: both in its card), and
   `device-test.sh` has the case as section 16, which reads a log line Lunacy now writes when the
-  setting changes. Without the fix's loop the case fails ("hold 0"); with it, it passes. Still to
-  see: a real fold to the cover screen, and the other settings (Notifications in Cards, the layout,
-  the Cards choice for Android apps) changed the same way. Lunacy restarted with
+  setting changes. Without the fix's loop the case fails ("hold 0"); with it, it passes. The
+  section goes on to Notifications in Cards off and on, the layout changed, and Use Android
+  Cards off, each with a dashboard showing: all pass on the Fold3. The layout step found a bug
+  of its own: a spun-out card in front went black at a layout change (fixed the same day,
+  fix-log.md). Still to see: a real fold to the cover screen, and Android apps in cards
+  (webOS Cards + Android Apps) chosen and left with an Android app open. Lunacy restarted with
   the F-Droid update while Use Android Cards was off, so the Android Notifications app started
   in the shell's front, and a window keeps the front it was made in: every dashboard it opened
   stayed in the shell's area along the bottom, and the spun-out card in front had none (a view

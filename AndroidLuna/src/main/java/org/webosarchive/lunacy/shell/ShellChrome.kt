@@ -528,8 +528,12 @@ class ShellChrome(
         val dashboards = notifications.dashboards
         val alerts = notifications.popups.windows
         val banners = notifications.handOverBanners()
-        // Every page out of the old views but the cards' own, which come out as their new cards take them.
-        for (w in lifecycle.windows) if (w.parent !is Card) (w.parent as? android.view.ViewGroup)?.removeView(w)
+        // Every page out of the old views but the cards' own, which come out as their new cards
+        // take them. Only the shell's: a page in a spun-out card's activity (SpunOut) stays
+        // where it is, or that card went black at a fold or a layout change while it was in
+        // front (2026-12-17, the Fold3).
+        val ours = activity.window.decorView
+        for (w in lifecycle.windows) if (w.parent !is Card && w.rootView === ours) (w.parent as? android.view.ViewGroup)?.removeView(w)
 
         FormFactor.shown = kind
         luna = Luna(activity, kind == FormFactor.Kind.PHONE)

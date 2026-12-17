@@ -75,7 +75,8 @@ import kotlin.math.sqrt
  * puts up the keyboard then, the card keeps the focus until the keyboard goes, and the shell
  * shrinks the card above it as it does a webOS app's (ShellChrome.watchKeyboard). Otherwise,
  * or once the keyboard has gone, the focus goes back to Lunacy ([focusBack]). Leaving the card
- * gives it back at once.
+ * gives it back at once. Lunacy's window takes the focus back without taking the keyboard,
+ * which the app would then never have again (ShellKeyboard).
  *
  * An app that came up over Lunacy on Android's own display (a notification tapped in Android's
  * shade or in Lunacy, another app) is moved into its card ([adopt]), as CardShell finds it.
@@ -116,7 +117,7 @@ class AndroidTaskWindow(
     /** Until when (uptime) the card keeps the focus after a finger is lifted or the keyboard has gone. */
     private var holdUntil = 0L
     /** The focus back to Lunacy's display, unless a finger or the keyboard still needs it on the card's. */
-    private val focusBack = Runnable { if (!wantsFocus) helper?.let { CardShellLink.focusShell(it) } }
+    private val focusBack = Runnable { if (!wantsFocus) helper?.let { ShellKeyboard.leave(context); CardShellLink.focusShell(it) } }
     /** Lunacy's window is up: the display draws only while it is ([sized], [hidden]). */
     private var shown = false
     /** What the display draws into, at the card's size; null while it draws into nothing. */
@@ -615,7 +616,7 @@ class AndroidTaskWindow(
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(e: MotionEvent): Boolean {
             when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> { touching = true; main.removeCallbacks(focusBack) }
+                MotionEvent.ACTION_DOWN -> { touching = true; main.removeCallbacks(focusBack); ShellKeyboard.lend(context) }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { touching = false; settle() }
             }
             helper?.let { CardShellLink.touch(it, displayId, e) }

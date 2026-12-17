@@ -1050,24 +1050,16 @@ starting; some may have been settled since without a note. All of it comes after
   feed added, the events showed in that Calendar without a restart. Not retried on the Duo,
   and not known whether WebCal was installed there while Calendar ran (the likely way in).
 
-- **An Android card's field tapped a second time gets no keyboard** (found 2026-12-17 on the
-  Fold3, Android 15, One UI 7; Android apps in cards, A31). The keyboard comes up for a field
-  in a window that opens while a finger is on the card (Settings' search page, opened from its
-  search icon), types into it, and Back closes it with the card growing back, as the test plan
-  asks. But tap the same field again, or any field in a window that was already open, and
-  nothing comes: Android refuses the app's request (`isInputMethodClientFocus: display ID
-  mismatch. from client: 9 from window: 0`, `ImeTracker ... onFailed at
-  PHASE_SERVER_CLIENT_FOCUSED`). The cause: the card's display is made with OWN_FOCUS
-  (`CardShell.DISPLAY_FLAGS`), so its app's window keeps its focus all along and never gains it
-  again when a touch lends the display the top focus; an app only tells the input-method
-  service it has the keyboard's focus (`startInputOrWindowGainedFocus`) as its window gains
-  focus, so the service keeps Lunacy's window as the focused one from the moment the focus
-  came back to the shell. Two ways out, neither tried: drop OWN_FOCUS (a display without it
-  has no focused window while it isn't the top one, so each touch's lend is a real focus gain,
-  but every app in a card then loses its window focus 0.6 s after each touch, which may
-  pause games and players), or find a call that makes the app's window gain focus again at
-  each lend. A design choice in the contributed code: for its author, or codepoet. Not yet
-  tried on a stock Android (Pixel) to see whether it is Samsung's.
+- ~~**An Android card's field tapped a second time gets no keyboard**~~ fixed 2026-12-17 on the
+  Fold3 (fix log; `ShellKeyboard`), keeping OWN_FOCUS: Lunacy's window no longer claims the
+  keyboard as it takes the focus back after a touch, and takes it back only on a touch on a
+  webOS app's window or a shell field taking the focus. Left open: after Lunacy has taken the
+  keyboard back (typing in a webOS app, say), the field the Android app had focused gets it
+  again only once the app's window gains the focus anew (a new screen, a dialog) or another of
+  its fields is tapped. Nothing else makes the app's window claim it: a window over the app on
+  its display would, but Lunacy may put none there (a presentation needs a presentation
+  display, which every app's media could then use; CardShell's process, not started by
+  Android, may add no window). Still to try on a stock Android 14+ with Shizuku-Next.
 
 - **A blank Android dashboard stuck in the bar, and no Android notification after it**
   (codepoet, 2026-12-12 on the Surface Duo with Discord, 2026-12-14 on the Pixel Tablet with

@@ -429,6 +429,10 @@ open class AppWindow(
     private val remote by lazy { RemoteKeys(this) }
 
     override fun dispatchTouchEvent(e: MotionEvent): Boolean {
+        // A touch on a webOS app's window: Lunacy's window may use the keyboard again, and
+        // claims it before a field the touch focuses asks for it (ShellKeyboard). An Android
+        // card's touches are its app's.
+        if (e.actionMasked == MotionEvent.ACTION_DOWN && this !is AndroidTaskWindow) ShellKeyboard.take(context)
         val handled = super.dispatchTouchEvent(e)
         if (hasBrowserViews) browserViews.touched(e)
         return handled

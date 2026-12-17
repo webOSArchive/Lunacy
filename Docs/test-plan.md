@@ -370,6 +370,10 @@ libSDL_cinema, and a hybrid's plug-in. No app in the corpus uses SDL 2: the PDK 
       Settings. Back closes the keyboard and the card grows back; Back again is the home button
       (the card view). After a tap that opens no field, Back is the home button a second later.
       With the keyboard up, Home goes to the card view and the keyboard goes.
+      Then, with the keyboard closed, tap the same field again: it comes up again (before
+      2026-12-17 it never did). Go to the card view, back into Settings' card, and tap the field:
+      it comes up. Open a webOS app with no field (Calculator) and come back: it still comes up.
+      Just Type, and the Web app's address bar, still get the keyboard after it.
 - [ ] Apps opened over the shell, on the same device: an app open in a card posts a
       notification; tap it in Lunacy's dashboards, then another in Android's shade: each time
       the app's card comes forward on the notification's screen. Close the card and tap

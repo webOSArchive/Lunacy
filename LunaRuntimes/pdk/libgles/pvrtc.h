@@ -23,10 +23,14 @@ struct pvrtc_rgba { int r, g, b, a; };
 
 static int pvrtc_is_format(unsigned f) { return f >= PVRTC_RGB_4BPP && f <= PVRTC_RGBA_2BPP; }
 
-/* The block's index in the data: its (x, y) in blocks, twiddled (y is the low bit of each pair). */
+/*
+ * The block's index in the data: its (x, y) in blocks, twiddled (y is the low bit of each pair).
+ * A texture that isn't square is twiddled over the smaller side, and the longer side's
+ * coordinate supplies the bits above that (as PowerVR's own TwiddleUV does).
+ */
 static unsigned pvrtc_twiddle(unsigned wb, unsigned hb, unsigned x, unsigned y)
 {
-	unsigned min = wb < hb ? wb : hb, rest = wb < hb ? x : y, t = 0, src = 1, dst = 1;
+	unsigned min = wb < hb ? wb : hb, rest = wb < hb ? y : x, t = 0, src = 1, dst = 1;
 	int shift = 0;
 	while (src < min) {
 		if (y & src) t |= dst;

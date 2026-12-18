@@ -198,6 +198,9 @@ PDL_Err PDL_BannerMessagesEnable(PDL_bool Enable) { return PDL_NOERROR; }
 PDL_Err PDL_CustomPauseUiEnable(PDL_bool Enable) { return PDL_NOERROR; }
 PDL_Err PDL_NotifyMusicPlaying(PDL_bool MusicPlaying) { return PDL_NOERROR; }
 PDL_Err PDL_SetAutomaticSoundPausing(PDL_bool AutomaticallyPause) { return PDL_NOERROR; }
+/* webOS opened a port in its firewall for a game's multiplayer; Android has no such per-app
+ * firewall to open. Brothers In Arms 2 links it: without it the game stopped as it started. */
+PDL_Err PDL_SetFirewallPortStatus(int port, PDL_bool Open) { return PDL_NOERROR; }
 PDL_Err PDL_EnableCompass(PDL_bool activate) { note("PDL_EnableCompass"); return PDL_NOERROR; }
 PDL_Err PDL_EnableLocationTracking(PDL_bool activate) { note("PDL_EnableLocationTracking"); return PDL_NOERROR; }
 PDL_Err PDL_GetLocation(PDL_Location *loc) { if (loc) memset(loc, 0, sizeof *loc); return PDL_NOTALLOWED; }

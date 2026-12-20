@@ -107,15 +107,58 @@ enyo.kind({
 		this.$[inServiceName].call({query:query});
 	},
 	gotBookmarksData: function(inSender, inResponse) {
-		this._searchResults = inResponse.results;
-		if (this._searchResults.length >= this.maxSearchResults) {
-			this.finishShowSearchResults();
-		} else {
-			this.fetchSearchResults("historyService", {orderBy:"date", limit:50});
+		// CE: history is always asked too; both lists are ranked together
+		this._bookmarkResults = this._searchResults = inResponse.results || [];
+		this.fetchSearchResults("historyService", {orderBy:"date", limit:200});
+	},
+	rankResults: function(inBookmarks, inHistory) {
+		var q = String(this._value || "").toLowerCase().replace(/^\s+|\s+$/g, "")
+			.replace(/^[a-z]+:\/\//, "").replace(/^www\./, "");
+		var hostq = q && !/\s/.test(q), pathq = q.indexOf("/") >= 0, seen = {}, roots = {}, out = [];
+		var add = function(item, bm) {
+			if (!item || !item.url) { return; }
+			var u = String(item.url), key = u.replace(/#.*$/, "").replace(/\/$/, "").toLowerCase();
+			if (seen[key]) {
+				// an older visit without the #fragment: show that one
+				var o = seen[key];
+				if (!bm && o.bm && u.indexOf("#") < 0 && String(o.item.url).indexOf("#") >= 0) { o.item = item; o.depth--; }
+				return;
+			}
+			var m = /^([a-z]+:\/\/)([^\/?#]*)([^?#]*)(\?[^#]*)?(#.*)?$/i.exec(u) || [];
+			var host = (m[2] || "").toLowerCase().replace(/^www\./, "");
+			var path = (m[3] || "").replace(/\/+$/, "");
+			// a typed path (webosarchive/webos) is matched against host + path
+			var t = pathq ? host + path.toLowerCase() : host, tier = 3;
+			if (hostq && t) {
+				if (t.indexOf(q) === 0) { tier = 0; }
+				else if (t.indexOf("." + q) >= 0 || t.indexOf("-" + q) >= 0 || (pathq && t.indexOf("/" + q) >= 0)) { tier = 1; }
+				else if (t.indexOf(q) >= 0) { tier = 2; }
+			}
+			var depth = (path ? path.split("/").length - 1 : 0) + (m[4] ? 1 : 0) + (m[5] ? 1 : 0);
+			if (depth === 0) { roots[host] = 1; }
+			out.push(seen[key] = {item: item, tier: tier, bm: bm ? 0 : 1, depth: depth, i: out.length,
+				host: host, origin: (m[1] || "http://") + (m[2] || "") + "/"});
+		};
+		var i;
+		for (i = 0; i < inBookmarks.length; i++) { add(inBookmarks[i], true); }
+		for (i = 0; i < inHistory.length; i++) { add(inHistory[i], false); }
+		// a host matched only through deep pages: offer the site itself too
+		var n = out.length;
+		for (i = 0; i < n; i++) {
+			var r = out[i];
+			if (r.tier < 2 && !pathq && !roots[r.host]) {
+				roots[r.host] = 1;
+				add({url: r.origin, title: r.origin.replace(/^[a-z]+:\/\//i, "").replace(/\/$/, "")}, false);
+				out[out.length - 1].i = r.i - 0.5;
+			}
 		}
+		out.sort(function(a, b) { return a.tier - b.tier || a.bm - b.bm || a.depth - b.depth || a.i - b.i; });
+		var res = [];
+		for (i = 0; i < out.length && res.length < this.maxSearchResults; i++) { res.push(out[i].item); }
+		return res;
 	},
 	gotHistoryData: function(inSender, inResponse) {
-		this._searchResults = this._searchResults.concat(inResponse.results);
+		this._searchResults = this.rankResults(this._bookmarkResults || [], inResponse.results || []);
 		if(this._searchResults.length > 0) {
 			this.$.popDivider.show();
 		} else {

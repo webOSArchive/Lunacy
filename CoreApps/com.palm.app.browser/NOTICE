@@ -20,3 +20,11 @@ Also changed, marked [Lunacy] in source/: a narrow layout of its own (2026-11), 
 request (2026-12-09), the back gesture (Android's Back in a spun-out card) goes back a page, then
 to the start page, then leaves the card, through the app's own backHandler. Its start page fills a card taller than
 the TouchPad's 1024 px (css/browser.css, 2026-12-09).
+
+From webOS CE (marked "CE:" in source/URLSearch.js, codepoet's request 2026-12-20): the address
+bar's suggestions ranked by where the typed text matches, as CE 3.4.0 bakes them (the CE
+project's build/full-ce/bake.py, commit 0fb7857, its exact replacement text): 200 history
+matches merged with the bookmarks; the start of the host first, then a label in it, then
+anywhere in the host, then path or title; bookmarks before history, shallow URLs before deep
+ones, then recency; #fragment variants collapse, and a site seen only through deep pages also
+gets its own origin.

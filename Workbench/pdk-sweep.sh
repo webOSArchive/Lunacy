@@ -58,6 +58,20 @@ params_for() { grep -v '^#' "$SCEN" | awk -F'|' -v id="$1" '{gsub(/ /,"",$1)} $1
 $A push Workbench/pdk-sweep.txt /sdcard/Download/lunacy-sweep.txt </dev/null >/dev/null 2>&1
 # Kept awake for the sweep, then the device's own "stay awake" setting put back as it was
 # (the Surface Duo had 15, and `stayon false` left it 0: round 909).
+# Out of Exhibition before each app is launched (codepoet, 2026-12-20, after a Pixel Tablet sweep
+# on its charging dock launched nothing; the cause wasn't found). Lunacy's screen saver hands
+# over to the shell at once (ExhibitionDream), so Android isn't dreaming while Exhibition shows,
+# and Exhibition lasts until Lunacy stops: the force-stop each run ends one left from before.
+# One that starts during a run logs "exhibition: Android's screen saver", and the shell's Back
+# is the TouchPad's Home, which leaves Exhibition first.
+wake() {
+  $A shell input keyevent KEYCODE_WAKEUP </dev/null
+  $A shell wm dismiss-keyguard </dev/null >/dev/null 2>&1
+  if [ -n "$1" ] && grep -q "exhibition: Android's screen saver" "$1" 2>/dev/null; then
+    out "[INFO] $(basename "$1" .log): Lunacy was in Exhibition; left it with Back"
+    $A shell input keyevent KEYCODE_BACK </dev/null; sleep 2
+  fi
+}
 STAYON=$($A shell settings get global stay_on_while_plugged_in </dev/null | tr -d '\r')
 $A shell svc power stayon true </dev/null
 for id in $LIST; do
@@ -75,7 +89,9 @@ for id in $LIST; do
   # line read back afterwards was gone (2026-11-09).
   $A logcat -v brief Lunacy:V AndroidRuntime:V DEBUG:V '*:S' </dev/null > "$OUT/$id.log" 2>/dev/null &
   LOGPID=$!
+  wake
   $A shell am start -n org.webosarchive.lunacy/.shell.ShellActivity </dev/null >/dev/null 2>&1; sleep 10
+  wake "$OUT/$id.log"
   P=$(params_for "$id")
   if [ -n "$P" ]; then $A shell "am start -n org.webosarchive.lunacy/.shell.ShellActivity --es launch $id --es params '$P'" </dev/null >/dev/null 2>&1
   else $A shell am start -n org.webosarchive.lunacy/.shell.ShellActivity --es launch "$id" </dev/null >/dev/null 2>&1; fi

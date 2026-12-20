@@ -35,14 +35,15 @@ Before shipping 1.0, as for every release: the latest App Catalog bundled (6.5.0
 2026-12-17; 6.4.0 from 2026-12-09, codepoet's released package for 1.3.0; 6.3.3000 was
 1.1.0's, 6.3.2931 1.0's).
 
-## Where things stand (2026-12-15)
+## Where things stand (2026-12-20)
 
-**Released:** Lunacy 1.3.2 (build 920, from commit 7c7f56f, tag `1.3.2`; the GitHub release
-"1.3.2 - Notification Fixes" is codepoet's), 2026-12-15, and in the F-Droid feed. Both checked
-against the servers: the GitHub assets' sha256 against `out/`, and all 91 files of the feed's
+**Released:** Lunacy 1.3.5 (build 958, from commit 7a5b3b3, tag `1.3.5`; the GitHub release
+"1.3.5 - Classic and Shizuku" is codepoet's), 2026-12-20, and in the F-Droid feed. Both checked
+against the servers: the GitHub assets' sha256 against `out/`, and all 95 files of the feed's
 `repo/` and `archive/` against the local copy (`config.yml` and `keystore.p12` give 404).
+Before it: 1.3.2 (build 920, 2026-12-15).
 codepoet is stepping away for the rest of the year. Releases since 1.2.0 (2026-11-26): 1.2.5 to
-1.2.7 (GitHub previews), 1.3.0, 1.3.1, 1.3.2; their rounds are below. Everything is on `main`.
+1.2.7 (GitHub previews), 1.3.0, 1.3.1, 1.3.2, 1.3.5; their rounds are below. Everything is on `main`.
 Next up: the open items below.
 
 **Lunacy is in maintenance from 1.2.0** (codepoet, 2026-11-26: stepping back to other projects
@@ -56,7 +57,7 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
   one fresh install among them; then `Meta/fdroid/update-repo.sh` and an upload of the feed's
   `repo/` and `archive/` only (never the folder: it holds the key), checked against the server.
   Before each release, the newest App Catalog bundled (6.5.0 since 2026-12-17).
-- **The next release: 1.3.5** (after 1.3.2; codepoet named it 2026-12-20), all on `main`:
+- **1.3.5, released 2026-12-20** (after 1.3.2; codepoet named it), all on `main`:
   gates checked again 2026-12-20 (no SDK patch waiting in lunacy-pending; webos-sdk-redux up
   to date; App Catalog 6.5.0 is codepoet's newest package; its repo has one later commit,
   726e2af, the rating bubbles' CSS, in no package yet). The release is build 958 (commit

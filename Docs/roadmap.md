@@ -126,6 +126,15 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
 - **The Duo's two screens:** a card on each, or a layout that keeps clear of the hinge
   (codepoet's ideas, 2026-11-26; only the PDK turn was done).
 - **webOS CE 3.2.0's time zone table** wasn't taken: Lunacy follows Android's rules (codepoet).
+- **Email opened in its first seconds shows a white card** (Surface Duo, 1.3.5, 2026-12-20,
+  right after the update restarted Lunacy). Email's headless page, started at boot, takes ~3 s
+  to load accounts, prefs and folders; its relaunch handler doesn't wait for that, so a tap in
+  that time opens the mail card on nothing (`Accounts.js:36`, `MailApp.js:590`), and the
+  card's later open reuses the broken one by name. Palm's code, in Lunacy since Email went
+  headless at boot (2d64e46); the shell is up far sooner than a TouchPad was. Next: measure it
+  on the TouchPad (relaunch Email the moment it starts), then a general fix if webOS didn't
+  show it, such as holding a launch of a boot-time app until its page has settled. codepoet:
+  not a release blocker.
 - **`com.palm.wifi`** has no network scan (`findnetworks`), by choice: nothing needs it since
   webOS Account 1.2.1, and a made-up list would break rule 2.
 

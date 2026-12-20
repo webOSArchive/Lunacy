@@ -56,9 +56,12 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
   one fresh install among them; then `Meta/fdroid/update-repo.sh` and an upload of the feed's
   `repo/` and `archive/` only (never the folder: it holds the key), checked against the server.
   Before each release, the newest App Catalog bundled (6.5.0 since 2026-12-17).
-- **The next release** (after 1.3.2), all on `main`: gates checked 2026-12-17 (no SDK patch
-  waiting in lunacy-pending; webos-sdk-redux up to date; App Catalog 6.5.0, codepoet's, bundled 2026-12-17),
-  to check again when it is built. Draft lines for its notes, codepoet's to edit:
+- **The next release: 1.3.5** (after 1.3.2; codepoet named it 2026-12-20), all on `main`:
+  gates checked again 2026-12-20 (no SDK patch waiting in lunacy-pending; webos-sdk-redux up
+  to date; App Catalog 6.5.0 is codepoet's newest package; its repo has one later commit,
+  726e2af, the rating bubbles' CSS, in no package yet). Release candidates built 2026-12-20;
+  PDK sweep 15/15 on the Nexus 5 and the A7 Lite, more devices to come before release. Draft
+  lines for its notes, codepoet's to edit:
   - Lunacy's two APKs now have their own version numbers, the 64-bit one higher, so F-Droid
     installs the 64-bit build on a 64-bit device. A 64-bit device that F-Droid gave the
     32-bit build moves to the 64-bit one with this update.
@@ -74,6 +77,13 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
   - An Android app's notification, tapped in Android's shade, keeps the app in its card.
   - App Catalog 6.5.0: a layout for phones, and ratings and reviews from signed-in webOS
     Community Accounts.
+  - Classic Revamped (webOS Ports' Palm OS emulator) runs, with its sound, and every
+    TouchPad system sound plays when an app asks for one (Classic's alarm beeps).
+  - PDK apps on Android 5 to 9 get their memory where webOS put it (Classic stopped at once on
+    Android 6 without it).
+  - PDK: non-square PVRTC textures decode right, and libpdl answers PDL_SetFirewallPortStatus
+    (pull requests 10 and 11).
+  - Web's address bar suggests the site you mean first, as webOS CE 3.4.0 does.
   And for codepoet: with two versionCodes per build, the feed's `archive_older: 3` keeps one
   and a half releases; raise it in the feed's `config.yml` to keep three.
 - **Where fixes are recorded:** [fix-log.md](fix-log.md) (each fix and the layer it landed

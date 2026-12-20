@@ -1,0 +1,17 @@
+[INFO] no SDK relay for SM-T227U: the scenarios only, no sample
+[PASS] org.scummvm.scummvm: started (.lunacy.start through libbusybox.so and libenosys.so and libld-linux.s), still running after 30 s
+[PASS] com.ea.app.worms.pre.na.efigs: started (.lunacy.start.sh through libbusybox.so and libenosys.so and libld-linu), still running after 30 s
+[PASS] com.cmdrkeen.game: started (clonekeen through libenosys.so and libld-linux.so), still running after 30 s
+[PASS] com.subatomicstudios.fieldrunners: started (fieldrunners through libenosys.so and libld-linux.so), still running after 30 s
+[PASS] com.bigfishgames.app.atlantisskypatrolhd: started (atlantisskypatrolhd through libenosys.so and libld-linux.so), still running after 30 s
+[PASS] com.hyperdevbox.exzeus: started (exzeus through libenosys.so and libld-linux.so), still running after 30 s
+[PASS] com.explusalpha.snes9x: started (s9x through libenosys.so and libld-linux.so), still running after 30 s
+[PASS] com.apkenv.wheresmywater: started (apkenv through libenosys.so and libld-linux.so), still running after 30 s
+[PASS] com.apkenv.fruitninja: started (apkenv through libenosys.so and libld-linux.so), still running after 30 s
+[PASS] com.glu.app.ghero5: started (ghero5.exe through libenosys.so and libld-linux.so), still running after 30 s
+[PASS] com.gameloft.app.hawx: started (hawx through libenosys.so and libld-linux.so), still running after 30 s
+[PASS] com.gameloft.app.asphalt6: started (Asphalt6 through libenosys.so and libld-linux.so), still running after 30 s
+[PASS] com.binkynomics.vvvvvvebos: started (VVVVVV through libenosys.so and libld-linux.so), still running after 30 s
+[PASS] org.webosports.app.classicrevamped: started (classic through libenosys.so and libld-linux.so), still running after 30 s
+[PASS] com.quickoffice.webos: started (qoservice through libenosys.so and libld-linux.so), still running after 30 s
+===== 15 started, 0 failed, 0 not installed; judge the screenshots in Workbench/results/pdk-fix-a7lite against pdk-scenarios.txt =====

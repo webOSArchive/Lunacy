@@ -1,0 +1,19 @@
+[INFO] sample of 4 from 0 other PDK apps: 
+[PASS] org.scummvm.scummvm: started (.lunacy.start through libbusybox.so and libld-linux.so), still running after 30 s
+[PASS] com.ea.app.worms.pre.na.efigs: started (.lunacy.start.sh through libbusybox.so and libld-linux.so), still running after 30 s
+[PASS] com.cmdrkeen.game: started (.lunacy.clonekeen through libld-linux.so), still running after 30 s
+[PASS] com.subatomicstudios.fieldrunners: started (.lunacy.fieldrunners through libld-linux.so), still running after 30 s
+[PASS] com.bigfishgames.app.atlantisskypatrolhd: started (.lunacy.atlantisskypatrolhd through libld-linux.so), still running after 30 s
+[PASS] com.hyperdevbox.exzeus: started (.lunacy.exzeus through libld-linux.so), still running after 30 s
+[PASS] com.explusalpha.snes9x: started (.lunacy.s9x through libld-linux.so), still running after 30 s
+[PASS] com.apkenv.wheresmywater: started (.lunacy.apkenv through libld-linux.so), still running after 30 s
+[PASS] com.apkenv.fruitninja: started (.lunacy.apkenv through libld-linux.so), still running after 30 s
+[PASS] com.glu.app.ghero5: started (.lunacy.ghero5.exe through libld-linux.so), still running after 30 s
+[PASS] com.gameloft.app.hawx: started (.lunacy.hawx through libld-linux.so), still running after 30 s
+[PASS] com.gameloft.app.asphalt6: started (.lunacy.Asphalt6 through libld-linux.so), still running after 30 s
+[PASS] com.binkynomics.vvvvvvebos: started (.lunacy.VVVVVV through libld-linux.so), still running after 30 s
+[PASS] org.webosports.app.classicrevamped: started (classic through libld-linux.so), still running after 30 s
+[PASS] com.quickoffice.webos: started (.lunacy.qoservice through libld-linux.so), still running after 30 s
+===== 15 started, 0 failed, 0 not installed; judge the screenshots in Workbench/results/pdk-956-hp10g2 against pdk-scenarios.txt =====
+[judged] com.explusalpha.snes9x and com.glu.app.ghero5: started, but still on their launching card at 30 s and at 60 s (Android Cards on, spun-out cards). With Android Cards off both draw on this tablet; spun out, both draw on the Nexus 5 and the Fold3. Already so at build 887 (that round's screenshots, judged 2026-12-20); drawn at 823, before spun-out cards. Open item in the roadmap; not new in 1.3.5.
+[judged] com.hyperdevbox.exzeus: black at 30 s; at 60 s its notice about downloading data (slow tablet).

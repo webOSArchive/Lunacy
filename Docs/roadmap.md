@@ -59,8 +59,12 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
 - **The next release: 1.3.5** (after 1.3.2; codepoet named it 2026-12-20), all on `main`:
   gates checked again 2026-12-20 (no SDK patch waiting in lunacy-pending; webos-sdk-redux up
   to date; App Catalog 6.5.0 is codepoet's newest package; its repo has one later commit,
-  726e2af, the rating bubbles' CSS, in no package yet). Release candidates built 2026-12-20;
-  PDK sweep 15/15 on the Nexus 5 and the A7 Lite, more devices to come before release. Draft
+  726e2af, the rating bubbles' CSS, in no package yet). The release is build 958 (commit
+  7a5b3b3, all six APKs); the round ran on 956, the same code (957 and 958 changed build.sh and
+  docs only). PDK sweep, Classic in it ([test-results/956](test-results/956)): 15 of 15
+  started on the A7 Lite, Nexus 5, Pixel Tablet (emulated), Fold3 and HP 10 G2; every
+  screenshot right except two on the G2 (below, not new). The Surface Duo on the 1.3.5 release
+  (955, same code), tested by codepoet by hand. Draft
   lines for its notes, codepoet's to edit:
   - **Android apps in webOS cards** (Android 14 and later; NotAlexNoyle's pull request 9):
     with Screen & Lock's Cards set to webOS + Android Cards, Android apps open live in
@@ -126,6 +130,12 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
 - **The Duo's two screens:** a card on each, or a layout that keeps clear of the hinge
   (codepoet's ideas, 2026-11-26; only the PDK turn was done).
 - **webOS CE 3.2.0's time zone table** wasn't taken: Lunacy follows Android's rules (codepoet).
+- **Two GL games don't draw in spun-out cards on the HP 10 G2** (1.3.5 round, 2026-12-20):
+  Snes9x and Guitar Hero 5 start, stream GL, and stay on their launching card (30 s and 60 s)
+  with Android Cards on; with it off they draw, and spun out they draw on the Nexus 5 and the
+  Fold3. Already so at 887 (1.3.0's round; its sweep passed them on "started"), drawn at 823,
+  before spun-out cards. Not yet looked into: the spun-out card's surface for a GL PDK app on
+  Android 5.
 - **Email opened in its first seconds shows a white card** (Surface Duo, 1.3.5, 2026-12-20,
   right after the update restarted Lunacy). Email's headless page, started at boot, takes ~3 s
   to load accounts, prefs and folders; its relaunch handler doesn't wait for that, so a tap in

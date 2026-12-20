@@ -24,3 +24,7 @@ timeout 60 "$WORK/calfilter_test"
 timeout 60 "$WORK/easerr_test"
 "$CC" -O2 -Wall -I"$HERE/../libpreload" "$HERE/attfetch_test.c" -o "$WORK/attfetch_test"
 timeout 60 "$WORK/attfetch_test"
+"$CC" -O2 -Wall -Wno-format-truncation -pthread -I"$HERE/../libpreload" "$HERE/ipc_test.c" -o "$WORK/ipc_test"
+timeout 60 "$WORK/ipc_test"
+"$CC" -O2 -Wall -pthread -I"$HERE/../sdl-lunacy" "$HERE/pulse_test.c" -o "$WORK/pulse_test" -lm
+timeout 60 "$WORK/pulse_test"

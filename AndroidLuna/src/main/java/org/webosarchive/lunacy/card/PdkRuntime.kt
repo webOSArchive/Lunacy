@@ -93,41 +93,153 @@ class PdkRuntime(private val context: Context, val appsRoot: File, val screenWid
          */
         fun runnable(original: File): File {
             try {
-                val bytes = original.readBytes()
-                if (bytes.size < 52 || bytes[0] != 0x7f.toByte() || bytes[1] != 'E'.code.toByte() || bytes[4] != 1.toByte()) return original
-                val bb = java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN)
-                val phoff = bb.getInt(28); val phentsize = bb.getShort(42).toInt(); val phnum = bb.getShort(44).toInt()
-                var changed = false
-                for (i in 0 until phnum) {
-                    val ph = phoff + i * phentsize
-                    if (ph + 32 > bytes.size) break
-                    val type = bb.getInt(ph).toLong() and 0xffffffffL
-                    if (type == PT_INTERP) {
-                        val off = bb.getInt(ph + 4); val size = bb.getInt(ph + 16)
-                        if (off < 0 || size <= LOADER.length || off + size > bytes.size) continue
-                        val name = String(bytes, off, size, Charsets.ISO_8859_1).substringBefore('\u0000')
-                        if (name != LOADER) {
-                            java.util.Arrays.fill(bytes, off, off + size, 0)
-                            LOADER.toByteArray(Charsets.ISO_8859_1).copyInto(bytes, off)
-                            changed = true
-                        }
-                        continue
-                    }
-                    if (type != PT_GNU_STACK) continue
-                    val flags = bb.getInt(ph + 24)
-                    if (flags and PF_X != 0) { bb.putInt(ph + 24, flags and PF_X.inv()); changed = true }
-                }
-                if (!changed) return original
+                val bytes = readied(original) ?: return original
                 val copy = File(original.parentFile, ".lunacy." + original.name)
-                if (!copy.isFile || copy.length() != original.length() || copy.lastModified() < original.lastModified()) {
-                    copy.writeBytes(bytes)
+                if (writeIfStale(copy, original, bytes))
                     Log.i(AppServer.TAG, "pdk: running a copy of ${original.name} without an executable stack and with webOS's loader")
-                }
                 copy.setExecutable(true, false)
                 return copy
             } catch (e: Exception) {
                 Log.w(AppServer.TAG, "pdk: couldn't read ${original.name}'s headers: $e"); return original
             }
+        }
+
+        /**
+         * [original]'s bytes with the executable-stack flag cleared and webOS's loader named as
+         * its interpreter, or null when it needs neither (or isn't a 32-bit ELF).
+         */
+        private fun readied(original: File): ByteArray? {
+            val bytes = original.readBytes()
+            if (bytes.size < 52 || bytes[0] != 0x7f.toByte() || bytes[1] != 'E'.code.toByte() || bytes[4] != 1.toByte()) return null
+            val bb = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+            val phoff = bb.getInt(28); val phentsize = bb.getShort(42).toInt(); val phnum = bb.getShort(44).toInt()
+            var changed = false
+            for (i in 0 until phnum) {
+                val ph = phoff + i * phentsize
+                if (ph < 0 || ph + 32 > bytes.size) break
+                val type = bb.getInt(ph).toLong() and 0xffffffffL
+                if (type == PT_INTERP) {
+                    val off = bb.getInt(ph + 4); val size = bb.getInt(ph + 16)
+                    if (off < 0 || size <= LOADER.length || off + size > bytes.size) continue
+                    val name = String(bytes, off, size, Charsets.ISO_8859_1).substringBefore('\u0000')
+                    if (name != LOADER) {
+                        java.util.Arrays.fill(bytes, off, off + size, 0)
+                        LOADER.toByteArray(Charsets.ISO_8859_1).copyInto(bytes, off)
+                        changed = true
+                    }
+                    continue
+                }
+                if (type != PT_GNU_STACK) continue
+                val flags = bb.getInt(ph + 24)
+                if (flags and PF_X != 0) { bb.putInt(ph + 24, flags and PF_X.inv()); changed = true }
+            }
+            return if (changed) bytes else null
+        }
+
+        /** Writes [bytes] to [copy] unless it is already [original]'s up-to-date copy; whether it wrote. */
+        private fun writeIfStale(copy: File, original: File, bytes: ByteArray): Boolean {
+            if (copy.isFile && copy.length() == original.length() && copy.lastModified() >= original.lastModified()) return false
+            copy.writeBytes(bytes)
+            return true
+        }
+
+        /** Whether [f] is a 32-bit ELF that asks for an executable stack (reads only its headers). */
+        private fun asksExecutableStack(f: File): Boolean = runCatching {
+            java.io.RandomAccessFile(f, "r").use { r ->
+                val h = ByteArray(52)
+                if (r.length() < 52) return false
+                r.readFully(h)
+                if (h[0] != 0x7f.toByte() || h[1] != 'E'.code.toByte() || h[2] != 'L'.code.toByte() || h[3] != 'F'.code.toByte() || h[4] != 1.toByte()) return false
+                val hb = ByteBuffer.wrap(h).order(ByteOrder.LITTLE_ENDIAN)
+                val phoff = hb.getInt(28).toLong(); val phentsize = hb.getShort(42).toInt(); val phnum = hb.getShort(44).toInt()
+                if (phoff <= 0 || phentsize < 32 || phnum <= 0 || phoff + phentsize.toLong() * phnum > r.length()) return false
+                val ph = ByteArray(phentsize * phnum)
+                r.seek(phoff); r.readFully(ph)
+                val pb = ByteBuffer.wrap(ph).order(ByteOrder.LITTLE_ENDIAN)
+                (0 until phnum).any { i ->
+                    (pb.getInt(i * phentsize).toLong() and 0xffffffffL) == PT_GNU_STACK && pb.getInt(i * phentsize + 24) and PF_X != 0
+                }
+            }
+        }.getOrDefault(false)
+
+        /** The folder of [main]'s shadow ([shadowed]) in its app's folder. */
+        private const val SHADOW = ".lunacy.shadow"
+
+        /**
+         * The same fix as [runnable] for an app's own libraries, which can't be given a
+         * `.lunacy.` copy: the loader finds a library by its file name, through the binary's
+         * `$ORIGIN`-relative RPATH, and the libraries of Classic (MotionApps' Palm OS engine,
+         * 2026-12-20) have no SONAME, so a renamed copy would only bring the original in after
+         * it. Instead, when any library in the app's folder asks for an executable stack, the
+         * binary runs from a shadow of the folder, `.lunacy.shadow` in it: each library that
+         * asks is there as a copy with the flag cleared, under its own name; the binary is there
+         * as [runnable] would run it; and every other file and folder is a link to the
+         * package's own. The loader takes `$ORIGIN` from the path it was given without
+         * resolving links, so the binary's RPATH reaches the cleared copies. Returns the binary
+         * in the shadow, or null when no library asks (the shadow, if any, is removed).
+         *
+         * A library that really ran code on its stack would fault with the flag cleared, as a
+         * binary would; none seen does (Classic's two have no cache flush, which code written
+         * to the stack needs on ARM).
+         */
+        fun shadowed(appDir: File, main: File): File? {
+            val shadow = File(appDir, SHADOW)
+            return try {
+                val asking = appDir.walkTopDown().onEnter { it == appDir || !it.name.startsWith(".lunacy.") }
+                    .filter { it.isFile && it.name.contains(".so") && !it.name.startsWith(".lunacy.") && asksExecutableStack(it) }
+                    .map { it.relativeTo(appDir).path }.toSet()
+                if (asking.isEmpty()) { remove(shadow); return null }
+                val mainRel = main.relativeTo(appDir).path
+                // The folders on the way to each file that differs are real; all else is a link.
+                val realDirs = (asking + mainRel).flatMap { rel ->
+                    generateSequence(File(rel).parent) { File(it).parent }.toList()
+                }.toSet() + ""
+                // Parents first: a folder that was a link is replaced before anything is made in it.
+                for (dir in realDirs.sortedBy { it.length }) {
+                    val from = if (dir.isEmpty()) appDir else File(appDir, dir)
+                    val to = if (dir.isEmpty()) shadow else File(shadow, dir)
+                    if (isLink(to) || to.exists() && !to.isDirectory) remove(to)
+                    to.mkdirs()
+                    val names = from.list().orEmpty().filter { !(dir.isEmpty() && it == SHADOW) }.toSet()
+                    // Whatever the package no longer has goes.
+                    to.list().orEmpty().filter { it !in names }.forEach { remove(File(to, it)) }
+                    for (name in names) {
+                        val rel = if (dir.isEmpty()) name else "$dir/$name"
+                        val src = File(from, name); val dst = File(to, name)
+                        when {
+                            rel in realDirs -> {}
+                            rel in asking || rel == mainRel -> {
+                                val bytes = readied(src)
+                                if (bytes == null) link(dst, src)
+                                else {
+                                    if (isLink(dst) || dst.isDirectory) remove(dst)
+                                    if (writeIfStale(dst, src, bytes)) Log.i(AppServer.TAG, "pdk: ${src.name} in the shadow without an executable stack")
+                                    if (rel == mainRel) dst.setExecutable(true, false)
+                                }
+                            }
+                            else -> link(dst, src)
+                        }
+                    }
+                }
+                File(shadow, mainRel)
+            } catch (e: Exception) {
+                Log.w(AppServer.TAG, "pdk: couldn't shadow ${appDir.name}: $e"); null
+            }
+        }
+
+        /** Removes [f], never following a link: the shadow's links lead into the package. */
+        private fun remove(f: File) {
+            if (!isLink(f) && f.isDirectory) f.listFiles()?.forEach { remove(it) }
+            f.delete()
+        }
+
+        private fun isLink(f: File) = runCatching { android.system.Os.lstat(f.path).st_mode and 0xF000 == 0xA000 }.getOrDefault(false)
+
+        /** [dst] as a link to [src], unless it already is one. */
+        private fun link(dst: File, src: File) {
+            if (isLink(dst) && runCatching { android.system.Os.readlink(dst.path) }.getOrNull() == src.path) return
+            remove(dst)
+            android.system.Os.symlink(src.path, dst.path)
         }
     }
 

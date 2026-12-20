@@ -154,6 +154,15 @@ class WebosRoot(private val context: Context, private val bus: Bus, installed: F
         "LUNACY_BUS_TOKEN" to lunaSend.token(caller),
     )
 
+    /**
+     * A packaged app's own native process (a PDK app): the bus as that app, on the public bus
+     * only, as its page has it. Classic's launcher sends its engine's bus calls with luna-send.
+     */
+    fun appBusEnvironment(appId: String): Map<String, String> = mapOf(
+        "LUNACY_BUS" to lunaSend.address,
+        "LUNACY_BUS_TOKEN" to lunaSend.appToken(appId),
+    )
+
     companion object {
         const val TOOLS_LIST = ".lunacy-tools"
         /**
@@ -196,6 +205,16 @@ class LunaSendServer(private val bus: Bus, private val socket: File) {
 
     /** The token that makes a luna-send call come from caller. */
     fun token(caller: String): String = callers.getOrPut(caller) { hex(16).also { tokens[it] = caller } }
+
+    /** Tokens that keep their calls on the public bus whatever the command asks: an app's own. */
+    private val publicOnly = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<String, Boolean>())
+
+    /**
+     * The token that makes a luna-send call come from the app [appId], on the public bus only:
+     * an app is not part of the system, so the private bus a package script's luna-send has
+     * isn't its. Its own, not shared with a script that runs under the same id.
+     */
+    fun appToken(appId: String): String = callers.getOrPut("app:$appId") { hex(16).also { tokens[it] = appId; publicOnly.add(it) } }
 
     @Synchronized fun start() {
         if (server != null) return
@@ -245,7 +264,8 @@ class LunaSendServer(private val bus: Bus, private val socket: File) {
             val input = c.inputStream.bufferedReader()
             val line = input.readLine() ?: return close()
             val m = JSONObject(line)
-            val caller = tokens[m.optString("token")]
+            val token = m.optString("token")
+            val caller = tokens[token]
             if (caller == null) {
                 replies.offer(Bus.error("luna-send: not a caller Lunacy knows")); return close()
             }
@@ -254,7 +274,7 @@ class LunaSendServer(private val bus: Bus, private val socket: File) {
             val stays = Bus.staysOpen(url, payload)
             main.post {
                 // luna-send sends on the private bus unless told -P, as webOS's did.
-                call = bus.call(caller, url, payload, privateBus = !m.optBoolean("public")) { reply ->
+                call = bus.call(caller, url, payload, privateBus = !m.optBoolean("public") && token !in publicOnly) { reply ->
                     replies.offer(reply.replace("\n", " "))
                     if (!stays) close()
                 }

@@ -210,6 +210,7 @@ static const char *map(const char *path, char *buf)
 
 /* glibc keeps these for old binaries but no longer declares them. */
 int __xstat(int, const char *, struct stat *); int __lxstat(int, const char *, struct stat *);
+int __xmknod(int, const char *, mode_t, dev_t *);
 int __xstat64(int, const char *, struct stat64 *); int __lxstat64(int, const char *, struct stat64 *);
 /* The libc function a wrapper stands in front of. One that isn't there is a broken runtime:
    the process stops saying which, rather than calling a null pointer. */
@@ -289,6 +290,30 @@ static int meminfo_fd(void)
 	return fd;
 }
 
+/* ---- /proc/bus/input/devices ----
+ *
+ * Android refuses an app the kernel's list of input devices (EACCES), which every process on
+ * webOS could read. Classic's engine looks in it for a development machine's tablet and
+ * asserts when it can't open it (2026-12-20). An app's input comes through the shell, and it
+ * could open none of the devices listed anyway, so where Android refuses the list, the app
+ * reads an empty one. */
+static int is_input_devices(const char *path) { return path && strcmp(path, "/proc/bus/input/devices") == 0; }
+
+/* A read-only descriptor on an empty file, or -1. */
+static int empty_fd(void)
+{
+	char tmpl[PATH_MAX];
+	size_t root_len;
+	const char *root = webos_root(&root_len);
+	int fd;
+	if (!root || root_len + 32 > sizeof tmpl) return -1;
+	memcpy(tmpl, root, root_len); strcpy(tmpl + root_len, "/tmp/.lunacy-empty-XXXXXX");
+	if ((fd = mkstemp(tmpl)) < 0) return -1;
+	unlink(tmpl);
+	return fd;
+}
+#define REFUSED_INPUT_DEVICES(path, fd) (fd < 0 && errno == EACCES && is_input_devices(path))
+
 /*
  * File modes, which /media/internal and /media/cryptofs didn't have: every file there reads
  * rwxrwxrwx on a TouchPad, whatever it was created with. NesEm HD makes its settings with
@@ -309,6 +334,7 @@ int open(const char *path, int flags, ...)
 	MODE_ARG(flags); MAPPED(path); OWNER_RW(flags);
 	if (is_meminfo(path)) { int fd = meminfo_fd(); if (fd >= 0) return fd; }
 	int fd = real_open(mp_, flags, mode);
+	if (REFUSED_INPUT_DEVICES(path, fd)) { int e = empty_fd(); if (e >= 0) return e; errno = EACCES; }
 	return fd < 0 && own_again(mp_) ? real_open(mp_, flags, mode) : fd;
 }
 int open64(const char *path, int flags, ...)
@@ -317,6 +343,7 @@ int open64(const char *path, int flags, ...)
 	MODE_ARG(flags); MAPPED(path); OWNER_RW(flags);
 	if (is_meminfo(path)) { int fd = meminfo_fd(); if (fd >= 0) return fd; }
 	int fd = real_open64(mp_, flags, mode);
+	if (REFUSED_INPUT_DEVICES(path, fd)) { int e = empty_fd(); if (e >= 0) return e; errno = EACCES; }
 	return fd < 0 && own_again(mp_) ? real_open64(mp_, flags, mode) : fd;
 }
 int openat(int dirfd, const char *path, int flags, ...)
@@ -389,14 +416,18 @@ FILE *fopen(const char *path, const char *how)
 	REAL(fopen);
 	MAPPED(path);
 	if (is_meminfo(path)) { int fd = meminfo_fd(); if (fd >= 0) return fdopen(fd, "r"); }
-	return stdio_paged(real_fopen(mp_, how));
+	FILE *f = real_fopen(mp_, how);
+	if (!f && REFUSED_INPUT_DEVICES(path, -1)) { int e = empty_fd(); if (e >= 0) return fdopen(e, "r"); errno = EACCES; }
+	return stdio_paged(f);
 }
 FILE *fopen64(const char *path, const char *how)
 {
 	REAL(fopen64);
 	MAPPED(path);
 	if (is_meminfo(path)) { int fd = meminfo_fd(); if (fd >= 0) return fdopen(fd, "r"); }
-	return stdio_paged(real_fopen64(mp_, how));
+	FILE *f = real_fopen64(mp_, how);
+	if (!f && REFUSED_INPUT_DEVICES(path, -1)) { int e = empty_fd(); if (e >= 0) return fdopen(e, "r"); errno = EACCES; }
+	return stdio_paged(f);
 }
 FILE *freopen(const char *path, const char *how, FILE *f)
 {
@@ -658,6 +689,12 @@ int chown(const char *path, uid_t u, gid_t g) { MAPPED(path); return fchownat(AT
 int lchown(const char *path, uid_t u, gid_t g) { MAPPED(path); return fchownat(AT_FDCWD, mp_, u, g, AT_SYMLINK_NOFOLLOW); }
 int link(const char *from, const char *to) { char b1[PATH_MAX], b2[PATH_MAX]; return linkat(AT_FDCWD, map(from, b1), AT_FDCWD, map(to, b2), 0); }
 int symlink(const char *target, const char *path) { MAPPED(path); return symlinkat(target, AT_FDCWD, mp_); }
+/* Pipes and device nodes by path: Classic's launcher makes its four pipes in /tmp/palmclassic,
+   which went to Android's own (missing) /tmp. Binaries built before glibc 2.33 reach mknod
+   through __xmknod, as stat goes through __xstat. */
+int mkfifo(const char *path, mode_t mode) { MAPPED(path); return mknodat(AT_FDCWD, mp_, (mode & 07777) | S_IFIFO, 0); }
+int mknod(const char *path, mode_t mode, dev_t dev) { MAPPED(path); return mknodat(AT_FDCWD, mp_, mode, dev); }
+int __xmknod(int v, const char *path, mode_t mode, dev_t *dev) { (void)v; MAPPED(path); return mknodat(AT_FDCWD, mp_, mode, dev ? *dev : 0); }
 int remove(const char *path) { REAL(remove); MAPPED(path); return real_remove(mp_); }
 int chdir(const char *path) { REAL(chdir); MAPPED(path); return real_chdir(mp_); }
 /* truncate and ftruncate: glibc makes ARM's legacy calls (92, 93), which Android's app seccomp
@@ -1106,6 +1143,35 @@ int execvp(const char *file, char *const argv[])
 	return strchr(file, '/') ? exec_mapped(file, argv, environ) : real_execvp(file, argv);
 }
 
+/* posix_spawn runs its program as exec does, but glibc makes the exec itself, past this
+   library: Classic's launcher sends the engine's bus calls with posix_spawn of
+   /usr/bin/luna-send (2026-12-20), which only the webOS root has. The same mapping and
+   loader as an exec; posix_spawn answers an error number, not -1. */
+static __thread struct {
+	pid_t *pid; const posix_spawn_file_actions_t *fa; const posix_spawnattr_t *attr;
+	int (*fn)(pid_t *, const char *, const posix_spawn_file_actions_t *, const posix_spawnattr_t *, char *const[], char *const[]);
+} spawning;
+static int spawn_as_exec(const char *path, char *const argv[], char *const envp[])
+{
+	int r = spawning.fn(spawning.pid, path, spawning.fa, spawning.attr, argv, envp);
+	if (r) { errno = r; return -1; }
+	return 0;
+}
+int posix_spawn(pid_t *pid, const char *path, const posix_spawn_file_actions_t *fa, const posix_spawnattr_t *attr,
+		char *const argv[], char *const envp[])
+{
+	REAL(posix_spawn);
+	MAPPED(path);
+	spawning.pid = pid; spawning.fa = fa; spawning.attr = attr; spawning.fn = real_posix_spawn;
+	return webos_exec(getenv("LUNACY_PDK_REEXEC"), spawn_as_exec, mp_, argv, envp ? envp : environ) < 0 ? errno : 0;
+}
+int posix_spawnp(pid_t *pid, const char *file, const posix_spawn_file_actions_t *fa, const posix_spawnattr_t *attr,
+		char *const argv[], char *const envp[])
+{
+	REAL(posix_spawnp);
+	return strchr(file, '/') ? posix_spawn(pid, file, fa, attr, argv, envp) : real_posix_spawnp(pid, file, fa, attr, argv, envp);
+}
+
 /* ---- System V semaphores ----
  *
  * webOS's kernel had System V IPC, and Mono 2.6's io-layer (Unity games under apkenv: Temple
@@ -1255,6 +1321,18 @@ int semctl(int id, int num, int cmd, ...)
 out:
 	pthread_mutex_unlock(&sem_lock);
 	return r;
+}
+
+#include "ipc.h"
+
+/* ftok's key is made from the file's identity, as glibc makes it; glibc's own stats the path
+   past this library's mapping, so a webOS path got ENOENT. */
+key_t ftok(const char *path, int proj)
+{
+	struct stat st;
+	MAPPED(path);
+	if (stat(mp_, &st) < 0) return (key_t)-1;
+	return (key_t)((st.st_ino & 0xffff) | ((st.st_dev & 0xff) << 16) | (((unsigned)proj & 0xff) << 24));
 }
 
 /* ---- OAuth for the mail services (mailauth.h, Docs/oauth.md) ----

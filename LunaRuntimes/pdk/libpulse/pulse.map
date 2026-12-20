@@ -1,0 +1,6 @@
+/* PulseAudio's one symbol version, which a binary linked against the real library asks for. */
+PULSE_0 {
+  global:
+    pa_*;
+  local: *;
+};

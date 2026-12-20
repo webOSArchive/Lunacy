@@ -1252,3 +1252,65 @@ Seen on the Pixel Tablet (qemu, debug 907): the language screen, then the title,
 SDL 2 opens ALSA at 44100 Hz stereo with 441-frame periods and the track runs. The port's
 own touch scheme, not a Lunacy one: in menus, slide on the left to choose and tap the right
 side to select (taps on the left half alone do nothing).
+
+## 6n. Classic Revamped: a Palm OS engine, 2026-12-20
+
+Classic Revamped 1.0.0 (`org.webosports.app.classicrevamped`, webOS Ports) is MotionApps'
+Classic, the Palm OS emulator webOS shipped for the Pre, around a new launcher. The launcher,
+`classic` (Linaro GCC 7.5, glibc 2.25), draws the Palm screen with SDL 1.2 and takes the touches;
+it forks the engine, `engine/lib/libMA_*.so` with the ROM in `engine/palmos/rom0`, and
+interposes much of libc for it (files, FIFOs, shared memory, semaphores, `posix_spawn`, the
+bus through `/usr/bin/luna-send`, PulseAudio's write callback). It ran on the TouchPad and
+stopped on Lunacy at five things, one after another. Each is now general:
+
+- **`mkfifo`** (`/tmp/palmclassic/mafb: No such file or directory`). The preload mapped the
+  webOS root for most file calls but not `mkfifo`, `mknod` or glibc 2.25's `__xmknod`; it does
+  now.
+- **Libraries that ask for an executable stack.** `libMA_PartsLib.so` and
+  `libMA_PalmosLinuxDal.so` carry a `PT_GNU_STACK` with `PF_X` (an old toolchain's default; they
+  make no trampolines). Loading one makes glibc turn the whole process's stack executable,
+  which Android's policy refuses: `cannot enable executable stack`. The main binary was already
+  copied with the flag cleared (`PdkRuntime.runnable`); a library can't be copied beside itself
+  under another name, as these have no SONAME and are found by name. So when a package has such
+  a library, `PdkRuntime.shadowed` builds `<app>/.lunacy.shadow`: the package's tree again,
+  symlinks for everything but the main binary (a readied copy) and the libraries that asked (a
+  copy with `PF_X` cleared, under the same name), with real folders only on the way to them. The
+  app runs from there, so `$ORIGIN` (taken from the path the loader is given, links not
+  resolved) finds the cleared copies. The shadow is checked on each launch, follows a package
+  that changes, and is removed when nothing needs it; packages that need nothing (most) get no
+  shadow. The package itself is never touched (rule 5).
+- **`libpulse.so.0`.** The engine plays through PulseAudio's threaded main loop. Lunacy now
+  has its own libpulse (`LunaRuntimes/pdk/libpulse`), as for ALSA (6m): contexts and playback
+  streams (U8, S16 LE/BE, float, S32, to S16 on at most two channels, with the stream's volume),
+  each stream sending to the shell on its own `'A'` connection, which the shell plays through an
+  AudioTrack of its own (PdkHost now keeps one per connection). The write callback asks for
+  data as the buffer drains: by default a 250 ms target and a quarter of that before a
+  request, PulseAudio's own defaults. The TouchPad's sound server's values were not measured.
+  Recording fails as with no source (`PA_ERR_NOTSUPPORTED`). With no shell it plays silence at
+  the stream's pace (`tests/pulse_test.c`).
+- **Shared memory and named semaphores.** The engine uses System V `shmget`/`shmat`, POSIX
+  `shm_open` and `sem_open`. Android's kernel leaves System V IPC out and its seccomp policy
+  refuses the calls, and there is no `/dev/shm`. The preload (`libpreload/ipc.h`) keeps them as
+  files in the webOS root, mapped shared so a process and its children see one segment:
+  System V segments in `/tmp/.lunacy-shm` (`id-<n>`, with `key-<key>` a link to it), POSIX objects
+  and semaphores in `/dev/shm` under glibc's names. A semaphore is made in place with
+  `O_EXCL` (Android refuses the hard link glibc uses to publish one whole); an opener waits for
+  it to be written. `ftok` stats the mapped path. One difference: a segment removed with
+  `IPC_RMID` can't be attached again by its id, which Linux allowed until the last detach.
+  `tests/ipc_test.c` checks them on the build machine, a forked child included.
+- **`/proc/bus/input/devices`.** The engine reads it to find a "QEMU USB Tablet" and asserts
+  the file opened; Android refuses the read (`EACCES`). The preload answers that refusal, for
+  that file only, with an empty file, as a device with no such input.
+
+Then two more for the bus: the launcher starts `/usr/bin/luna-send` with `posix_spawn`, which
+the preload didn't map (it now runs it as it does `execve`, through the loader), and the PDK
+process had no bus address, so luna-send got `ECONNREFUSED`. PdkHost now gives a PDK app
+`LUNACY_BUS` and a token of its own, which LunaSendServer serves on the public bus only, under
+the app's id: a native app gets no more than a web app (rule 10).
+
+Seen on the Galaxy Tab A7 Lite (debug 9502): Palm OS boots to its launcher; Calculator, Memos
+and Prefs open and take taps; the strip's Home returns to the launcher; the keyboard button
+brings up Android's keyboard and what it types reaches the Palm field; a memo stays after the
+card is thrown and the app launched again; throwing the card ends both processes. The audio
+stream opens (44100 Hz stereo) and AudioFlinger shows the track playing; the sound itself was
+not heard. Brothers In Arms 1.0.9 still runs as before, with no shadow.

@@ -78,7 +78,10 @@ class PdkHost(
     private var server: LocalServerSocket? = null
     private var process: Process? = null
     @Volatile private var control: OutputStream? = null
-    private var track: AudioTrack? = null
+    /** Each audio connection's track: an app may play several streams at once (Classic's
+     *  libpulse opens one per Palm OS sound stream), and Android mixes them as webOS's sound
+     *  server did. */
+    private val tracks = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<AudioTrack, Boolean>())
     @Volatile private var stopped = false
     /** The screen the app asked for, in its px. */
     @Volatile var width = 0; private set
@@ -140,8 +143,10 @@ class PdkHost(
         // A start script (ScummVM's `start`), which LunaSysMgr's exec ran with /bin/sh, runs in
         // busybox's sh; the webOS binaries it runs go through the command below (libexecpdk).
         val script = plugin == null && PdkRuntime.isScript(original)
+        // A library that asks for an executable stack has the binary run from a shadow of
+        // its folder (PdkRuntime.shadowed); otherwise the binary runs beside the package's.
         val binary = if (script) runtime.scriptCopy(original, File(runtime.appsRoot, app.dir)) ?: return null
-            else PdkRuntime.runnable(original)
+            else PdkRuntime.shadowed(File(runtime.appsRoot, app.dir), original) ?: PdkRuntime.runnable(original)
         // A launcher (the explusalpha emulators') picks one of the binaries beside it and execs
         // it, through the preload; that one wants the same as main.
         if (!script && plugin == null) PdkRuntime.readySiblings(original)
@@ -226,6 +231,9 @@ class PdkHost(
             put("LUNACY_PDK_NDUID", runtime.nduid)
             put("LUNACY_PDK_APPINFO_id", app.id); put("LUNACY_PDK_APPINFO_title", app.title); put("LUNACY_PDK_APPINFO_version", app.version)
             put("HOME", s.dataDir.path); put("TMPDIR", context.cacheDir.path)
+            // The bus as this app, public side only, for what the app runs that calls it
+            // (luna-send, from Classic's launcher).
+            runtime.webos?.appBusEnvironment(appId)?.let { putAll(it) }
             // /media/internal's folders that are Android's (UserFiles), for the preload.
             put("LUNACY_PDK_MEDIA", UserFiles.mappedFolders().joinToString(":") { (name, dir) -> "$name=${dir.path}" })
             // A plugin, as the reference TouchPad's RemoteAdapter started Adobe Reader's
@@ -419,7 +427,8 @@ class PdkHost(
     }
 
     private fun readAudio(input: DataInputStream) {
-        while (!stopped) {
+        var track: AudioTrack? = null
+        try { while (!stopped) {
             val (type, _, len) = readHeader(input)
             val payload = ByteArray(len); input.readFully(payload)
             when (type) {
@@ -429,14 +438,17 @@ class PdkHost(
                     val ch = if (channels >= 2) AudioFormat.CHANNEL_OUT_STEREO else AudioFormat.CHANNEL_OUT_MONO
                     val frameBytes = samples * channels * 2
                     val min = AudioTrack.getMinBufferSize(freq, ch, AudioFormat.ENCODING_PCM_16BIT)
-                    track?.release()
+                    track?.let { tracks.remove(it); it.release() }
                     @Suppress("DEPRECATION")
-                    track = AudioTrack(AudioManager.STREAM_MUSIC, freq, ch, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, frameBytes * 4), AudioTrack.MODE_STREAM).also { it.play() }
+                    track = AudioTrack(AudioManager.STREAM_MUSIC, freq, ch, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, frameBytes * 4), AudioTrack.MODE_STREAM).also { tracks.add(it); it.play() }
                     Log.i(AppServer.TAG, "pdk [$appId]: audio $freq Hz, $channels ch, $samples samples")
                 }
                 AUDIO_DATA -> track?.write(payload, 0, payload.size)
-                AUDIO_CLOSE -> { track?.stop(); track?.release(); track = null }
+                AUDIO_CLOSE -> { track?.let { tracks.remove(it); it.stop(); it.release() }; track = null }
             }
+        } } finally {
+            // The connection's end is its stream's: a process that quits without closing.
+            track?.let { tracks.remove(it); runCatching { it.release() } }
         }
     }
 
@@ -497,7 +509,7 @@ class PdkHost(
             try { Thread.sleep(500) } catch (e: Exception) { }
             runCatching { process?.destroy() }
             runCatching { server?.close() }
-            runCatching { track?.release() }
+            tracks.forEach { runCatching { it.release() } }
             fbFile.delete()
         }.start()
     }

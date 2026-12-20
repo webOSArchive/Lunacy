@@ -62,28 +62,33 @@ keyboard tap sounds, is in 1.2.0. For anyone picking it up:
   726e2af, the rating bubbles' CSS, in no package yet). Release candidates built 2026-12-20;
   PDK sweep 15/15 on the Nexus 5 and the A7 Lite, more devices to come before release. Draft
   lines for its notes, codepoet's to edit:
-  - Lunacy's two APKs now have their own version numbers, the 64-bit one higher, so F-Droid
-    installs the 64-bit build on a 64-bit device. A 64-bit device that F-Droid gave the
-    32-bit build moves to the 64-bit one with this update.
-  - Android apps in cards (webOS + Android Cards, Android 14 and later), from
-    NotAlexNoyle's pull request: needs Shizuku-Next, an app from outside Lunacy, and asks
-    Shizuku-Next's permission once. Nothing changes for anyone who doesn't choose it: no
-    page asks about it, and without Shizuku installed none of it runs.
-  - Notifications show in spun-out cards straight after Use Android Cards is turned on.
-  - A spun-out card no longer goes black when the layout changes or the device folds.
+  - **Android apps in webOS cards** (Android 14 and later; NotAlexNoyle's pull request 9):
+    with Screen & Lock's Cards set to webOS + Android Cards, Android apps open live in
+    webOS's card view beside webOS apps, with the card view, maximize, minimize, swipe-off and
+    the back gesture as any card's. Their notifications, tapped in Android's shade, open in
+    their card; Android's keyboard comes up for a field in one, tapped again too. It needs
+    Shizuku-Next, an app from outside Lunacy; choosing it opens a page that says which step is
+    next (install it, start it, let Lunacy use it). Nothing changes for anyone who doesn't
+    choose it: no page asks about it, and without Shizuku installed none of it runs.
+  - **One Cards setting** in Screen & Lock: webOS Cards (the TouchPad's card view), Android
+    Cards (each webOS card in Android's recent apps) or webOS + Android Cards. It replaces the
+    Use Android Cards switch, as the two ways are opposites.
+  - Spun-out cards (Android Cards): notifications show in them straight after the setting is
+    turned on, and the card in front no longer goes black when the layout changes or the
+    device folds.
   - A new calendar account's events (WebCal Sync's, for one) show in Calendar at once,
     without restarting Lunacy.
-  - In an Android app's card, a field tapped again gets the keyboard again.
-  - An Android app's notification, tapped in Android's shade, keeps the app in its card.
+  - Classic Revamped (webOS Ports' Palm OS emulator) runs, with its sound, and every TouchPad
+    system sound plays when an app asks for one (Classic's alarm beeps). PDK apps on Android 5
+    to 9 get their memory where webOS put it (without it Classic stopped at once on Android 6).
+  - PDK, from alan-morford's pull requests 10 and 11: non-square PVRTC textures decode right,
+    and libpdl answers PDL_SetFirewallPortStatus.
+  - Web's address bar suggests the site you mean first, as webOS CE 3.4.0 does.
   - App Catalog 6.5.0: a layout for phones, and ratings and reviews from signed-in webOS
     Community Accounts.
-  - Classic Revamped (webOS Ports' Palm OS emulator) runs, with its sound, and every
-    TouchPad system sound plays when an app asks for one (Classic's alarm beeps).
-  - PDK apps on Android 5 to 9 get their memory where webOS put it (Classic stopped at once on
-    Android 6 without it).
-  - PDK: non-square PVRTC textures decode right, and libpdl answers PDL_SetFirewallPortStatus
-    (pull requests 10 and 11).
-  - Web's address bar suggests the site you mean first, as webOS CE 3.4.0 does.
+  - The two APKs now have their own version numbers, the 64-bit one higher, so F-Droid installs
+    the 64-bit build on a 64-bit device. A 64-bit device that F-Droid gave the 32-bit build
+    moves to the 64-bit one with this update.
   And for codepoet: with two versionCodes per build, the feed's `archive_older: 3` keeps one
   and a half releases; raise it in the feed's `config.yml` to keep three.
 - **Where fixes are recorded:** [fix-log.md](fix-log.md) (each fix and the layer it landed

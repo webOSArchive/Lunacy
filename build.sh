@@ -21,6 +21,10 @@
 # hashed into out/SHA256SUMS. See BUILDING.md.
 set -euo pipefail
 cd "$(dirname "$0")"
+# The commit the build starts from: Gradle numbers the APKs as it configures, so a commit made
+# while it builds changes nothing in them but would change the number said at the end (1.3.5's
+# release APKs were build 955 though this said 956, 2026-12-20).
+start_head=$(git rev-parse HEAD 2>/dev/null || echo none)
 
 die() { echo "build.sh: $*" >&2; exit 1; }
 # The header comment, all of it, whatever its length.
@@ -146,10 +150,12 @@ fi
 (cd out && sha256sum -- *.apk $(ls -- *-gpl-sources.tar 2>/dev/null) > SHA256SUMS)
 
 version=$(sed -n 's/^versionName=//p' gradle.properties)
-build=$(git rev-list --count HEAD 2>/dev/null || echo 1)
+build=$(git rev-list --count "$start_head" 2>/dev/null || echo 1)
 dirty=""; [ -n "$(git status --porcelain 2>/dev/null)" ] && dirty=" (uncommitted changes)"
 echo
-echo "Lunacy $version, build $build, $type, commit $(git rev-parse --short HEAD 2>/dev/null || echo none)$dirty"
+echo "Lunacy $version, build $build, $type, commit $(git rev-parse --short "$start_head" 2>/dev/null || echo none)$dirty"
+[ "$(git rev-parse HEAD 2>/dev/null || echo none)" = "$start_head" ] ||
+    echo "  WARNING: a commit was made during the build; these APKs are from $(git rev-parse --short "$start_head"), not HEAD: build again before a release" >&2
 echo "  versionCodes: arm32 ${build}1, arm64 ${build}2, keyboard ${build}0"
 for f in "${expected[@]}"; do
     printf '  out/%-32s %s\n' "$f" "$(du -h "out/$f" | cut -f1)"

@@ -138,14 +138,14 @@ class Sounds(private val context: Context, private val server: AppServer, privat
     private val loaded = HashSet<Int>()
     private val pending = HashMap<Int, Boolean>()
 
-    /** Loads the samples ahead, as LunaSysMgr's were loaded at boot, so the first play isn't late. */
+    /** Loads the shell's own samples ahead, as LunaSysMgr's were loaded at boot, so the first play isn't late. */
     fun preload() {
         pool.setOnLoadCompleteListener { p, id, status ->
             if (status != 0) return@setOnLoadCompleteListener
             loaded += id
             if (pending.remove(id) == true) p.play(id, 1f, 1f, 1, 0, 1f)
         }
-        for (name in FEEDBACK) sample(name)
+        for (name in PRELOADED) sample(name)
     }
 
     private fun sample(name: String): Int = samples.getOrPut(name) {
@@ -154,8 +154,9 @@ class Sounds(private val context: Context, private val server: AppServer, privat
 
     fun feedback(name: String) {
         if (allMuted() || feedbackMuted()) return
-        // A name LunaSysMgr has no sample for plays nothing, as on webOS.
-        if (name !in FEEDBACK) return
+        // A name LunaSysMgr has no sample for plays nothing, as on webOS. The rest (Classic's
+        // alarm asks for tones_3beeps_otasp_done) load on their first play, as its on-demand ones did.
+        if (name !in available) return
         val id = try { sample(name) } catch (e: Exception) { Log.w(AppServer.TAG, "feedback $name: $e"); return }
         if (id in loaded) pool.play(id, 1f, 1f, 1, 0, 1f) else pending[id] = true
     }
@@ -186,8 +187,13 @@ class Sounds(private val context: Context, private val server: AppServer, privat
         return null
     }
 
+    /** Every sample the TouchPad has in /usr/share/systemsounds, by the name playFeedback takes. */
+    private val available: Set<String> by lazy {
+        (context.assets.list("luna/sounds/feedback") ?: emptyArray()).filter { it.endsWith(".wav") }.map { it.removeSuffix(".wav") }.toSet()
+    }
+
     private companion object {
-        /** The samples Lunacy has a use for; see assets/luna/sounds/NOTICE. */
-        val FEEDBACK = listOf("appclose", "birdappclose", "carddrag", "LauncherOpenApp", "LauncherCloseApp", "AdjustVolume")
+        /** The samples the shell itself plays, loaded at start; see assets/luna/sounds/NOTICE. */
+        val PRELOADED = listOf("appclose", "birdappclose", "carddrag", "LauncherOpenApp", "LauncherCloseApp", "AdjustVolume")
     }
 }

@@ -14,7 +14,10 @@ LauncherCloseApp.wav: LunaSysMgr's feedback sounds, copied on 2026-09-22 from
 /usr/share/systemsounds/*.pcm on the reference TouchPad (webOS CE 3.1.0), and
 feedback/AdjustVolume.wav (Sounds & Alerts' volume sound), copied from the same place on
 2026-09-26. They are HP webOS
-system sounds and are not in LunaCE's repository. The only change is a WAV header on
+system sounds and are not in LunaCE's repository. The other samples in feedback/ (2026-12-20)
+are the rest of that folder, every one of its .pcm files, named without "-ondemand" (the
+on-demand samples LunaSysMgr loaded on first use), with the same WAV header; PulseAudio on the
+device plays them as s16le, 1 channel, 44100 Hz. The only change is a WAV header on
 the raw samples, whose format PulseAudio on the device reports as s16le, 1 channel, 44100 Hz
 (`pactl list samples`). Shipped as abandonware, like the Prelude fonts and the TouchPad
 wallpapers.

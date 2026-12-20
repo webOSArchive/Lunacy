@@ -1314,3 +1314,8 @@ brings up Android's keyboard and what it types reaches the Palm field; a memo st
 card is thrown and the app launched again; throwing the card ends both processes. The audio
 stream opens (44100 Hz stereo) and AudioFlinger shows the track playing; the sound itself was
 not heard. Brothers In Arms 1.0.9 still runs as before, with no shadow.
+
+Its alarm doesn't use the stream: the engine asks the bus for LunaSysMgr's
+`tones_3beeps_otasp_done` (`systemsounds/playFeedback`), an on-demand sample Lunacy lacked, so
+the alarm was silent. The shell now has all of the TouchPad's system samples (fix log,
+2026-12-20).

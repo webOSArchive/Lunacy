@@ -90,10 +90,13 @@ class PdkRuntime(private val context: Context, val appsRoot: File, val screenWid
          * names, and webOS CE's IM transport names CE's own, /media/cryptofs/synergy-glibc/lib/
          * ld-linux.so.3, which Lunacy doesn't have, so it exited at once on the Pixel Tablet
          * (2026-10-13). The native path runs the loader itself and never reads the name.
+         *
+         * With [direct], the path of the loader, the copy can also be run by the kernel itself
+         * (the heap where webOS had it, [readied]).
          */
-        fun runnable(original: File): File {
+        fun runnable(original: File, direct: String? = null): File {
             try {
-                val bytes = readied(original) ?: return original
+                val bytes = readied(original, direct) ?: return original
                 val copy = File(original.parentFile, ".lunacy." + original.name)
                 if (writeIfStale(copy, original, bytes))
                     Log.i(AppServer.TAG, "pdk: running a copy of ${original.name} without an executable stack and with webOS's loader")
@@ -107,13 +110,22 @@ class PdkRuntime(private val context: Context, val appsRoot: File, val screenWid
         /**
          * [original]'s bytes with the executable-stack flag cleared and webOS's loader named as
          * its interpreter, or null when it needs neither (or isn't a 32-bit ELF).
+         *
+         * With [direct], the loader's own path is added at the end of the copy, and the
+         * interpreter's header points the kernel at it, so the kernel can run the copy itself:
+         * the kernel reads the interpreter's path from the file, and glibc's loader reads the
+         * name above where the program is mapped. Run that way, the heap starts just after the
+         * program, as on webOS; when the loader is run as the program, a kernel before about 4.19
+         * puts the heap after the loader, above 2 GB, and Classic's Palm OS engine takes any
+         * pointer there for an invalid handle (Docs/pdk.md, "6n"). The preload decides.
          */
-        private fun readied(original: File): ByteArray? {
+        private fun readied(original: File, direct: String? = null): ByteArray? {
             val bytes = original.readBytes()
             if (bytes.size < 52 || bytes[0] != 0x7f.toByte() || bytes[1] != 'E'.code.toByte() || bytes[4] != 1.toByte()) return null
             val bb = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
             val phoff = bb.getInt(28); val phentsize = bb.getShort(42).toInt(); val phnum = bb.getShort(44).toInt()
             var changed = false
+            var interp = -1
             for (i in 0 until phnum) {
                 val ph = phoff + i * phentsize
                 if (ph < 0 || ph + 32 > bytes.size) break
@@ -121,6 +133,7 @@ class PdkRuntime(private val context: Context, val appsRoot: File, val screenWid
                 if (type == PT_INTERP) {
                     val off = bb.getInt(ph + 4); val size = bb.getInt(ph + 16)
                     if (off < 0 || size <= LOADER.length || off + size > bytes.size) continue
+                    interp = ph
                     val name = String(bytes, off, size, Charsets.ISO_8859_1).substringBefore('\u0000')
                     if (name != LOADER) {
                         java.util.Arrays.fill(bytes, off, off + size, 0)
@@ -133,15 +146,31 @@ class PdkRuntime(private val context: Context, val appsRoot: File, val screenWid
                 val flags = bb.getInt(ph + 24)
                 if (flags and PF_X != 0) { bb.putInt(ph + 24, flags and PF_X.inv()); changed = true }
             }
+            if (direct != null && interp >= 0) {
+                val tail = (direct + "\u0000").toByteArray(Charsets.ISO_8859_1)
+                val out = bytes.copyOf(bytes.size + tail.size)
+                tail.copyInto(out, bytes.size)
+                ByteBuffer.wrap(out).order(ByteOrder.LITTLE_ENDIAN).apply { putInt(interp + 4, bytes.size); putInt(interp + 16, tail.size) }
+                return out
+            }
             return if (changed) bytes else null
         }
 
         /** Writes [bytes] to [copy] unless it is already [original]'s up-to-date copy; whether it wrote. */
         private fun writeIfStale(copy: File, original: File, bytes: ByteArray): Boolean {
-            if (copy.isFile && copy.length() == original.length() && copy.lastModified() >= original.lastModified()) return false
+            if (copy.isFile && copy.length() == bytes.size.toLong() && copy.lastModified() >= original.lastModified() && tailMatches(copy, bytes)) return false
             copy.writeBytes(bytes)
             return true
         }
+
+        /** Whether [copy] ends as [bytes] do: the loader's path, which moves when Lunacy is reinstalled. */
+        private fun tailMatches(copy: File, bytes: ByteArray): Boolean = runCatching {
+            val n = minOf(512, bytes.size)
+            java.io.RandomAccessFile(copy, "r").use { f ->
+                val t = ByteArray(n); f.seek(copy.length() - n); f.readFully(t)
+                t.contentEquals(bytes.copyOfRange(bytes.size - n, bytes.size))
+            }
+        }.getOrDefault(false)
 
         /** Whether [f] is a 32-bit ELF that asks for an executable stack (reads only its headers). */
         private fun asksExecutableStack(f: File): Boolean = runCatching {
@@ -182,7 +211,7 @@ class PdkRuntime(private val context: Context, val appsRoot: File, val screenWid
          * binary would; none seen does (Classic's two have no cache flush, which code written
          * to the stack needs on ARM).
          */
-        fun shadowed(appDir: File, main: File): File? {
+        fun shadowed(appDir: File, main: File, direct: String? = null): File? {
             val shadow = File(appDir, SHADOW)
             return try {
                 val asking = appDir.walkTopDown().onEnter { it == appDir || !it.name.startsWith(".lunacy.") }
@@ -209,7 +238,7 @@ class PdkRuntime(private val context: Context, val appsRoot: File, val screenWid
                         when {
                             rel in realDirs -> {}
                             rel in asking || rel == mainRel -> {
-                                val bytes = readied(src)
+                                val bytes = readied(src, direct.takeIf { rel == mainRel })
                                 if (bytes == null) link(dst, src)
                                 else {
                                     if (isLink(dst) || dst.isDirectory) remove(dst)

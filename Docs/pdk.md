@@ -1319,3 +1319,29 @@ Its alarm doesn't use the stream: the engine asks the bus for LunaSysMgr's
 `tones_3beeps_otasp_done` (`systemsounds/playFeedback`), an on-demand sample Lunacy lacked, so
 the alarm was silent. The shell now has all of the TouchPad's system samples (fix log,
 2026-12-20).
+
+**The heap where webOS had it (same day, the Nexus 5).** On Android 6 Classic stopped at once:
+`KALTimer.c:197: KALTimerTaskMain: Assertion '!err' failed`. A trace preload over the engine's
+own `KALMutexReserve` showed it returning `0xf009` for a mutex at `0xb8fa0618`: the engine keeps
+its objects as handles and checks one with a signed comparison (`cmp r0, #255; ble`), so a
+pointer above 2 GB is "invalid". On webOS the kernel ran the binary, and its heap began just
+after the program, low. Lunacy runs the glibc loader as the program, and the heap begins where
+the kernel puts it for that: just after the program on the A7 Lite's 4.19 (`0x00de9000`), but
+after the loader, above 2 GB, on the Nexus 5's 3.4. Every PDK app on an older kernel had its heap
+up there; Classic is the first seen to care.
+
+So on the loader path without libenosys (Android 5 to 9), the main binary's readied copy
+(`PdkRuntime.readied`) also carries the loader's own path, appended to the file, with
+`PT_INTERP`'s file offset and size pointing at it; its address still points at webOS's name in
+the mapped program, which is what glibc's loader reads, while the kernel reads the path from
+the file. PdkHost gives the preload that copy (`LUNACY_PDK_DIRECT`) and the folders the loader
+was given (`LUNACY_PDK_LIBRARY_PATH`). The preload, as it loads, checks where the heap began; if
+above 2 GB, it runs the copy again with the kernel itself, the same arguments (webOS's
+`argv[0]` included) and `LD_LIBRARY_PATH` for the folders, which it clears again in the new
+process; nothing the app starts sees any of them. The copy is checked on each launch by its
+length, time and last bytes, since the loader's path moves when Lunacy is reinstalled. Start
+scripts' binaries and the binaries a program execs still go through the loader.
+
+Seen on the Nexus 5 (Android 6.0.1, debug from 2026-12-20): Classic's heap at `0x008dd000`,
+Palm OS's launcher drawn; the PDK sweep's 15 scenarios all start and show what they should,
+each from its readied copy (the heap checked in Classic's only). The A7 Lite (Android 14, libenosys) is unchanged: 15 of 15.

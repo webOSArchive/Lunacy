@@ -1136,6 +1136,34 @@ static int exec_mapped(const char *path, char *const argv[], char *const envp[])
 }
 
 int execve(const char *path, char *const argv[], char *const envp[]) { return exec_mapped(path, argv, envp); }
+
+/* ---- the heap where webOS had it (Docs/pdk.md, "6n") ----
+ *
+ * webOS's kernel ran a PDK binary itself, so its heap began just after the program, low in
+ * memory. Run as the loader's program, a kernel before about 4.19 (Android 5 to 9's) starts the
+ * heap after the loader instead, above 2 GB, and Classic's Palm OS engine, which keeps its
+ * objects as signed handles, takes every one there for an invalid handle (KALMutexReserve's
+ * 0xf009). So when the heap began up there and the shell gave a copy the kernel can run
+ * (LUNACY_PDK_DIRECT, PdkRuntime.readied), the process starts again as that copy, with the same
+ * arguments; LD_LIBRARY_PATH carries the folders the loader was given. The variables go before
+ * anything else runs, so nothing the app starts sees them. */
+__attribute__((constructor)) static void heap_as_on_webos(int argc, char **argv, char **envp)
+{
+	(void)argc; (void)envp;
+	if (getenv("LUNACY_PDK_DIRECTED")) { unsetenv("LUNACY_PDK_DIRECTED"); unsetenv("LD_LIBRARY_PATH"); }
+	const char *d = getenv("LUNACY_PDK_DIRECT"), *libs = getenv("LUNACY_PDK_LIBRARY_PATH");
+	if (!d) return;
+	char direct[PATH_MAX];
+	snprintf(direct, sizeof direct, "%s", d);
+	if ((uintptr_t)sbrk(0) < 0x80000000u || !libs) { unsetenv("LUNACY_PDK_DIRECT"); unsetenv("LUNACY_PDK_LIBRARY_PATH"); return; }
+	setenv("LD_LIBRARY_PATH", libs, 1);
+	setenv("LUNACY_PDK_DIRECTED", "1", 1);
+	unsetenv("LUNACY_PDK_DIRECT"); unsetenv("LUNACY_PDK_LIBRARY_PATH");
+	REAL(execve);
+	real_execve(direct, argv, environ);
+	fprintf(stderr, "lunacy preload: couldn't start %s with its heap low: %s\n", direct, strerror(errno));
+	unsetenv("LD_LIBRARY_PATH"); unsetenv("LUNACY_PDK_DIRECTED");
+}
 int execv(const char *path, char *const argv[]) { return exec_mapped(path, argv, environ); }
 int execvp(const char *file, char *const argv[])
 {

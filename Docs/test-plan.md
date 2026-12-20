@@ -296,7 +296,8 @@ random sample of the rest (4 by default; `pdk-sweep.sh` lists the device's PDK a
 over the SDK relay and draws from them). The scenarios: start scripts (ScummVM, Worms), classic
 SDL 1.2 (Keen), OpenAL, OpenSSL, a library the device lacks (ExZeus), an emulator, Android
 ports through apkenv (EGL; native on 64-bit), a phone game's touches, a movie through
-libSDL_cinema, and a hybrid's plug-in. No app in the corpus uses SDL 2: the PDK shipped 1.2.
+libSDL_cinema, a Palm OS engine (Classic Revamped: shared memory, an executable-stack
+library, libpulse), and a hybrid's plug-in. No app in the corpus uses SDL 2: the PDK shipped 1.2.
 
 - [ ] Every scenario and every sampled app starts and is still running after the wait, with no
       crash (`summary.txt`). The sample is printed, so a failure can be run again by name.
@@ -304,6 +305,8 @@ libSDL_cinema, and a hybrid's plug-in. No app in the corpus uses SDL 2: the PDK 
       Catalog mirror have them all) and run the sweep again, so every device covers every
       scenario. The sweep closes the games when it is done (Lunacy restarted, at its launcher).
 - [ ] Its screenshot shows what `pdk-scenarios.txt` says to look for. Fieldrunners: listen.
+      A `[WARN]` line names another app that started during a run (seen once: Classic over
+      Quick Office, 2026-12-20): that run's screenshot may be the other app's, so run it again.
 - [ ] On the Fold3 (arm64, native) and the HP 10 G2 or A7 Lite (arm32, 30 s); on the Pixel
       Tablet (64-bit only, qemu) when codepoet opens it.
 - [ ] After a change to the PDK runtime, the whole corpus as well (`pdk-sweep.sh <device> <list>`).

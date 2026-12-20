@@ -45,7 +45,8 @@ What this target means:
   the threshold is `ro.build.version.min_supported_target_sdk`, 28 on the A7 Lite's Android 14
   and the Pixel Tablet's 17). Both builds target 28 (the 32-bit one from 24 since 2026-11-06,
   codepoet): the last target with legacy external storage, and the last before Android 10's
-  rule against running binaries from an app's own files, which the PDK runtime and Node need.
+  rule against running binaries from an app's own files, which the PDK runtime and Node need
+  (and on Android 5 to 9 the kernel runs a PDK binary's readied copy itself: [pdk.md](pdk.md), 6n).
   What 26 to 28 change applies only on Android 8 and later, so the Android 5 devices run as
   they did at 24. What 26 to 28 add on Android 8 and later: plain http needs the network security
   config (`res/xml/network_security_config.xml`), WebView Safe Browsing is on unless the

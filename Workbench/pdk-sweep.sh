@@ -91,6 +91,10 @@ for id in $LIST; do
   elif [ -n "$crash" ]; then out "[FAIL] $id: started, then $crash"; fail=$((fail+1))
   elif [ -n "$exited" ]; then out "[FAIL] $id: started, then within $WAIT s: $exited"; fail=$((fail+1))
   else out "[PASS] $id: started${how:+ ($how)}, still running after $WAIT s"; fi
+  # Another PDK app starting in this one's run would be in its screenshot (Classic came up over
+  # Quick Office once on the A7 Lite, 2026-12-20, from nothing in the log): said, not failed.
+  others=$(grep -oE 'pdk \[[^]]+\]: started' "$OUT/$id.log" | grep -v "\[$id\]" | sed 's/^pdk \[//; s/\]: started//' | sort -u | tr '\n' ' ')
+  [ -n "$others" ] && out "[WARN] $id: another app started during its run, so its screenshot may show that one: $others"
 done
 # The games closed (they're noisy, codepoet): Lunacy started again, at its launcher.
 $A shell am force-stop org.webosarchive.lunacy </dev/null

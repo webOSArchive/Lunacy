@@ -108,6 +108,8 @@ class PdkHost(
         val lib: File, val loader: File?, val emulator: File?, val enosys: File?,
         val original: File, val binary: File, val script: Boolean,
         val appDir: File, val dataDir: File, val webosRoot: File, val prefix: List<String>,
+        /** The loader's library path when the binary can be run by the kernel itself ([PdkRuntime.readied]). */
+        val directLibraryPath: String? = null,
     )
 
     fun start(): Boolean {
@@ -143,20 +145,24 @@ class PdkHost(
         // A start script (ScummVM's `start`), which LunaSysMgr's exec ran with /bin/sh, runs in
         // busybox's sh; the webOS binaries it runs go through the command below (libexecpdk).
         val script = plugin == null && PdkRuntime.isScript(original)
+        // From Android 10 a native app runs under libenosys.so, which answers the system calls
+        // the app's seccomp policy refuses glibc with -ENOSYS instead of letting it be killed.
+        val enosys = runtime.enosys?.takeIf { loader != null && android.os.Build.VERSION.SDK_INT >= 29 }
+        // Before that the binary can also be run by the kernel itself, which the preload does
+        // when the loader's start left the heap above 2 GB (PdkRuntime.readied).
+        val direct = loader?.path?.takeIf { enosys == null && !script }
         // A library that asks for an executable stack has the binary run from a shadow of
         // its folder (PdkRuntime.shadowed); otherwise the binary runs beside the package's.
         val binary = if (script) runtime.scriptCopy(original, File(runtime.appsRoot, app.dir)) ?: return null
-            else PdkRuntime.shadowed(File(runtime.appsRoot, app.dir), original) ?: PdkRuntime.runnable(original)
+            else PdkRuntime.shadowed(File(runtime.appsRoot, app.dir), original, direct) ?: PdkRuntime.runnable(original, direct)
         // A launcher (the explusalpha emulators') picks one of the binaries beside it and execs
         // it, through the preload; that one wants the same as main.
         if (!script && plugin == null) PdkRuntime.readySiblings(original)
         val dataDir = File(context.filesDir, "pdk/data/$appId").also { it.mkdirs() }
         val webosRoot = File(context.filesDir, "webos")
-        // A 32-bit CPU runs the binary through the loader; a 64-bit-only one runs it under
-        // qemu, which loads the program itself and finds the loader under the runtime folder.
-        // From Android 10 a native app runs under libenosys.so, which answers the system calls
-        // the app's seccomp policy refuses glibc with -ENOSYS instead of letting it be killed.
-        val enosys = runtime.enosys?.takeIf { loader != null && android.os.Build.VERSION.SDK_INT >= 29 }
+        // A 32-bit CPU runs the binary through the loader (with libenosys from Android 10); a
+        // 64-bit-only one runs it under qemu, which loads the program itself and finds the
+        // loader under the runtime folder.
         // The runtime's libraries, then the webOS root's: the TouchPad's own that an app may link
         // by name and the runtime hasn't got (Quick Office's plugin: ICU 3.6, as the mail services).
         val libraryPath = "${lib.path}:${File(webosRoot, "usr/lib").path}"
@@ -170,7 +176,8 @@ class PdkHost(
         // In the app's own folder, as LunaSysMgr started a native app; the binary may sit in a
         // subfolder (Transformers: transg1/transg1.exe) and still read its data from the top.
         val appDir = File(runtime.appsRoot, app.dir)
-        return Start(lib, loader, emulator, enosys, original, binary, script, appDir, dataDir, webosRoot, prefix)
+        return Start(lib, loader, emulator, enosys, original, binary, script, appDir, dataDir, webosRoot, prefix,
+            libraryPath.takeIf { direct != null && binary != original })
     }
 
     private fun command(s: Start): List<String> {
@@ -209,6 +216,9 @@ class PdkHost(
             runtime.webos?.let { put("PATH", it.environment(appId).getValue("PATH")) }
         }
         env["LUNACY_PDK_EXE"] = s.binary.path
+        // The copy the kernel can run, and the folders the loader would have searched, for the
+        // preload to start the binary again that way when the heap began above 2 GB.
+        s.directLibraryPath?.let { env["LUNACY_PDK_DIRECT"] = s.binary.path; env["LUNACY_PDK_LIBRARY_PATH"] = it }
         env["LUNACY_PDK_ROOT"] = File(context.filesDir, "webos").path
         env.apply {
             // No SDL_VIDEODRIVER/SDL_AUDIODRIVER: Lunacy's SDL 1.2 has only its own drivers, and

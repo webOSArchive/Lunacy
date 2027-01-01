@@ -521,9 +521,18 @@
 			var list = n.getElementsByTagName ? n.getElementsByTagName("object") : [];
 			for (var i = 0; i < list.length; i++) { if (isPlugin(list[i])) { fn(list[i]); } }
 		}
+		// The exe is the object's attribute (Enyo's Hybrid) or its <param name="exe"> (Bubbles
+		// 1.0.2; a TouchPad starts its plugin).
+		function exeOf(o) {
+			var exe = o.getAttribute("exe");
+			for (var n = o.firstElementChild; n && !exe; n = n.nextElementSibling) {
+				if (n.tagName === "PARAM" && String(n.getAttribute("name")).toLowerCase() === "exe") { exe = n.getAttribute("value"); }
+			}
+			return String(exe || "");
+		}
 		function start(o) {
 			if (o.__lunacyPlugin || !document.documentElement.contains(o)) { return; }
-			var id = N.pluginStart(String(o.getAttribute("exe") || ""));
+			var id = N.pluginStart(exeOf(o));
 			if (id < 0) { return; }
 			o.__lunacyPlugin = id;
 			objects[id] = o;

@@ -643,7 +643,8 @@ untried.
 
 A hybrid app is a web app that embeds a PDK binary in its page as
 `<object type="application/x-palm-remote" exe="<path in the app>">` and declares
-`"plug-ins": true` in appinfo.json (Enyo 1 wraps the object as `enyo.Hybrid`). Quick Office
+`"plug-ins": true` in appinfo.json (Enyo 1 wraps the object as `enyo.Hybrid`). The path can
+also be a `<param name="exe" value="…">` inside the object, as in Bubbles 1.0.2. Quick Office
 2.2.247 and Adobe Reader 10.3.492 are hybrid apps whose document engines are plugins:
 `import/qoservice/qoservice` (ICU 3.6, SDL, GLES 2) and `import/arx/arxservice` (SDL alone).
 Both are 1 px or 0 px objects that draw nothing on the page: they render documents into
